@@ -1,0 +1,252 @@
+\chapter{Nicht-funktionale Anforderungen}
+
+\newcounter{nf}\setcounter{nf}{10}
+
+\section{Softwarearchitektur}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:sarch1}
+		\item [Name:] Client-Server Anwendung
+		\item [Beschreibung:] Das verteilte Spiele-System ermöglicht das gemeinsame Spielen von verschiedenen Rechnern aus.
+		\item [Motivation:] Aufgabestellung v. SEP.
+		\item [Erfüllungskriterium:] Das fertige System besteht aus Client- und Server-Teilen.
+	\end{lhp}
+	
+	\begin{lhp}{nf}{NF}{nfunk:sarch1}
+		\item [Name:] Plattformunabhängigkeit
+		\item [Beschreibung:] Es soll sich um eine plattformunabhängige Anwendung handeln. Zumindest Windows- und Linuxsysteme sind zu unterstützen.
+		\item [Motivation:] Aufgabenstellung v. SEP.
+		\item [Erfüllungskriterium:] Kartenspiel soll auf Windows- und Linuxsystemen laufen. 
+	\end{lhp}
+\end{description}
+
+
+
+\section{Benutzerfreundlichkeit}
+
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:alter}
+		\item [Name:] Benutzeralter
+		\item [Beschreibung:] Das System ist für Benutzer geeignet, die älter als 5 Jahre sind.
+		\item [Motivation:] Jüngere Benutzer sind unfähig das Spiel zu spielen.
+		\item [Erfüllungskriterium:] In den AGBs steht ein entsprechender Hinweis.
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:keinetechniker}
+		\item [Name:] Technische Fähigkeiten
+		\item [Beschreibung:] Besondere technische Fähigkeiten sind von den Benutzern nicht zu erwarten.
+		\item [Motivation:] Auch die Menschen, die kaum etwas von Bedienung bzw. Programmierung von Rechnern verstehen, sollen fähig sein, das System zu verwenden.
+		\item [Erfüllungskriterium:] Programm lässt sich einfach öffnen; Programm kann eine Desktopverknüpfung haben, damit man diese mit einem Doppelklick ausführen kann. Umgang mit Software ist intuitiv gestaltet und erfolgt über spielinterne Buttons. 
+	\end{lhp}
+\end{description}
+
+\section{Leistungsanforderungen}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:antwortzeit}
+		\item [Name:] Antwortzeit
+		\item [Beschreibung:] Maximale Antwortzeit für alle Systemprozesse.
+		\item [Motivation:] Das System muss immer brauchbar sein.
+		\item [Erfüllungskriterium:] Das System antwortet auf Benutzerhandlungen nie später als in 10 Sekunden.
+	\end{lhp}
+\end{description}
+
+\section{Anforderungen an Einsatzkontext}
+
+\subsection{Anforderungen an physische Umgebung}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel1}
+		\item [Name:] Lauffähigkeit an SCI-Rechnern
+		\item [Beschreibung:] Das Produkt muss auf einem eigenem Gerät lauffähig sein, welches zur Präsentation am Ende des SEP genutzt werden muss. Falls keine eigenen Rechner vorhanden sind, stehen auch die SCI-Terminals zur Verfügung.
+		\item [Motivation:] Optimierung von Betreuung und Abnahme des SEP
+		\item [Erfüllungskriterium:] Das Produkt ist auf SCI sowie den eigenen Rechnern der Entwickler lauffähig.
+	\end{lhp}
+\end{description}
+
+
+%\subsection{Anforderungen an benachbarte Systeme}
+%(sehe Systemkontext)
+%
+%\begin{description}[leftmargin=5em, style=sameline]	
+%	\begin{lhp}{nf}{NF}{nfunk:beispiel2}
+%		\item [Name:] Beispiel
+%		\item [Beschreibung:] 
+%		\item [Motivation:] 
+%		\item [Erfüllungskriterium:] 
+%	\end{lhp}
+%\end{description}
+
+\subsection{Absatz- sowie Installationsbezogene Anforderungen}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel3}
+		\item [Name:] Installationsanleitung	
+		\item [Beschreibung:] Falls die Installation nicht lediglich das Öffnen einer Datei voraussetzt, muss der genaue Installations- und Startvorgang schriftlich für Benutzer zur Verfügung gestellt werden.
+		\item [Motivation:] Spezifikation
+		\item [Erfüllungskriterium:] Dokumentation für die Installation steht im git zur Verfügung, falls nötig.
+	\end{lhp}
+\end{description}
+
+\subsection{Anforderungen an Versionierung}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel4}
+		\item [Name:] Keine weitere Versionen
+		\item [Beschreibung:] Nach Version 1.0 ist keine weitere Entwicklung vorgesehen.
+		\item [Motivation:] Das ist nur das SEP, kein Geschäftsprojekt, siehe \ref{fa:fortentwicklung}
+		\item [Erfüllungskriterium:] Die Version 1.0 muss die finale Version sein und die vorherigen Versionen sind Entwicklungsversionen.
+	\end{lhp}
+\end{description}
+
+\section{Anforderungen an Wartung und Unterstützung}
+
+\subsection{Wartungsanforderungen}
+
+% \begin{description}[leftmargin=5em, style=sameline]	
+% 	\begin{lhp}{nf}{NF}{nfunk:beispiel4}
+% 		\item [Name:] Beispiel
+% 		\item [Beschreibung:] 
+% 		\item [Motivation:] 
+% 		\item [Erfüllungskriterium:] 
+% 	\end{lhp}
+% \end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:doku}
+		\item [Name:] Dokumentation
+		\item [Beschreibung:] Der Quellcode muss ausführlich dokumentiert werden.
+		\item [Motivation:] Alle Entwickler, sowie Betreuer sollen schnell und einfach den Nutzen und die Funktion jedes Code-Abschnitts erkennen und verstehen können, sodass alle dasselbe Verständnis des Codes haben.
+		\item [Erfüllungskriterium:] JavaDoc 
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:doku}
+		\item [Name:] Testen
+		\item [Beschreibung:] Der Quellcode außer GUI muss gut getestet werden.
+		\item [Motivation:] Um sicherzustellen, dass der Code im Haupt-Branch immer ausführbar und funktional ist, soll der Code immer getestet sein. Somit wird sichergestellt, dass Fehler frühzeitig und fortlaufend erkannt werden.
+		\item [Erfüllungskriterium:] Von Unit-Tests muss mindestens 70\% des Quellcodes bedeckt werden. GUI-Klassen sind aus der Anforderung ausgenommen.
+	\end{lhp}
+\end{description}
+
+\subsection{Anforderungen an technische und fachliche Unterstützung}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel5}
+		\item [Name:] Keine Unterstützung
+		\item [Beschreibung:] Es ist keine technische und fachliche Unterstützung des Systems geplant.
+		\item [Motivation:] Siehe \ref{fa:fortentwicklung}.
+		\item [Erfüllungskriterium:] Nicht anwendbar.
+	\end{lhp}
+\end{description}
+
+\subsection{Anforderungen an technische Kompatibilität}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel6}
+		\item [Name:] Betriebssystem
+		\item [Beschreibung:] Die Applikation soll auf Windows und Linux g\"angigen Plattformen ausf\"uhrbar sein.
+		\item [Motivation:] vergr\"o\ss ert die Spielerschaft
+		\item [Erfüllungskriterium:] Das Spiel l\"asst sich auf allen Rechnern des Teams, sowie den Rechnern SCI \"offnen.
+	\end{lhp}
+\end{description}
+
+\section{Sicherheitsanforderungen}
+
+\subsection{Zugang}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel7}
+		\item [Name:] Account
+		\item [Beschreibung:] Die Applikation soll nur mit einem zuvor erstellten Account ausf\"uhrbar sein. Dieser wird weiterhin mit einem Passwort gesch\"utzt.
+		\item [Motivation:] Der Zugriff auf private Daten wird \"uber den Account der jeweiligen Person verwaltet, somit kann niemand auf Daten Dritter zugreifen.
+		\item [Erfüllungskriterium:] Die Applikation \"offnet sich erst nach Eingabe eines g\"ultigen Accountnamens und Passwort.
+	\end{lhp}
+\end{description}
+
+\subsection{Integrität}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel8}
+		\item [Name:] Einzigartigkeit von Accounts
+		\item [Beschreibung:] Jeder Account muss exakt identifizierbar sein und kann nur einmal eingeloggt sein
+		\item [Motivation:] Spieler sollen nicht in der Lage sein sich mit ihrem Account zweimal einzuloggen, da somit die Integrität des Programms verletzt werden könnte.
+		\item [Erfüllungskriterium:] Beim Anmelden wird überprüft, ob der Account schon eingeloggt ist.
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel8}
+		\item [Name:] Spielzüge
+		\item [Beschreibung:] Die Integrität von Spielzügen muss gesichert sein
+		\item [Motivation:] Spieler soll es nicht möglich sein, die Daten eines Spiels und der Spielzüge abseits der Spielregeln zu beeinflussen.
+		\item [Erfüllungskriterium:] Spiele sind so gesichert, dass diese nur gültige Spielzüge innerhalb des erlaubten Zugs zulassen
+	\end{lhp}
+\end{description}
+
+\subsection{Datenschutz/Privatsphäre}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel9}
+		\item [Name:] Accountschutz
+		\item [Beschreibung:] Passw\"orter m\"ussen eine gewisse L\"ange und Soderzeichen beinhalten. Zus\"atzlich sperren wir einen Account nach wiederholter falscher Eingabe des Passwortes.
+		\item [Motivation:] Da alle privaten und sicherheitsempfindlichen Daten in einem Account zu finden sind, stellen wir sicher, das nur der Besitzer des Accounts sich auf diesem einloggt.
+		\item [Erfüllungskriterium:] Passw\"orter haben stets mind. 12 Zeichen, davon mind. eine Zahl und ein weiteres Sonderzeichen. Nach drei Versuchen wird ein Account zeitlich gesperrt.
+	\end{lhp}
+\end{description}
+
+
+\subsection{Virenschutz}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel10}
+		\item [Name:] Passwort Encryption
+		\item [Beschreibung:] Man verschl\"usselt die Passw\"orter.
+		\item [Motivation:] Im Falle eines Virus, k\"onnen die Passw\"orter nicht gelesen werden.
+		\item [Erfüllungskriterium:] Verschl\"usselung von Passw\"ortern mittels RSA, oder \"ahnlicher Methode.
+	\end{lhp}
+\end{description}
+
+\section{Prüfungsbezogene Anforderungen}
+
+Anforderungen, die sich auf die Prüfung/Audit vom System von SEP-Tutoren oder von weiteren Instanzen beziehen.
+
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel10}
+		\item [Name:] Formate der Systemdokumentation
+		\item [Beschreibung:] Systemdokumantation muss in 2 Formen geführt werden (wenn anwendbar): Die Ausgangsdateien (\LaTeX, Dateien der Diagrammerstellungssoftware, Dateien der Grafiksoftware usw.) und PDFs.
+		\item [Motivation:] Optimierung der SEP-Betreuung.
+		\item [Erfüllungskriterium:] Siehe Beschreibung.
+	\end{lhp}
+\end{description}
+
+\newpage
+
+\section{Kulturelle und politische Anforderungen}
+
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel11}
+		\item [Name:] Systemsprache
+		\item [Beschreibung:] Die Interfacesprache ist in deutscher Sprache.
+		\item [Motivation:] Synchronisation des Verständnisses von Teammitgliedern mit unterschiedlichen kulturellen Hintergründen.
+		\item [Erfüllungskriterium:] Das gesamte Interface ist in Deutsch vorhanden.
+	\end{lhp}
+\end{description}
+
+\section{Rechtliche und standardsbezogene Anforderungen}
+
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{nf}{NF}{nfunk:beispiel12}
+		\item [Name:] Nicht rechtliche Anforderungen
+		\item [Beschreibung:] Keine relevanten rechtlichen Anforderungen bekannt.
+		\item [Motivation:] Siehe \ref{fa:fortentwicklung}.
+		\item [Erfüllungskriterium:] Nicht anwendbar.
+	\end{lhp}
+\end{description}
