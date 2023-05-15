@@ -25,7 +25,6 @@
 **/.idea/compiler.xml
 **/.idea/libraries/
 *.iws
-*.iml
 *.ipr
 
 # SonarLint
