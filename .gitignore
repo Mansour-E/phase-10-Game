@@ -22,11 +22,9 @@
 **/out/
 
 # IntelliJ IDEA
-**/.idea/compiler.xml
 **/.idea/libraries/
 *.iws
 *.ipr
 
 # SonarLint
-**/issuestore/
-**/securityhotspotstore/
+**/sonarlint/
