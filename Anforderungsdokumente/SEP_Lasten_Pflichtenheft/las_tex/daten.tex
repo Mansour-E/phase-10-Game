@@ -1,0 +1,40 @@
+
+\section{Produktdaten}\label{section:productdaten}
+
+Hier werden die Daten genannt, die im System verwendet werden.
+
+\newcounter{ld}\setcounter{ld}{10}
+
+\begin{description}[leftmargin=5em, style=sameline]
+	
+	\begin{lhp}{ld}{LD}{daten:benutzername}
+		\item [Name:] Benutzername*\footnote{``*'' bedeutet hier, dass die Daten in der Datenbank zu speichern sind}
+		\item [Fachliche Beschreibung:] Benutzername des Spielers, wird als String hinterlegt. Erlaubt sind alle Zeichen außer Space. Ein Benutzername muss eindeutig sein. Es exisstieren keine Spieler mit gleichem Benutzernamen.
+		\item [Relevante Systemfunktionen:] \ref{funk:spielverw}, \ref{funk:zugriff}
+	\end{lhp}
+	
+	\begin{lhp}{ld}{LD}{daten:passwort}
+		\item [Name:] Passwort*
+		\item [Fachliche Beschreibung:] Passwort des Spielers. Wird mit Benutzername zusammen identifiziert. Passwort und Benutzername werden zum einloggen in das Spiel benötigt. Er liegt als String? vor und muss verschlüsselt vorliegen.
+		\item [Relevante Systemfunktionen:] \ref{funk:zugriff}
+	\end{lhp}
+	
+	\begin{lhp}{ld}{LD}{daten:statistiken}
+		\item [Name:] Statistiken*
+		\item [Fachliche Beschreibung:] Statistiken des Spielers. Das umfasst die gesamte Anzahl der vom Spieler gespielten Spiele, als auch wie viele Spiele davon gewonnen und verloren wurden. Weiterhin kann man die Anzahl an gezogenen und verworfenen Karten, und gespielten Phasen protokolliert werden. 
+		\item [Relevante Systemfunktionen:] \ref{funk:stat}
+	\end{lhp}
+	
+	\begin{lhp}{ld}{LD}{daten:nachricht}
+		\item [Name:] Nachricht
+		\item [Fachliche Beschreibung:] Gesendete Nachrichten eines Spielers in einen Lobbychat.
+		\item [Relevante Systemfunktionen:] \ref{funk:chat}
+	\end{lhp}
+	
+	\begin{lhp}{ld}{LD}{daten:spieldaten}
+		\item [Name:] Spieldaten
+		\item [Fachliche Beschreibung:] Der aktuelle Spielstand, wie Handkarten, Karten im Deck oder ein durchgeführter Spielzug, welche von Clients an den Server gesendet werden. 
+		\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\end{lhp}
+	
+\end{description}

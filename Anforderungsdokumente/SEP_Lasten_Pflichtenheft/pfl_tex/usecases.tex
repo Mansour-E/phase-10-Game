@@ -1,0 +1,180 @@
+\begin{figure}
+\centering	
+\includegraphics[width=0.9\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-3-1-Systemgrenze-angepasst.png}
+\label{fig:sys}
+\caption{Systemgrenzendiagramm (Use Case Diagramm)}
+\end{figure}
+
+\section{Systemgrenze (Use Case Diagramm)}
+
+Die Systemgrenze wird in der Abbildung~\ref{fig:sys} dargestellt\footnote{Weitere Erklärungen und Spezifizierungen, die sich auf Abgrenzungen der Verantwortlichkeiten vom System und weiteren Akteuren/Systemen beziehen, können hier spezifiziert werden.}. 
+
+\newpage
+
+\section{Beschreibungen der Anwendungsfälle}
+
+Hinweis: Alle Systemfunktionen sind mit Anwendungsfällen zu decken! (Und dieser Hinweis ist zu löschen, wie auch der Beispielfall).
+
+\newcounter{uc}\setcounter{uc}{10}
+
+\begin{description}[leftmargin=5em, style=sameline]
+
+	\begin{lhp}{uc}{UC}{uc:registr}
+		\item [Name:] Spielerregistration
+		\item [Ziel:] Spieler erstellt einen neuen Account.
+		\item [Akteure:] Spieler
+		\item [Vorbedingungen:] Spieler befindet sich im LogIn-Screen
+		\item [Eingabedaten:] neuer Benutzername~\ref{daten:benutzername}, neues Passwort~\ref{daten:passwort}
+		\item [Beschreibung:] Spieler füllt Registrierungsformular aus. System prüft auf Verfügbarkeit des Benutzernamen. System erstellt den Account.
+		\item [Ausnahmen:] \hfill
+			\begin{itemize} 
+				\item[] \textit{Benutzername bereits vergeben:} Das System zeigt eine Fehlermeldung an, anstatt des Schrittes 3.
+				\item[] \textit{Passwort entspricht nicht den Sicherheitsanforderungen:} Das System zeigt eine Fehlermeldung an, anstatt des Schrittes 3.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Account ist erstellt worden und der Spieler ist im Anmeldebildschirm. Falls Account nicht erstellt werden konnte, bleibt der Spieler in Registrierungsformular.
+		\item [Systemfunktionen] \ref{funk:zugriff}
+	\end{lhp}
+	
+	\begin{lhp}{uc}{UC}{uc:anmeld}
+		\item [Name:] Spieler anmelden.
+		\item [Ziel:] Spieler meldet sich im System an.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen] Spieler ist im Vorraum.
+		\item [Eingabedaten:] Zugriffsdaten~\ref{daten:benutzername}~\ref{daten:passwort}.
+		\item [Beschreibung:] Spieler meldet sich an.							
+		\item [Ausnahmen:] \hfill
+			\begin{itemize} 
+				\item[] \textit{Passwort oder Benutzername ist falsch:} Das System zeigt eine Fehlermeldung an, anstatt des Schrittes 2.
+			
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Spieler ist in der Lobby und sieht die Bestenliste.	
+		\item [Systemfunktionen:] \ref{funk:zugriff}.
+	\end{lhp}
+	
+	\newpage
+	
+	\begin{lhp}{uc}{UC}{uc:delet}
+		\item [Name:] Spieler löschen.
+		\item [Ziel:] Spieler entfernt seine Daten aus dem System.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen] Spieler ist im Vorraum.
+		\item [Eingabedaten:] Passwort \ref{daten:passwort}.
+		\item [Beschreibung:] Spieler löscht das eigene Konto komplett.
+		\item [Ausnahmen:] \hfill
+			\begin{itemize} 
+				\item[] \textit{Passwort ist falsch:} Das System zeigt eine Fehlermeldung an, anstatt des Schrittes 2.
+				\item[] \textit{Keine Löschung erwünscht:} Anstatt des Schrittes 4, schließt das System den Dialog.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Spieler ist im Vorraum, Spielerkonto wurde gelöscht.	
+		\item [Systemfunktionen:] \ref{funk:zugriff}.
+	\end{lhp}
+	
+	\begin{lhp}{uc}{UC}{uc:abmeld}
+		\item [Name:] Spieler abmelden
+		\item [Ziel:] Spieler meldet seinen Account aus.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Spieler hat sich angemeldet und befindet sich in der Lobby.
+		\item [Eingabedaten:] Keine.
+		\item [Beschreibung:] Spieler klickt auf einen ''Abmelden'' Button, wird dadurch vom System abgemeldet und wird in das Vorraum weitergeleitet.
+		\item [Ausnahmen:] Keine.
+		\item [Ergebnisse und Outputdaten:] Spieler ist im Vorraum.
+		\item [Systemfunktionen] \ref{funk:zugriff}.
+	\end{lhp}
+	
+	\newpage
+	
+	\begin{lhp}{uc}{UC}{uc:stats}
+		\item [Name:] Statistiken anzeigen.
+		\item [Ziel:] Zeigt die jeweiligen Spielerstatistiken an.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Spieler ist in der Lobby.
+		\item [Eingabedaten:] Keine.
+		\item [Beschreibung:] Spieler klickt auf ''Eigene Statistiken'' Button, das System zeigt dem jeweiligen Spieler dann die Statistiken.
+		\item [Ausnahmen:] Keine.
+		\item [Ergebnisse und Outputdaten:] Statistiken des jeweils eingeloggten Spielers.
+		\item [Systemfunktionen] \ref{funk:stat}
+	\end{lhp}
+	
+	\begin{lhp}{uc}{UC}{uc:nachrichten}
+		\item [Name:] Nachrichten senden und empfangen
+		\item [Ziel:] Spieler sendet/empfängt eine öffentlich sichtbare Nachricht
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Spieler befindet sich in der Lobby.
+		\item [Eingabedaten:] Nachricht \ref{daten:nachricht}
+		\item [Beschreibung:] Spieler empfängt von anderen Spielern in der Lobby gesendete Nachricht oder sendet selbst eine öffentliche Nachricht.
+		\item [Ausnahmen:] \hfill
+		    \begin{itemize} 
+			    \item[] \textit{Optionaler Schimpfwortfilter filtert/löscht Nachrichten mit blockierten Wörtern.}
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Spieler weiterhin in Lobby, Nachricht gesendet/empfangen
+		\item [Systemfunktionen] \ref{funk:chat}
+	\end{lhp}
+	
+	\newpage
+	
+	\begin{lhp}{uc}{UC}{uc:spielbeitritt}
+		\item [Name:] Spieler erstellt oder tritt Spielraum bei.
+		\item [Ziel:] Spieler erstellt einen neuen Spielraum und tritt dieser bei, oder tritt einem Spielraum bei, der von einem anderen Spieler erstellt wurde. Nicht volle Lobbies k\"onnen mit Bots aufgef\"ullt werden.
+		\item [Akteure:] Spieler
+		\item [Vorbedingungen:] Spieler ist in der Lobby
+		\item [Eingabedaten:] Keine.
+		\item [Beschreibung:] Spieler hat die Möglichkeit nach bereits erstellten Spielräumen zu suchen mittels einem ''Spiel suchen'' Button, oder einen eigenen Spielraum mittels ''Spiel Erstellen'' Button zu erstellen.
+		\item [Ausnahmen:] \hfill
+		    \begin{itemize} 
+				\item[] \textit{Es können keine Spielräume gefunden werden:} Das System zeigt eine Fehlermeldung an.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Spieler ist einem Spielraum.
+		\item [Systemfunktionen] \ref{funk:spielverw}
+	\end{lhp}
+	
+	\begin{lhp}{uc}{UC}{uc:startgame}
+		\item [Name:] Spiel starten.
+		\item [Ziel:] Spieler startet das von ihm erstellte Spiel.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Erstelltes Spiel hat ausreichend viele Mitspieler zum Starten.
+		\item [Eingabedaten:] Keine.
+		\item [Beschreibung:] Spieler erstellt ein Spiel und wird zum Host des Spielraums. Andere Spieler sind diesem Spielraum beigetreten. Host startet mit ausreichend vielen Spielern das Spiel.
+		\item [Ausnahmen:] \hfill
+			\begin{itemize} 
+				\item[] \textit{Spielraum hat keine ausreichende Anzahl an Spielern um das Spiel zu starten:} Das System zeigt eine Fehlermeldung an, anstatt des Schrittes 2.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Alle Spieler des Spielraums werden beim Spielstart in das Spiel weitergeleitet. Das Spiel beginnt.
+		\item [Systemfunktionen] \ref{funk:spielraum}
+	\end{lhp}
+	
+	\newpage
+	
+	\begin{lhp}{uc}{UC}{uc:gamemove}
+		\item [Name:] Spielzug wird durchgeführt.
+		\item [Ziel:] Spieler muss einen Spielzug durchführen.
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Spiel wurde erstellt und erster Spieler darf einen Spielzug durchführen.
+		\item [Eingabedaten:] Spielzugoptionen.
+		\item [Beschreibung:] Spieler führt einen Spielzug gemäß den Regeln aus.
+		\item [Ausnahmen:] \hfill
+		    \begin{itemize} 
+				\item[] \textit{Spieler legt nach Vollendung seiner letzten Phase seine letzte Karte aus:} Das Spiel wird terminiert/beendet, Punktzahl wird berechnet und ausgegeben. Alle Spieler werden zurück in die Lobby geleitet.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Spielzug ist beendet und der nächste Spieler ist an der Reihe. Übrig gebliebene Karten auf der Hand.
+		\item [Systemfunktionen] \ref{funk:spielverw}
+	\end{lhp}
+
+    \begin{lhp}{uc}{UC}{uc:einstellungen}
+		\item [Name:] Einstellungen
+		\item [Ziel:] Spieler kann Applikationseinstellungen ändern
+		\item [Akteure:] Spieler.
+		\item [Vorbedingungen:] Spieler hat auf den ''Einstellungen'' Button in der Lobby geklickt.
+		\item [Eingabedaten:] Keine
+		\item [Beschreibung:] Spieler kann Applikationseinstellungen in den Einstellungen ändern
+		\item [Ausnahmen:] \hfill
+		    \begin{itemize} 
+				\item[] \textit{Auflösung wird geändert:} Auflösung des Applikationsfensters wird nicht entsprechend verändert.
+				\item[] \textit{Lautstärke wird geändert:} Lautstärke des Spiel und/oder Musik wird nicht entsprechend verändert.
+				\item[] \textit{Account löschen:} Löscht den Account des jeweiligen Spielers nicht.
+				\item[] \textit{Zurück zum Spiel:} Button befördert den Spieler nicht zurück in die Lobby.
+			\end{itemize}
+		\item [Ergebnisse und Outputdaten:] Applikationseinstellungen werden entsprechend übernommen
+		\item [Systemfunktionen] \ref{funk:settings}
+	\end{lhp}
+
+\end{description}

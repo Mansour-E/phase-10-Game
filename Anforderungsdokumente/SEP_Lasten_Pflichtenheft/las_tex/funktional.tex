@@ -1,0 +1,53 @@
+\chapter{Funktionale Anforderungen}
+
+%\section{Systemkontext}
+
+\section{Systemfunktionen}
+
+\newcounter{pfc}\setcounter{pfc}{10}
+
+\begin{description}[leftmargin=5em, style=sameline]
+	
+	\begin{lhp}{pfc}{LF}{funk:spielverw}
+		\item [Name:] Spielverwaltung
+		\item [Beschreibung:] Das System verwaltet das von mehreren Spielern geteilte Spiel in einem Spielraum. Das Spiel erfolgt nach den Spielregeln.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:zugriff}
+		\item [Name:] Zugriffsverwaltung
+		\item [Beschreibung:] Das System verwaltet den Zugang zum Spiel anhand von Benutzerdaten. Spieler können sich registrieren, anmelden, abmelden sowie ihre Kontos löschen.
+	\end{lhp}
+
+	\begin{lhp}{pfc}{LF}{funk:spielraum}
+		\item [Name:] Verwaltung der Spielräume
+		\item [Beschreibung:] Das System verwaltet die Erstellung, Änderung, Löschung der Spielräume und Suche von nicht vollen R\"aumen.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:bestenliste}
+		\item [Name:] Bestenliste
+		\item [Beschreibung:] Die Anzahl der gewonnenen Spiele aller Spieler anzeigen.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:bots}
+		\item [Name:] Intelligente Bots
+		\item [Beschreibung:] Spieler haben die Möglichkeit zu entscheiden, ob sie mit Bots (mit zwei unterschiedlichen Schwierigkeitsgraden), oder mit menschlichen Spielern zu spielen. Die Bots verfolgen eine möglichst gewinnbringende Strategie, ohne jedoch Muster zu erkennen oder aus vergangenen Spielen zu lernen.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:chat}
+		\item [Name:] Chat
+		\item [Beschreibung:] Spieler senden und erhalten Nachrichten voneinander in der Lobby. Diese Nachrichten sind öffentlich und können von allen Lobby-Beteiligten gesehen werden.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:stat}
+		\item [Name:] Statistiken 
+		\item [Beschreibung:] Spieler können ihre eigenen Statistiken über den Vorraum einsehen, das System protokolliert diese Daten nach jeder gespielten Partie.
+	\end{lhp}
+	
+	\begin{lhp}{pfc}{LF}{funk:settings}
+		\item [Name:] Applikationseinstellungen 
+		\item [Beschreibung:] Spieler haben die Möglichkeit über Einstellungen die Applikation hinsichtlich der Auflösung, Lautstärke und dergleichen anzupassen.
+	\end{lhp}
+
+\end{description}
+
+
