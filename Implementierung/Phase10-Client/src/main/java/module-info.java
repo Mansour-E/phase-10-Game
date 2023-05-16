@@ -3,7 +3,8 @@ module de.sep.gruppe04.phase10client {
     requires javafx.fxml;
     requires java.rmi;
     requires de.sep.gruppe04.phase10shared;
+    requires java.logging;
 
-    opens de.sep.gruppe04.phase10client to javafx.fxml;
-    exports de.sep.gruppe04.phase10client;
+    exports de.sep.gruppe04.phase10client.login;
+    opens de.sep.gruppe04.phase10client.login to javafx.fxml;
 }
