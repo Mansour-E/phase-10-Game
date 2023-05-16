@@ -1,0 +1,196 @@
+
+\section{Bedienoberfläche}
+
+\newcounter{gui}\setcounter{gui}{10}
+
+% \begin{description}[leftmargin=5em, style=sameline]	
+% 	\begin{lhp}{gui}{GUI}{gui:beispiel}
+% 		\item[Name:] Zusammenhänge
+% 		\item[Beschreibung:] Zusammenhänge zwischen GUI-Ansichten
+% 		\item[Relevante Systemfunktionen:] Alle
+% 		\item[Abbildungen:] \ref{gui:zusammenhang}
+% 	\end{lhp}
+% \end{description}
+
+% \begin{figure}
+% 	\centering
+% 	\includegraphics[width=0.9\textwidth]{img/gui-zusammenhang}
+% 	\caption{Beispiel zur Darstellung der Zusammenhänge zwischen GUI-Ansichten.}
+% 	\label{gui:zusammenhang}
+% \end{figure}
+
+% \begin{figure}
+% 	\centering
+% 	\includegraphics{img/gui-einloggen}
+% 	\caption{Beispiel für ein GUI-Mockup. Dieser Text ist auch nur ein Beispiel :)}
+% 	\label{gui:login}
+% \end{figure}
+
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:anmelden}
+		\item[Name:] Anmeldefenster
+		\item[Beschreibung:] Fenster zur Anmeldung. Neue Spieler über einen Registrierungsbutton einen neuen Account erstellen. Mit dem ''Beenden'' Button kann die Applikation geschlossen werden. Hat man sich erfolgreich angemeldet, so gelangt man in Lobby-Bildschirm.
+		\item[Relevante Systemfunktionen:] \ref{funk:zugriff}
+		\item[Abbildungen:] \ref{gui:anmelden}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:register}
+		\item[Name:] Registrierungsfenster
+		\item[Beschreibung:] Klickte man auf den ''Registrieren'' Button im Anmeldefenster, so gelangt man in das Registrierungsfenster. Hier füllt man das Registrierungsformular aus, um einen neuen Account zu erstellen. Möchte man keinen neuen Account erstellen, so wird man aus dem Registrierungsformular mit dem ''Abbrechen'' Button zurück in das Anmeldeformular weitergeleitet.
+		\item[Relevante Systemfunktionen:] \ref{funk:zugriff}
+		\item[Abbildungen:] \ref{gui:register}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:Lobby}
+		\item[Name:] Lobby beziehungsweise das Hauptmenü
+		\item[Beschreibung:] Hat man sich erfolgreich angemeldet, so gelangt man in das Hauptmenü. Dort hat man die Möglichkeit nach bereits erstellten Spielräumen zu suchen, einen eigenen Spielraum erstellen, in das Einstellungsfenster zu gelangen, oder sich abzumelden. Meldet sich der Spieler ab, so gelangt dieser zurück in das Anmeldefenster.
+		\item[Relevante Systemfunktionen:] \ref{funk:zugriff}
+		\item[Abbildungen:] \ref{gui:lobby}
+	\end{lhp}
+\end{description}
+
+\newpage
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:ingame}
+		\item[Name:] Ingame
+		\item[Beschreibung:] Durch den ''Start'' Button in der Lobby gelangt der Spieler in den Spielraum. Hier werden rundenweise Spielz\"uge durchgef\"uhrt. Es existiert ein Chatfenster und man sieht seine eigenen Karten, und die Anzahl an Karten seiner Gegner. Au\ss erdem sieht man seine eigenen Karten und die Anzahl der Karten seiner Gegner. Es gibt einen Ablagestapel mit aufgedeckter oberen Karte und einen Ziehstapel mit zugedeckter oberster Karte.
+		\item[Relevante Systemfunktionen:] \ref{funk:spielverw}
+		\item[Abbildungen:] \ref{gui:ingame}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:Einstellungen}
+		\item[Name:] Einstellungsfenster
+		\item[Beschreibung:] Klickt man in der Lobby auf den ''Einstellungen'' Button, so öffnet sich ein Fenster mit den Einstellungen. Dort hat man die Möglichkeit gängige Einstellungen wie Auflösung, Lautstärke und dergleichen anzupassen.
+		\item[Relevante Systemfunktionen:] \ref{funk:settings}
+		\item[Abbildungen:] \ref{gui:einstellungen}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:accloeschen}
+		\item[Name:] Account Löschen Sicherheit
+		\item[Beschreibung:] Um ein versehentliches Löschen des eigenen Accounts zu verhindern, wird nochmal nachgefragt, ob man tatsächlich den eigenen Account löschen möchte.
+		\item[Relevante Systemfunktionen:] \ref{funk:zugriff}
+		\item[Abbildungen:] \ref{gui:accloeschen}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:Statistiken}
+		\item[Name:] Spieler-Statistiken
+		\item[Beschreibung:] Klickt man auf den ''Statistiken anzeigen'' Button in den Einstellungen, so werden die Statistiken des jeweiligen Spielers angezeigt. Über den ''Zurück zu Einstellungen'' Button gelangt man wieder in die Einstellungen zurück.
+		\item[Relevante Systemfunktionen:] \ref{funk:stat}
+		\item[Abbildungen:] \ref{gui:statistiken}
+	\end{lhp}
+\end{description}
+
+\newpage
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:spielraumsuche}
+		\item[Name:] Spielraumsuche
+		\item[Beschreibung:] Aus Hauptmen\"u gelangt man mit Button ''Spielraumsuche'' in das Fenster Spielraumsuche. Es wird eine Liste der Spielr\"aume angezeigt, darunter befindet sich ein Suchfenster zum Finden bestimmter Spielr\"aume.
+		\item[Relevante Systemfunktionen:] \ref{funk:spielraum}
+		\item[Abbildungen:] \ref{gui:spielraumsuche}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:Spielraumspieler}
+		\item[Name:] Spielraum 
+		\item[Beschreibung:] Hat ein Spieler einen Spielraum gefunden und ist diesem beigetreten, so öffnet sich dieses Fenster. Hier werden alle anderen Spieler und der jeweilige Spielraumchat angezeigt. Zudem kann der Spieler die Verbindung zum ausgewählten Spielraum über den ''Trennen'' Button beenden und gelangt wieder in die Spielraumsuche zurück. Klickt der Spieler auf den ''Beenden'' Button, so beendet er das Spiel und wird abgemeldet.
+		\item[Relevante Systemfunktionen:] \ref{funk:spielraum}
+		\item[Abbildungen:] \ref{gui:spielraumspieler}
+	\end{lhp}
+\end{description}
+
+\begin{description}[leftmargin=5em, style=sameline]	
+	\begin{lhp}{gui}{GUI}{gui:Spielraumhost}
+		\item[Name:] Spielraum 
+		\item[Beschreibung:] Möchte ein Spieler einen eigenen Spielraum erstellen, so kann dieser in der Lobby auf ''Spielraum Erstellen'' Button klicken und gelangt in dieses Fenster. Dort kann dieser Spieler (nun der Host des jeweiligen Spiels) Bots hinzufügen, das Spiel starten, weiterhin kann der Host die Verbindung zum Spielraum über den ''Trennen'' Button beenden und wieder in die Spielraumsuche gelangen. Klickt der Host auf den ''Beenden'' Button, so beendet er das Spiel und wird abgemeldet.
+		\item[Relevante Systemfunktionen:] \ref{funk:spielraum}
+		\item[Abbildungen:] \ref{gui:spielraumhost}
+	\end{lhp}
+\end{description}
+
+\newpage 
+
+
+% Bilder 
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Anmelden.png}
+	\caption{Darstellung vom Anmeldefenster}
+	\label{gui:anmelden}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Registrierung.png}
+	\caption{Darstellung vom Registrierungsformular}
+	\label{gui:register}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Lobby.png}
+	\caption{Darstellung von der Lobby beziehungsweise Hauptmenü}
+	\label{gui:lobby}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Einstellungen.png}
+	\caption{Darstellung von den Einstellungen}
+	\label{gui:einstellungen}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Einstellungen-Statistiken.png}
+	\caption{Darstellung von den Statistiken des jeweiligen Spielers}
+	\label{gui:statistiken}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Einstellungen-Account-loeschen.png}
+	\caption{Darstellung von dem Account Löschen Fenster}
+	\label{gui:accloeschen}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Spielraumsuche.png}
+	\caption{Darstellung von der Spielraumsuche}
+	\label{gui:spielraumsuche}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Spielraum-Host.png}
+	\caption{Darstellung vom Spielraum von Hostsicht}
+	\label{gui:spielraumhost}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Spielraum-Spieler.png}
+	\caption{Darstellung vom Spielraum von Spielersicht}
+	\label{gui:spielraumspieler}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.5\textwidth]{SEP_Lasten_Pflichtenheft/img/Pflichtenheft-Bild-Ingame.png}
+	\caption{Darstellung von einem beispielhaften Spiel}
+	\label{gui:ingame}
+\end{figure}

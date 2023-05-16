@@ -1,0 +1,185 @@
+\chapter{Systemtestfälle}
+
+Hier sollen verschiedene Szenarien beschrieben werden, mithilfe deren Sie später Systemtests ausführen und die erwarteten Ergebnisse darstellen.
+
+\newcounter{tf}\setcounter{tf}{10}
+
+\begin{description}[leftmargin=5em, style=sameline]
+
+\begin{lhp}{tf}{TF}{tests:anmelden}
+	\item [Name:] Spieler anmelden.
+	\item [Motivation:] Testet, ob die Anmeldung korrekt funktioniert.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Zugriffsdaten sind vorhanden und richtig} \\ $\implies$ Spieler wird in die Lobby bewegt.
+			\item \textit{Benutzername ist registriert, Passwort ist falsch} \\ $\implies$ Fehlermeldung wird angezeigt.
+			\item \textit{Benutzername ist nicht registriert} \\ $\implies$ Fehlermeldung wird angezeigt.
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:zugriff}
+	\item [Relevante Use Cases:] \ref{uc:anmeld}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:abmelden}
+	\item [Name:] Spieler abmelden
+	\item [Motivation:] Testet, ob es Spielern möglich ist sich abzumelden, ohne dass Daten verloren gehen
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Spieler wurde abgemeldet} \\ $\implies$ Spieler befindet sich nicht mehr in der Lobby
+			\item \textit{Abmeldung ist fehlgeschlagen} \\ $\implies$ Fehlermeldung wird angezeigt
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:zugriff}
+	\item [Relevante Use Cases:] \ref{uc:abmeld}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:registrieren}
+	\item [Name:] Spieler registrieren
+	\item [Motivation:] Testet, ob die Registrierung in das System korrekt funktioniert.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Benutzername ist nicht vergeben und Passwort ist zugelassen} \\ $\implies$ Account wird erstellt.
+			\item \textit{Benutzername ist vergeben} \\ $\implies$ Fehlermeldung wird angezeigt, neuer Versuch
+			\item \textit{Passwort ist nicht zugelassen} \\ $\implies$ Fehlermeldung wird angezeigt, neuer Versuch
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:zugriff}
+	\item [Relevante Use Cases:] \ref{uc:registr}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:löschen}
+	\item [Name:] Spieler Account löschen
+	\item [Motivation:] Testet, ob die Daten eines Spielers gel\"oscht werden k\"onnen.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Spieler löscht seinen Account und entsprechenden Daten wurden gel\"oscht } \\ $\implies$ Nutzer befindet sich im Log-in Screen
+			\item \textit{Spieler löscht seinen Account und entsprechenden Daten wurden gel\"oscht } \\ $\implies$ Fehlermeldung wird angezeigt, Account kann weiterhin benutzt werden
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:zugriff}
+	\item [Relevante Use Cases:] \ref{uc:delet}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:bestenliste}
+	\item [Name:] Bestenliste
+	\item [Motivation:] Spieler m\"ochte sich mit Freunden vergleichen.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Spieler in Spielraum} \\ $\implies$ Es wird keine Bestenliste angezeigt
+			\item \textit{Spieler in Lobby} \\ $\implies$ Bestenliste wird angezeigt
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:bestenliste}
+	\item [Relevante Use Cases:] \ref{uc:stats}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:gamejoin}
+	\item [Name:] Spiel beitreten
+	\item [Motivation:] Testet, ob ein Spieler einem offenen Spiel beitreten kann.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+		    \item \textit{Spiel ist offen} \\ $\implies$ Spieler wird in Spielraum verschoben
+			\item \textit{Spiel ist nicht offen} \\ $\implies$ Spieler wird nicht verschoben, Fehlermeldung wird angezeigt
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\item [Relevante Use Cases:] \ref{uc:spielbeitritt}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:gamecreate}
+	\item [Name:] Spiel erstellen
+	\item [Motivation:] Testet, ob ein Spielraum von einem Spieler erstellt worden ist
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+		    \item \textit{Spielraum wurde erstellt} \\ $\implies$ Spieler wird in neuen Spielraum verschoben
+			\item \textit{Spielraum konnte nicht erstellt werden} \\ $\implies$ Fehlermeldung wird angezeigt
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\item [Relevante Use Cases:] \ref{uc:spielbeitritt}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:gameend}
+	\item [Name:] Spiel beenden
+	\item [Motivation:] Testet, ob das Spiel erfolgreich beendet wurde
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{ein Spieler hat alle Phasen abgeschlossen} \\ $\implies$ Score Board wird allen Spielern angezeigt
+			\item \textit{ein Spieler verl\"asst das Spiel, noch mehr als eine Person noch im Raum} \\ $\implies$ Spiel wird nicht beendet, Spieler, der das Spiel verlassen hat, wird aus dem Spiel entfernt und hat eine Niederlage mehr
+			\item \textit{ein Spieler verl\"asst das Spiel, nur noch eine Person noch im Raum} \\ $\implies$ Spiel wurde beendet, Score Board wird angezeigt, Spieler der verlassen hat, hat eine Niederlage mehr und letzter Spieler hat keinen Sieg mehr
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\item [Relevante Use Cases:] \ref{uc:startgame}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:gamemove}
+	\item [Name:] Spielzug durchf\"uhren
+	\item [Motivation:] Testet, ob ein Spielzug erfolgreich durchgef\"uhrt wird
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Spieler hat Phase abgeschlossen und ist an der Reihe} \\ $\implies$ Spieler zieht eine Karte, legt Karte in andere Phase und legt eine Karte auf Ablage
+			\item \textit{Spieler hat Phase abgeschlossen und ist nicht an der Reihe} \\ $\implies$ Spieler ist nicht in der Lage einen Zug durchzuführen, Server antwortet mit Fehler
+			\item \textit{Spieler hat Phase nicht abgeschlossen und ist nicht an der Reihe} \\ $\implies$ Spieler ist nicht in der Lage einen Zug durchzuführen, Server antwortet mit Fehler
+			\item \textit{Spieler hat Phase nicht abgeschlossen und ist an der Reihe} \\ $\implies$ Zieht eine Karte und legt eine Karte ab.
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\item [Relevante Use Cases:] \ref{uc:gamemove}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:statisitics}
+	\item [Name:]Statistiken
+	\item [Motivation:] Testet, ob die eigenen Statistiken des Spielers nach jeder gespielten Partie richtig angezeigt wird
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+		    \item \textit{Die Statistiken werden nach gespielten Partie richtig angezeigt} \\ $\implies$ Nichts tun
+			\item \textit{Die Statistiken werden nach gespielten Partie falsch angezeigt} \\ $\implies$ Fehlermeldung
+			\item \textit{Die Statistiken werden nach gespielten Partie nicht angezeigt} \\ $\implies$ Fehlermeldung
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:stat}
+	\item [Relevante Use Cases:] \ref{uc:stats}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:bots}
+	\item [Name:] Bots
+	\item [Motivation:] Testet, ob Bots sich richtig verhalten.
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Bot bekommt feste Hand vorgegeben} \\ $\implies$ Bot spielt richtigen Gamemove.
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:bots}
+	\item [Relevante Use Cases:] \ref{uc:gamemove}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tests:botadd}
+	\item [Name:] Bot zum Spiel hinzuf\"ugen
+	\item [Motivation:] Testet, ob das Hinzuf\"ugen eines Bots zu einem bestehenden Spiel funktioniert.
+	\item [Sczenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Lobby erstellt und Lobby ist voll} \\ $\implies$ Fehlermeldung zu viele Mitspieler
+			\item \textit{Lobby erstellt und Lobby ist nicht voll} \\ $\implies$ Bot wird geaddet.
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:bots}
+	\item [Relevante Use Cases:] \ref{uc:spielbeitritt}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tetst:chatfenster}
+	\item [Name:] Lobby Chatfenster
+	\item [Motivation:] Testet ob das Chatfenster funktioniert
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Spieler schreibt in den Chat} \\ $\implies$ Text wird \textbf{allen} Lobbymitgliedern angezeigt.
+			\item \textit{Spieler verl\"asst Lobby und damit den Chat} \\ $\implies$ Verlassen wird allen im Chat angezeigt; Chat kann nicht mehr ge\"offnet werden.
+			\item \textit{Spieler betritt Lobby und damit den Chat} \\ $\implies$ Beitritt wird allen im Chat angezeigt; Chat kann ge\"offnet werden
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:spielverw}
+	\item [Relevante Use Cases:] \ref{uc:gamemove}
+\end{lhp}
+
+\begin{lhp}{tf}{TF}{tetst:einstellungen}
+	\item [Name:] Einstellungen
+	\item [Motivation:] Testet ob die Einstellungen übernommen wurden
+	\item [Szenarien:] \hfill
+		\begin{enumerate}
+			\item \textit{Auflösung wird geändert} \\ $\implies$ Auflösung des Applikationsfensters wird entsprechend verändert.
+			\item \textit{Lautstärke wird geändert} \\ $\implies$ Lautstärke des Spiel und/oder Musik wird entsprechend verändert.
+			\item \textit{Account löschen} \\ $\implies$ Spieler gelangt in ein weiteres Fenster, wo gefragt wird, ob der Spieler den Account tatsächlich löschen möchte. Bei ''Ja'' wird der Spieler in das Anmeldefenster weitergeleitet, bei ''Nein'' gelangt der Spieler zurück in das Einstellungsfenster.
+			\item \textit{Zurück zum Spiel} \\ $\implies$ Spieler wird aus dem Einstellungsfenster zurück in das Hauptmenü weitergeleitet.
+		\end{enumerate}
+	\item [Relevante Systemfunktionen:] \ref{funk:settings}
+	\item [Relevante Use Cases:] \ref{uc:einstellungen}
+\end{lhp}
+
+\end{description}
