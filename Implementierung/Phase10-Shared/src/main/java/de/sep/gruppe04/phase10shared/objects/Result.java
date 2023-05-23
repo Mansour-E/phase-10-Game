@@ -1,4 +1,4 @@
-package de.sep.gruppe04.phase10shared.utils;
+package de.sep.gruppe04.phase10shared.objects;
 
 public class Result {
     public final boolean success;

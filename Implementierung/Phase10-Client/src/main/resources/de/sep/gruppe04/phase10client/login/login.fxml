@@ -18,17 +18,20 @@
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
+        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
     </rowConstraints>
+    <TextField fx:id="usernameField" promptText="Benutzername">
+        <GridPane.margin>
+            <Insets bottom="100.0" left="100.0" right="100.0" top="100.0"/>
+        </GridPane.margin>
+    </TextField>
     <PasswordField fx:id="pwField" promptText="Passwort" GridPane.rowIndex="1">
         <GridPane.margin>
           <Insets bottom="100.0" left="100.0" right="100.0" top="100.0"/>
         </GridPane.margin>
     </PasswordField>
     <Button id="loginButton" mnemonicParsing="false" text="Anmelden" GridPane.halignment="CENTER" GridPane.rowIndex="2"
-            onAction="#onLogInPressed"/>
-    <TextField fx:id="usernameField" promptText="Benutzername">
-        <GridPane.margin>
-          <Insets bottom="100.0" left="100.0" right="100.0" top="100.0"/>
-        </GridPane.margin>
-    </TextField>
+            onAction="#onLoginPressed"/>
+    <Button id="registerButton" mnemonicParsing="false" text="Registrieren" GridPane.halignment="CENTER" GridPane.rowIndex="3"
+            onAction="#onRegisterPressed"/>
 </GridPane>

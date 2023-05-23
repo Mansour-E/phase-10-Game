@@ -1,8 +1,9 @@
 package de.sep.gruppe04.phase10client.login;
 
-import de.sep.gruppe04.phase10shared.interfaces.ILogin;
+import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.utils.Hashing;
-import de.sep.gruppe04.phase10shared.utils.Result;
+import de.sep.gruppe04.phase10shared.objects.Result;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -33,12 +34,14 @@ public class LoginController {
     }
 
     @FXML
-    protected void onLogInPressed() {
-        Result result = Hashing.hashPassword(pwField.getText());
+    protected void onLoginPressed() {
+        Result hashResult = Hashing.hashPassword(pwField.getText());
 
-        if (result.success && result.value instanceof String) {
+        if (hashResult.success && hashResult.value instanceof String) {
             try {
-                if(loginStub.login(usernameField.getText(), result.value.toString())) {
+                Result loginResult = loginStub.login(usernameField.getText(), hashResult.value.toString());
+
+                if(loginResult.success) {
                     // TODO: Login
                 } else {
                     // TODO: Show Error PopUp
@@ -49,5 +52,10 @@ public class LoginController {
         } else {
             // TODO: Show Error PopUp
         }
+    }
+
+    @FXML
+    protected void onRegisterPressed() {
+        // TODO
     }
 }

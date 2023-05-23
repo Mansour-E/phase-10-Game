@@ -1,5 +1,8 @@
 package de.sep.gruppe04.phase10shared.utils;
 
+import de.sep.gruppe04.phase10shared.objects.Error;
+import de.sep.gruppe04.phase10shared.objects.Result;
+
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.NoSuchAlgorithmException;
