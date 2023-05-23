@@ -34,6 +34,8 @@ public class DBPlayerManager {
             return new Result(new Error(new LoginException(), "Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal"));
         }
 
+        jdbcPlayerDAO.closeConnection();
+
         return new Result("Registrieren erfolgreich");
     }
 }

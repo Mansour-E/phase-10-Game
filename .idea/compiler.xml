@@ -6,12 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="Phase10-Server" />
+        <module name="Phase10-Shared" />
+        <module name="Phase10-Client" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="Phase10-Client" target="20" />
-      <module name="Phase10-Server" target="20" />
-      <module name="Phase10-Shared" target="20" />
-    </bytecodeTargetLevel>
   </component>
 </project>
