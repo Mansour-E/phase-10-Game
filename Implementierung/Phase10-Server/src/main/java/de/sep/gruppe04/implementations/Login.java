@@ -1,6 +1,7 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
+import de.sep.gruppe04.phase10shared.exeptions.LoginException;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Error;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -18,7 +19,7 @@ public class Login extends UnicastRemoteObject implements ILogin {
         if (DBPlayerManager.verifyPassword(username, password)) {
             return new Result("Login erfolgreich");
         } else {
-            return new Result(new Error(null, "Der Nutzername oder das Passwort sind falsch"));
+            return new Result(new Error(new LoginException(), "Der Nutzername oder das Passwort sind falsch"));
         }
     }
 

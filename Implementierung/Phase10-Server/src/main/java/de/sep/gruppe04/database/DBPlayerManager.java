@@ -1,5 +1,6 @@
 package de.sep.gruppe04.database;
 
+import de.sep.gruppe04.phase10shared.exeptions.LoginException;
 import de.sep.gruppe04.phase10shared.objects.Error;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
@@ -22,7 +23,7 @@ public class DBPlayerManager {
         DBPlayer player = jdbcPlayerDAO.select(username);
 
         if (player != null) {
-            return new Result(new Error(null, "Dieser Nutzername ist bereits vergeben"));
+            return new Result(new Error(new LoginException(), "Dieser Nutzername ist bereits vergeben"));
         }
 
         jdbcPlayerDAO.insert(new DBPlayer(username, password));
@@ -30,7 +31,7 @@ public class DBPlayerManager {
         player = jdbcPlayerDAO.select(username);
 
         if (player == null) {
-            return new Result(new Error(null, "Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal"));
+            return new Result(new Error(new LoginException(), "Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal"));
         }
 
         return new Result("Registrieren erfolgreich");

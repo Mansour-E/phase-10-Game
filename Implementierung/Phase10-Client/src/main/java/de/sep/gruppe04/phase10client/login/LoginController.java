@@ -1,17 +1,23 @@
 package de.sep.gruppe04.phase10client.login;
 
+import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.utils.Hashing;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.JavaFXBuilderFactory;
+import javafx.scene.Parent;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -55,7 +61,11 @@ public class LoginController {
     }
 
     @FXML
-    protected void onRegisterPressed() {
-        // TODO
+    protected void onRegisterPressed() throws IOException {
+        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/register.fxml")), null, new JavaFXBuilderFactory());
+
+        Stage stage = (Stage) usernameField.getScene().getWindow();
+
+        stage.getScene().setRoot(page);
     }
 }

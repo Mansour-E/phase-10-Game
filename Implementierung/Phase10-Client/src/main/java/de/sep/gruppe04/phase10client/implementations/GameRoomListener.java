@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client.implementations;
 
+
 import de.sep.gruppe04.phase10shared.interfaces.client.IGameRoomListener;
 import de.sep.gruppe04.phase10shared.objects.GameState;
 import de.sep.gruppe04.phase10shared.objects.Message;
