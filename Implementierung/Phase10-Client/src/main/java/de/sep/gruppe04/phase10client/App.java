@@ -11,39 +11,10 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class App extends Application {
-    private Stage stage;
 
     @Override
     public void start(Stage stage) throws IOException {
-        this.stage = stage;
-        gotoLogin();
-        stage.show();
-    }
-
-    public static void main(String[] args) {
-        launch();
-    }
-
-    public void gotoLogin() {
-        try {
-            replaceSceneContent("login/login.fxml");
-        } catch (IOException exception) {
-            // TODO: Log
-            exception.printStackTrace();
-        }
-    }
-
-    public void gotoRegister() {
-        try {
-            replaceSceneContent("login/register.fxml");
-        } catch (IOException exception) {
-            // TODO: Log
-            exception.printStackTrace();
-        }
-    }
-
-    private void replaceSceneContent(String fxml) throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(fxml)), null, new JavaFXBuilderFactory());
+        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/login.fxml")), null, new JavaFXBuilderFactory());
         Scene scene = stage.getScene();
 
         if (scene == null) {
@@ -53,5 +24,10 @@ public class App extends Application {
             stage.getScene().setRoot(page);
         }
         stage.sizeToScene();
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch();
     }
 }
