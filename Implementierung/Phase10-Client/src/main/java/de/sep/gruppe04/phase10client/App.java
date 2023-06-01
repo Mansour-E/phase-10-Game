@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class App extends Application {
-
     @Override
     public void start(Stage stage) throws IOException {
         Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/login.fxml")), null, new JavaFXBuilderFactory());

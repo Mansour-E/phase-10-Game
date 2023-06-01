@@ -13,6 +13,10 @@ public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
     private static final String ipAddress = "127.0.0.1";
 
+    /**
+     * Implementierung des Login-Interfaces wird geladen
+     * @return Implementierung des Login-Interfaces
+     */
     public static ILogin connectToLogin() {
         String url = "rmi://" + ipAddress + "/Login";
 
