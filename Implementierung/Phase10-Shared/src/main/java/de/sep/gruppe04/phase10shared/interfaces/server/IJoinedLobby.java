@@ -5,11 +5,12 @@ import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 
 public interface IJoinedLobby extends Remote {
-    void register(ILobbyListener listener);
+    void register(ILobbyListener listener) throws RemoteException;
 
-    Result leave(String username);
+    Result leave(String username) throws RemoteException;
 
-    Result sendMessage(Message message);
+    Result sendMessage(Message message) throws RemoteException;
 }

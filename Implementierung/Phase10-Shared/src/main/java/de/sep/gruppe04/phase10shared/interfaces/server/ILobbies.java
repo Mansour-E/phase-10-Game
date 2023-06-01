@@ -4,9 +4,10 @@ import de.sep.gruppe04.phase10shared.interfaces.client.IOpenLobbiesListener;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 
 public interface ILobbies extends Remote {
-    void register(IOpenLobbiesListener listener);
+    void register(IOpenLobbiesListener listener) throws RemoteException;
 
-    Result join(int lobbyId, String username);
+    Result join(int lobbyId, String username) throws RemoteException;
 }

@@ -1,0 +1,55 @@
+package de.sep.gruppe04.utils;
+
+import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.logging.Level;
+
+public class Logger {
+    private static final java.util.logging.Logger jLogger = java.util.logging.Logger.getLogger("Logger");
+
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    private static final String PATH = "Implementierung/Phase10-Server/logs";
+    private static final String FILE_NAME = LocalDateTime.now().format(formatter) + ".log";
+    private static final File LOG_FILE = new File(String.join("/", PATH, FILE_NAME));
+
+    public static void createLogFile() {
+        if (!LOG_FILE.exists()) {
+            try {
+                if (LOG_FILE.createNewFile()) {
+                    jLogger.log(Level.INFO, "Neue .log Datei erstellt");
+                } else {
+                    jLogger.log(Level.WARNING, "Fehler beim erstellen der .log Datei");
+                }
+            } catch (IOException e) {
+                jLogger.log(Level.WARNING, "Fehler beim erstellen der .log Datei");
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static void log(Level level, String source, String message) {
+        java.util.logging.Logger classLogger = java.util.logging.Logger.getLogger(source);
+        classLogger.log(level, message);
+        writeLogIntoFile(level, source, message);
+    }
+
+    private static void writeLogIntoFile(Level level, String source, String message) {
+        try (BufferedWriter bufWriter = new BufferedWriter(new FileWriter(LOG_FILE, true))) {
+            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
+            String now = LocalDateTime.now().format(dateTimeFormatter);
+
+            bufWriter.write("[" + now + "] ");
+            bufWriter.write("[" + level.toString() + "] ");
+            bufWriter.write("[" + source + "]: ");
+            bufWriter.write(message + "\n");
+        } catch (FileNotFoundException e) {
+            jLogger.log(Level.WARNING, "Die .log Datei konnte nicht gefunden werden");
+            e.printStackTrace();
+        } catch (IOException e) {
+            jLogger.log(Level.WARNING, "Unbekannter Fehler während in die .log Datei geschrieben wurde");
+            e.printStackTrace();
+        }
+    }
+}

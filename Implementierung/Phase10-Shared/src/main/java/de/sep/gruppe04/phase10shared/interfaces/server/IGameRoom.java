@@ -5,17 +5,18 @@ import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 
 public interface IGameRoom extends Remote {
-    void register(IGameRoomListener listener);
+    void register(IGameRoomListener listener) throws RemoteException;
 
-    Result drawCard(String username, boolean fromDiscardPile);
+    Result drawCard(String username, boolean fromDiscardPile) throws RemoteException;
 
-    Result playPhase(String username);
+    Result playPhase(String username) throws RemoteException;
 
-    Result dockCard(String username, String usernameToDock);
+    Result dockCard(String username, String usernameToDock) throws RemoteException;
 
-    Result discardCard(String username);
+    Result discardCard(String username) throws RemoteException;
 
-    Result sendMessage(Message message);
+    Result sendMessage(Message message) throws RemoteException;
 }

@@ -1,0 +1,29 @@
+package de.sep.gruppe04.phase10client.rmi;
+
+import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
+
+import java.net.MalformedURLException;
+import java.rmi.Naming;
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class RMIConnection {
+    private static final Logger logger = Logger.getLogger("RMIConnection");
+    private static final String ipAddress = "127.0.0.1";
+
+    public static ILogin connectToLogin() {
+        String url = "rmi://" + ipAddress + "/Login";
+
+        logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {}", url);
+
+        try {
+            return (ILogin) Naming.lookup("Login");
+        } catch (NotBoundException | MalformedURLException | RemoteException exception) {
+            logger.log(Level.WARNING, "Login exception:\n {} ", exception.toString());
+        }
+
+        return null;
+    }
+}

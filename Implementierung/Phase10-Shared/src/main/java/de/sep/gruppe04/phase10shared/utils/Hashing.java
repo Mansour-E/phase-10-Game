@@ -1,6 +1,5 @@
 package de.sep.gruppe04.phase10shared.utils;
 
-import de.sep.gruppe04.phase10shared.objects.Error;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 import javax.crypto.SecretKeyFactory;
@@ -32,9 +31,9 @@ public class Hashing {
             byte[] hash = f.generateSecret(spec).getEncoded();
             Base64.Encoder enc = Base64.getEncoder();
 
-            return new Result(enc.encodeToString(hash));
+            return new Result().success(enc.encodeToString(hash));
         } catch (NoSuchAlgorithmException | InvalidKeySpecException exception) {
-            return new Result(new Error(exception, "Da ist ein Fehler beim verschlüsseln des Passworts aufgetreten. Bitte starte das Spiel neu."));
+            return new Result().failure("Da ist ein Fehler beim Hashen des Passworts aufgetreten. Bitte starte das Spiel neu.");
         }
     }
 }

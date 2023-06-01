@@ -3,11 +3,12 @@ package de.sep.gruppe04.phase10shared.interfaces.server;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 import java.rmi.Remote;
+import java.rmi.RemoteException;
 
 public interface IHostedLobby extends IJoinedLobby, Remote {
-    Result addBot(boolean hard);
+    Result addBot(boolean hard) throws RemoteException;
 
-    Result kick(String username);
+    Result kick(String username) throws RemoteException;
 
-    void startGame();
+    void startGame() throws RemoteException;
 }

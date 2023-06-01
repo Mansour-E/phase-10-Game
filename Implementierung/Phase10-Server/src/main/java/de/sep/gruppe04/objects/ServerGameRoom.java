@@ -1,6 +1,5 @@
 package de.sep.gruppe04.objects;
 
-import java.security.PublicKey;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

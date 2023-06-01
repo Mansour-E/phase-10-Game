@@ -1,11 +1,15 @@
 package de.sep.gruppe04.database;
 
-import de.sep.gruppe04.phase10shared.exeptions.LoginException;
-import de.sep.gruppe04.phase10shared.objects.Error;
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.utils.Logger;
+
+import java.util.logging.Level;
 
 public class DBPlayerManager {
     public static boolean verifyPassword(String username, String password) {
+        String methodSource = "DBPlayerManager - verifyPassword";
+        Logger.log(Level.INFO, methodSource, "Überprüfe Passwort für Nutzername " + username);
+
         JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
@@ -17,13 +21,17 @@ public class DBPlayerManager {
     }
 
     public static Result registerNewUser(String username, String password) {
+        String methodSource = "DBPlayerManager - registerNewUser";
+        Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");
+
         JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
 
         if (player != null) {
-            return new Result(new Error(new LoginException(), "Dieser Nutzername ist bereits vergeben"));
+            Logger.log(Level.INFO, methodSource, "Der Nutzername " + username + " war bereits vergeben");
+            return new Result().failure("Dieser Nutzername ist bereits vergeben");
         }
 
         jdbcPlayerDAO.insert(new DBPlayer(username, password));
@@ -31,11 +39,13 @@ public class DBPlayerManager {
         player = jdbcPlayerDAO.select(username);
 
         if (player == null) {
-            return new Result(new Error(new LoginException(), "Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal"));
+            Logger.log(Level.INFO, methodSource, "Der Nutzer" + username + " konnte nicht angelegt werden");
+            return new Result().failure("Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal");
         }
 
         jdbcPlayerDAO.closeConnection();
 
-        return new Result("Registrieren erfolgreich");
+        Logger.log(Level.INFO, methodSource, "Der Nutzer" + username + " wurde angelegt");
+        return new Result().success("Registrieren erfolgreich");
     }
 }
