@@ -22,6 +22,7 @@ public class RMIConnection {
             return (ILogin) Naming.lookup("Login");
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Login exception:\n {} ", exception.toString());
+            exception.printStackTrace();
         }
 
         return null;
