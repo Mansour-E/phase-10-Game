@@ -16,12 +16,12 @@ public class RMIConnection {
     public static ILogin connectToLogin() {
         String url = "rmi://" + ipAddress + "/Login";
 
-        logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {}", url);
+        logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {0}", url);
 
         try {
             return (ILogin) Naming.lookup("Login");
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
-            logger.log(Level.WARNING, "Login exception:\n {} ", exception.toString());
+            logger.log(Level.WARNING, "Login exception:");
             exception.printStackTrace();
         }
 

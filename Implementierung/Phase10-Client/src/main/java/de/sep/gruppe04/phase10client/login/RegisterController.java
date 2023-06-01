@@ -62,7 +62,7 @@ public class RegisterController {
                     logger.log(Level.INFO, "Registrierung erfolgreich");
                     // TODO: Login (Also in das game fenster wechseln)
                 } else {
-                    logger.log(Level.INFO, "Fehler beim Registrieren: {}", registerResult.getError());
+                    logger.log(Level.INFO, "Fehler beim Registrieren: {0}", registerResult.getError());
                     errorLabel.setText(registerResult.getError());
                 }
             } catch (RemoteException exception) {

@@ -61,7 +61,8 @@ public class LoginController {
                     errorLabel.setText(loginResult.getError());
                 }
             } catch (RemoteException exception) {
-                logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
+                logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
                 errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
             }
         } else {
