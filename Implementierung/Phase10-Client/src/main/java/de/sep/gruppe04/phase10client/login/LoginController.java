@@ -3,7 +3,6 @@ package de.sep.gruppe04.phase10client.login;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
-import de.sep.gruppe04.phase10shared.utils.Hashing;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -46,28 +45,21 @@ public class LoginController {
 
     @FXML
     protected void onLoginPressed() {
-        Result hashResult = Hashing.hashPassword(pwField.getText());
+        try {
+            Result loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
-        if (hashResult.isSuccess() && hashResult.getValue() instanceof String) {
-            try {
-                Result loginResult = loginStub.login(usernameField.getText(), hashResult.getValue().toString());
-
-                if(loginResult.isSuccess()) {
-                    logger.log(Level.INFO, "Login erfolgreich");
-                    errorLabel.setText("Eingeloggt");
-                    // TODO: Login (Also in das game fenster wechseln)
-                } else {
-                    logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
-                    errorLabel.setText(loginResult.getError());
-                }
-            } catch (RemoteException exception) {
-                logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
-                exception.printStackTrace();
-                errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
+            if(loginResult.isSuccess()) {
+                logger.log(Level.INFO, "Login erfolgreich");
+                errorLabel.setText("Eingeloggt");
+                // TODO: Login (Also in das game fenster wechseln)
+            } else {
+                logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
+                errorLabel.setText(loginResult.getError());
             }
-        } else {
-            logger.log(Level.INFO, "Fehler bei Hashing aufgetreten");
-            errorLabel.setText(hashResult.getError());
+        } catch (RemoteException exception) {
+            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+            errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
     }
 

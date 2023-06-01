@@ -1,6 +1,7 @@
 package de.sep.gruppe04.database;
 
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 
 import java.util.logging.Level;
@@ -17,7 +18,7 @@ public class DBPlayerManager {
 
         jdbcPlayerDAO.closeConnection();
 
-        return player != null && player.getPassword().equals(password);
+        return player != null && Hashing.verifyPassword(password, player.getPassword());
     }
 
     public static Result registerNewUser(String username, String password) {

@@ -3,6 +3,7 @@ package de.sep.gruppe04.implementations;
 import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 
 import java.util.logging.Level;
@@ -14,7 +15,7 @@ public class Login implements ILogin {
         String methodSource = "Login - login";
 
         if (DBPlayerManager.verifyPassword(username, password)) {
-            Logger.log(Level.INFO, methodSource, "login erfolgreich");
+            Logger.log(Level.INFO, methodSource, "Login erfolgreich");
             return new Result().success("Login erfolgreich");
         } else {
             Logger.log(Level.INFO, methodSource, "Falsche Anmeldedaten");
@@ -27,6 +28,7 @@ public class Login implements ILogin {
         String methodSource = "Login - registerUser";
 
         Logger.log(Level.INFO, methodSource, "Nutzer wird registriert");
-        return DBPlayerManager.registerNewUser(username, password);
+
+        return DBPlayerManager.registerNewUser(username, Hashing.hashPassword(password));
     }
 }

@@ -3,7 +3,6 @@ package de.sep.gruppe04.phase10client.login;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.utils.Hashing;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -52,26 +51,19 @@ public class RegisterController {
             return;
         }
 
-        Result hashResult = Hashing.hashPassword(pwField.getText());
+        try {
+            Result registerResult = loginStub.registerUser(usernameField.getText(), pwField.getText());
 
-        if (hashResult.isSuccess() && hashResult.getValue() instanceof String) {
-            try {
-                Result registerResult = loginStub.registerUser(usernameField.getText(), hashResult.getValue().toString());
-
-                if(registerResult.isSuccess()) {
-                    logger.log(Level.INFO, "Registrierung erfolgreich");
-                    // TODO: Login (Also in das game fenster wechseln)
-                } else {
-                    logger.log(Level.INFO, "Fehler beim Registrieren: {0}", registerResult.getError());
-                    errorLabel.setText(registerResult.getError());
-                }
-            } catch (RemoteException exception) {
-                logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
-                errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
+            if(registerResult.isSuccess()) {
+                logger.log(Level.INFO, "Registrierung erfolgreich");
+                // TODO: Login (Also in das game fenster wechseln)
+            } else {
+                logger.log(Level.INFO, "Fehler beim Registrieren: {0}", registerResult.getError());
+                errorLabel.setText(registerResult.getError());
             }
-        } else {
-            logger.log(Level.INFO, "Fehler bei Hashing aufgetreten");
-            errorLabel.setText(hashResult.getError());
+        } catch (RemoteException exception) {
+            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
+            errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
     }
 

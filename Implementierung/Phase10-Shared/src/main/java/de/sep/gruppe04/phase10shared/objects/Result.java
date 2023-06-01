@@ -1,11 +1,13 @@
 package de.sep.gruppe04.phase10shared.objects;
 
-public class Result {
+import java.io.Serializable;
+
+public class Result implements Serializable {
     private boolean success;
-    private Object value;
+    private String value;
     private String error;
 
-    public Result success(Object value) {
+    public Result success(String value) {
         success = true;
         this.value = value;
 
@@ -13,7 +15,7 @@ public class Result {
     }
 
     public Result failure(String error) {
-        success = true;
+        success = false;
         this.error = error;
 
         return this;
@@ -23,7 +25,7 @@ public class Result {
         return success;
     }
 
-    public Object getValue() {
+    public String getValue() {
         return value;
     }
 
