@@ -15,10 +15,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -49,7 +46,7 @@ public class RegisterController {
     }
 
     @FXML
-    protected void onRegisterPressed() {
+    protected void onRegisterPressed() throws IOException {
         if (!pwField.getText().equals(pwRepeatField.getText())) {
             errorLabel.setText("Deine eingegeben Passwörter stimmen nicht überein");
             return;
@@ -60,7 +57,14 @@ public class RegisterController {
 
             if(registerResult.isSuccess()) {
                 logger.log(Level.INFO, "Registrierung erfolgreich");
-                // TODO: Login (Also in das game fenster wechseln)
+                App.setCurrentUser(usernameField.getText());
+
+                Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
+
+                Stage stage = (Stage) usernameField.getScene().getWindow();
+
+                stage.getScene().setRoot(page);
+
             } else {
                 logger.log(Level.INFO, "Fehler beim Registrieren: {0}", registerResult.getError());
                 errorLabel.setText(registerResult.getError());

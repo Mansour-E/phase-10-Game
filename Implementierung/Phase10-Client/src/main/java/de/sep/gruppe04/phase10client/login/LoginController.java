@@ -44,14 +44,20 @@ public class LoginController {
     }
 
     @FXML
-    protected void onLoginPressed() {
+    protected void onLoginPressed() throws IOException{
         try {
             Result loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
             if(loginResult.isSuccess()) {
                 logger.log(Level.INFO, "Login erfolgreich");
-                errorLabel.setText("Eingeloggt"); // TODO: Diese Zeile entfernen (Nur zum Testen)
-                // TODO: Login (Also in das game fenster wechseln)
+                App.setCurrentUser(usernameField.getText());
+
+                Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
+
+                Stage stage = (Stage) usernameField.getScene().getWindow();
+
+                stage.getScene().setRoot(page);
+
             } else {
                 logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
                 errorLabel.setText(loginResult.getError());

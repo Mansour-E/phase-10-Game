@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client.rmi;
 
+import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 
 import java.net.MalformedURLException;
@@ -26,6 +27,25 @@ public class RMIConnection {
             return (ILogin) Naming.lookup("Login");
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Login exception:");
+            exception.printStackTrace();
+        }
+
+        return null;
+    }
+
+    /**
+     * Implementierung des Lobbies-Interfaces wird geladen
+     * @return Implementierung des Lobbies-Interfaces
+     */
+    public static ILobbies connectToLobbies() {
+        String url = "rmi://" + ipAddress + "/Lobbies";
+
+        logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
+
+        try {
+            return (ILobbies) Naming.lookup("Lobbies");
+        } catch (NotBoundException | MalformedURLException | RemoteException exception) {
+            logger.log(Level.WARNING, "Lobbies exception:");
             exception.printStackTrace();
         }
 

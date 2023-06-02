@@ -10,4 +10,6 @@ public interface ILobbies extends Remote {
     void register(IOpenLobbiesListener listener) throws RemoteException;
 
     Result join(int lobbyId, String username) throws RemoteException;
+
+    Result createLobby(String username) throws RemoteException;
 }

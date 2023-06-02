@@ -4,6 +4,8 @@ import de.sep.gruppe04.phase10shared.interfaces.client.IOpenLobbiesListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
+import java.rmi.RemoteException;
+
 public class Lobbies implements ILobbies {
     /**
      * Registriert den Listener für die offenen Lobbies
@@ -22,6 +24,16 @@ public class Lobbies implements ILobbies {
      */
     @Override
     public Result join(int lobbyId, String username) {
+        return null;
+    }
+
+    /**
+     * Erstellt eine neue Lobby
+     * @param username Nutzer, der die Lobby erstellt
+     * @return Ein Result, welches angibt, ob die Lobby erstellt wurde
+     */
+    @Override
+    public Result createLobby(String username) {
         return null;
     }
 }

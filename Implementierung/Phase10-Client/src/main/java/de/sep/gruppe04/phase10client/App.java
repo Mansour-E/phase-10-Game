@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class App extends Application {
+    private static String currentUser = "";
+
     @Override
     public void start(Stage stage) throws IOException {
         Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/login.fxml")), null, new JavaFXBuilderFactory());
@@ -28,5 +30,13 @@ public class App extends Application {
 
     public static void main(String[] args) {
         launch();
+    }
+
+    public static void setCurrentUser(String newCurrentUser) {
+        currentUser = newCurrentUser;
+    }
+
+    public static String getCurrentUser() {
+        return currentUser;
     }
 }

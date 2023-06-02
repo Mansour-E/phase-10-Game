@@ -7,6 +7,8 @@ module de.sep.gruppe04.phase10client {
 
     exports de.sep.gruppe04.phase10client.login;
     opens de.sep.gruppe04.phase10client.login to javafx.fxml;
+    exports de.sep.gruppe04.phase10client.main_menu;
+    opens de.sep.gruppe04.phase10client.main_menu to javafx.fxml;
     exports de.sep.gruppe04.phase10client;
     opens de.sep.gruppe04.phase10client to javafx.fxml;
 }
