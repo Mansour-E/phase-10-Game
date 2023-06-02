@@ -7,6 +7,12 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class DBPlayerManager {
+    /**
+     * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
+     * @param username Nutzername, des Nutzers, der sich anmelden möchte
+     * @param password Das eingegebene Passwort
+     * @return True, falls Daten korrekt waren
+     */
     public static boolean verifyPassword(String username, String password) {
         String methodSource = "DBPlayerManager - verifyPassword";
         Logger.log(Level.INFO, methodSource, "Überprüfe Passwort für Nutzername \"" + username + "\"");
@@ -21,6 +27,12 @@ public class DBPlayerManager {
         return player != null && Hashing.verifyPassword(password, player.getPassword());
     }
 
+    /**
+     * Legt einen neuen Nutzer in der Datenbank an, falls Nutzername nicht vergeben ist
+     * @param username Nutzername, des Nutzers, der sich registrieren möchte
+     * @param password Das eingegebene Passwort
+     * @return Result, welches angibt, ob der Nutzer angelegt wurde
+     */
     public static Result registerNewUser(String username, String password) {
         String methodSource = "DBPlayerManager - registerNewUser";
         Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");

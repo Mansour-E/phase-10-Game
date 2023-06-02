@@ -14,6 +14,9 @@ public class Logger {
     private static final String FILE_NAME = LocalDateTime.now().format(formatter) + ".log";
     private static final File LOG_FILE = new File(String.join("/", PATH, FILE_NAME));
 
+    /**
+     * Erstellt eine Log-File, falls nötig
+     */
     public static void createLogFile() {
         if (!LOG_FILE.exists()) {
             try {
@@ -29,12 +32,24 @@ public class Logger {
         }
     }
 
+    /**
+     * Loggt eine Nachricht
+     * @param level Level der Nachricht (INFO, WARNING, ...)
+     * @param source Ort, an dem die Nachricht versendet wurde
+     * @param message Die Nachricht, die geloggt werden soll
+     */
     public static void log(Level level, String source, String message) {
         java.util.logging.Logger classLogger = java.util.logging.Logger.getLogger(source);
         classLogger.log(level, message);
         writeLogIntoFile(level, source, message);
     }
 
+    /**
+     * Schreibt eine Log-Nachricht in die Log-File
+     * @param level Level der Nachricht (INFO, WARNING, ...)
+     * @param source Ort, an dem die Nachricht versendet wurde
+     * @param message Die Nachricht, die geloggt werden soll
+     */
     private static void writeLogIntoFile(Level level, String source, String message) {
         try (BufferedWriter bufWriter = new BufferedWriter(new FileWriter(LOG_FILE, true))) {
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");

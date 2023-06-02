@@ -30,6 +30,9 @@ public class Server {
         startRMI();
     }
 
+    /**
+     * Erstellt den RMI Server
+     */
     private static void initializeRMI() {
         String methodSource = "Server - initializeRMI";
 
@@ -43,6 +46,9 @@ public class Server {
         }
     }
 
+    /**
+     * Startet den RMI Server
+     */
     private static void startRMI() {
         String methodSource = "Server - startRMI";
 
@@ -79,10 +85,18 @@ public class Server {
         }
     }
 
+    /**
+     * Fügt eine neue Lobby hinzu
+     * @param lobby Lobby, die hinzugefügt wird
+     */
     public void addLobby(Lobby lobby) {
         lobbies.add(lobby);
     }
 
+    /**
+     * Updated eine Lobby, wenn sich die Anzahl der Nutzer ändert
+     * @param lobby Lobby, die geändert wird
+     */
     public void updateUsers(Lobby lobby) {
         Lobby oldLobby = null;
         for (Lobby lobbyElement: lobbies) {
@@ -99,6 +113,10 @@ public class Server {
         lobbies.add(lobby);
     }
 
+    /**
+     * Entfernt eine Lobby
+     * @param lobby Lobby, die entfernt wird
+     */
     public void removeLobby(Lobby lobby) {
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.id == lobby.id) {
@@ -108,10 +126,18 @@ public class Server {
         }
     }
 
+    /**
+     * Fügt einen neuen Listener hinzu
+     * @param listener Listener, der hinzugefügt wird
+     */
     public void addListener(IListener listener) {
         listeners.add(listener);
     }
 
+    /**
+     * Entfernt einen Listener
+     * @param listener Listener, der entfernt wird
+     */
     public void removeListener(IListener listener) {
         listeners.remove(listener);
     }

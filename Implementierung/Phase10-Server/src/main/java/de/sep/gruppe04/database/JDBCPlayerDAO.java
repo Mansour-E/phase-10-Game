@@ -12,6 +12,9 @@ import java.util.logging.Level;
 public class JDBCPlayerDAO implements PlayerDAO{
     private Connection connection = null;
 
+    /**
+     * Baut die Verbindung zur Datenbank auf
+     */
     public void startConnection() {
         String methodSource = "JDBCPlayerDAO - startConnection";
         Logger.log(Level.INFO, methodSource, "Verbinde mit Datenbank");
@@ -30,6 +33,11 @@ public class JDBCPlayerDAO implements PlayerDAO{
             Logger.log(Level.WARNING, methodSource, "Unbekannter Fehler beim Verbinden mit der Datenbank: " + exception);
         }
     }
+
+    /**
+     * Legt einen neuen Nutzer in der Datenbank an
+     * @param dbPlayer Der Nutzer der angelegt werden soll
+     */
     @Override
     public void insert(DBPlayer dbPlayer) {
         String methodSource = "JDBCPlayerDAO - insert";
@@ -58,6 +66,11 @@ public class JDBCPlayerDAO implements PlayerDAO{
         }
     }
 
+    /**
+     * Wählt einen Nutzer aus der Datenbank
+     * @param username Name des Nutzers, der ausgewählt werden soll
+     * @return Den ausgewählten Nutzer
+     */
     @Override
     public DBPlayer select(String username) {
         String methodSource = "JDBCPlayerDAO - select";
@@ -98,6 +111,10 @@ public class JDBCPlayerDAO implements PlayerDAO{
         return dbPlayer;
     }
 
+    /**
+     * Führt Änderungen an einem Nutzer durch
+     * @param dbPlayer Der geänderte Nutzer
+     */
     @Override
     public void update(DBPlayer dbPlayer) {
         String methodSource = "JDBCPlayerDAO - update";
@@ -126,6 +143,10 @@ public class JDBCPlayerDAO implements PlayerDAO{
         }
     }
 
+    /**
+     * Löscht einen Nutzer aus der Datenbank
+     * @param username Der Name des Nutzers, welcher gelöscht werden soll
+     */
     @Override
     public void delete(String username) {
         String methodSource = "JDBCPlayerDAO - delete";
@@ -153,6 +174,9 @@ public class JDBCPlayerDAO implements PlayerDAO{
         }
     }
 
+    /**
+     * Schließt die Verbindung zur Datenbank
+     */
     public void closeConnection() {
         String methodSource = "JDBCPlayerDAO - closeConnection";
         Logger.log(Level.INFO, methodSource, "Schließe Verbindung");
@@ -166,6 +190,12 @@ public class JDBCPlayerDAO implements PlayerDAO{
         }
     }
 
+    /**
+     * Füllt ein Statement mit allen Parametern, die ein DBPlayer hat
+     * @param statement Das Statement, das befüllt werden soll
+     * @param dbPlayer Der Nutzer, mit dem das Statement befüllt werden soll
+     * @throws SQLException Tritt auf, falls das Statement oder die Daten fehlerhaft sind
+     */
     private void fillStatement(PreparedStatement statement, DBPlayer dbPlayer) throws SQLException {
         statement.setString(1, dbPlayer.getUsername());
         statement.setString(2, dbPlayer.getPassword());

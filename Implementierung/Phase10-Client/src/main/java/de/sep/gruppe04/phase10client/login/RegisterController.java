@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.login;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.application.Platform;
@@ -37,11 +38,14 @@ public class RegisterController {
     ILogin loginStub = null;
 
     @FXML
-    public void initialize() throws RemoteException, NotBoundException {
-        Registry registry = LocateRegistry.getRegistry();
-        logger.log(Level.INFO, "Client(Register): Registry lokalisiert");
+    public void initialize() {
+        loginStub = RMIConnection.connectToLogin();
 
-        loginStub = (ILogin) registry.lookup("Login");
+        if (loginStub != null) {
+            logger.log(Level.INFO, "Client(Login): Stub geladen");
+        } else {
+            logger.log(Level.WARNING, "Client(Login): Stub konnte nicht geladen werden");
+        }
     }
 
     @FXML

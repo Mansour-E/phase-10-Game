@@ -9,7 +9,12 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class Login implements ILogin {
-
+    /**
+     * Führt eine Anmeldung für einen Nutzer durch
+     * @param username Nutzername, der angemeldet werden soll
+     * @param password Passwort für die Anmeldung
+     * @return Ein Result, welches angibt, ob die Anmeldung erfolgreich war
+     */
     @Override
     public Result login(String username, String password) {
         String methodSource = "Login - login";
@@ -23,6 +28,12 @@ public class Login implements ILogin {
         }
     }
 
+    /**
+     * Registriert einen neuen Nutzer
+     * @param username Nutzername, der registriert werden soll
+     * @param password Passwort für die Registrierung
+     * @return Ein Result, welches angibt, ob die Registrierung erfolgreich war
+     */
     @Override
     public Result registerUser(String username, String password) {
         String methodSource = "Login - registerUser";

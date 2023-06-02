@@ -50,7 +50,7 @@ public class LoginController {
 
             if(loginResult.isSuccess()) {
                 logger.log(Level.INFO, "Login erfolgreich");
-                errorLabel.setText("Eingeloggt");
+                errorLabel.setText("Eingeloggt"); // TODO: Diese Zeile entfernen (Nur zum Testen)
                 // TODO: Login (Also in das game fenster wechseln)
             } else {
                 logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
