@@ -6,9 +6,9 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface IHostedLobby extends IJoinedLobby, Remote {
-    Result addBot(boolean hard) throws RemoteException;
+    Result<Integer> addBot(boolean hard) throws RemoteException;
 
-    Result kick(String username) throws RemoteException;
+    Result<Integer> kick(String username) throws RemoteException;
 
     void startGame() throws RemoteException;
 }

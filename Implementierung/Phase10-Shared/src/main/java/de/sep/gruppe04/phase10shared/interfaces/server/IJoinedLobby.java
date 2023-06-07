@@ -10,7 +10,7 @@ import java.rmi.RemoteException;
 public interface IJoinedLobby extends Remote {
     void register(ILobbyListener listener) throws RemoteException;
 
-    Result leave(String username) throws RemoteException;
+    Result<Integer> leave(String username) throws RemoteException;
 
-    Result sendMessage(Message message) throws RemoteException;
+    Result<Integer> sendMessage(Message message) throws RemoteException;
 }

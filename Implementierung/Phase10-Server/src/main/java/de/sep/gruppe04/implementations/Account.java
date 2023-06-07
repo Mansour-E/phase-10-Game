@@ -10,7 +10,7 @@ public class Account implements IAccount {
      * @return Ein Result, welches angibt, ob das Löschen geklappt hat
      */
     @Override
-    public Result delete(String username) {
+    public Result<Integer> delete(String username) {
         return null;
     }
 
@@ -20,7 +20,7 @@ public class Account implements IAccount {
      * @return Ein Result mit den Stats
      */
     @Override
-    public Result stats(String username) {
+    public Result<Integer> stats(String username) {
         return null;
     }
 }

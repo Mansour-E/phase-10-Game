@@ -1,7 +1,6 @@
 package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
-import de.sep.gruppe04.phase10shared.interfaces.client.IListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.*;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.utils.Logger;
@@ -12,12 +11,12 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 
 public class Server {
-    private static List<Lobby> lobbies;
-    private static List<IListener> listeners;
+    private static final List<Lobby> lobbies = new ArrayList<>();
 
     public Server() {
         super();
@@ -89,7 +88,7 @@ public class Server {
      * Fügt eine neue Lobby hinzu
      * @param lobby Lobby, die hinzugefügt wird
      */
-    public void addLobby(Lobby lobby) {
+    public static void addLobby(Lobby lobby) {
         lobbies.add(lobby);
     }
 
@@ -97,7 +96,7 @@ public class Server {
      * Updated eine Lobby, wenn sich die Anzahl der Nutzer ändert
      * @param lobby Lobby, die geändert wird
      */
-    public void updateUsers(Lobby lobby) {
+    public static void updateUsers(Lobby lobby) {
         Lobby oldLobby = null;
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.id == lobby.id) {
@@ -117,28 +116,12 @@ public class Server {
      * Entfernt eine Lobby
      * @param lobby Lobby, die entfernt wird
      */
-    public void removeLobby(Lobby lobby) {
+    public static void removeLobby(Lobby lobby) {
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.id == lobby.id) {
                 lobbies.remove(lobbyElement);
                 break;
             }
         }
-    }
-
-    /**
-     * Fügt einen neuen Listener hinzu
-     * @param listener Listener, der hinzugefügt wird
-     */
-    public void addListener(IListener listener) {
-        listeners.add(listener);
-    }
-
-    /**
-     * Entfernt einen Listener
-     * @param listener Listener, der entfernt wird
-     */
-    public void removeListener(IListener listener) {
-        listeners.remove(listener);
     }
 }

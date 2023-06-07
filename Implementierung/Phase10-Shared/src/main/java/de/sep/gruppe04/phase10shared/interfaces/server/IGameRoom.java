@@ -10,13 +10,13 @@ import java.rmi.RemoteException;
 public interface IGameRoom extends Remote {
     void register(IGameRoomListener listener) throws RemoteException;
 
-    Result drawCard(String username, boolean fromDiscardPile) throws RemoteException;
+    Result<Integer> drawCard(String username, boolean fromDiscardPile) throws RemoteException;
 
-    Result playPhase(String username) throws RemoteException;
+    Result<Integer> playPhase(String username) throws RemoteException;
 
-    Result dockCard(String username, String usernameToDock) throws RemoteException;
+    Result<Integer> dockCard(String username, String usernameToDock) throws RemoteException;
 
-    Result discardCard(String username) throws RemoteException;
+    Result<Integer> discardCard(String username) throws RemoteException;
 
-    Result sendMessage(Message message) throws RemoteException;
+    Result<Integer> sendMessage(Message message) throws RemoteException;
 }

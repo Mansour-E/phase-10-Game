@@ -53,7 +53,7 @@ public class RegisterController {
         }
 
         try {
-            Result registerResult = loginStub.registerUser(usernameField.getText(), pwField.getText());
+            Result<Integer> registerResult = loginStub.registerUser(usernameField.getText(), pwField.getText());
 
             if(registerResult.isSuccess()) {
                 logger.log(Level.INFO, "Registrierung erfolgreich");

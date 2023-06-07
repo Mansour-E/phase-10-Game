@@ -16,15 +16,15 @@ public class Login implements ILogin {
      * @return Ein Result, welches angibt, ob die Anmeldung erfolgreich war
      */
     @Override
-    public Result login(String username, String password) {
+    public Result<Integer> login(String username, String password) {
         String methodSource = "Login - login";
 
         if (DBPlayerManager.verifyPassword(username, password)) {
             Logger.log(Level.INFO, methodSource, "Login erfolgreich");
-            return new Result().success("Login erfolgreich");
+            return new Result<>(0);
         } else {
             Logger.log(Level.INFO, methodSource, "Falsche Anmeldedaten");
-            return new Result().failure("Der Nutzername oder das Passwort sind falsch");
+            return new Result<>("Der Nutzername oder das Passwort sind falsch");
         }
     }
 
@@ -35,7 +35,7 @@ public class Login implements ILogin {
      * @return Ein Result, welches angibt, ob die Registrierung erfolgreich war
      */
     @Override
-    public Result registerUser(String username, String password) {
+    public Result<Integer> registerUser(String username, String password) {
         String methodSource = "Login - registerUser";
 
         Logger.log(Level.INFO, methodSource, "Nutzer wird registriert");

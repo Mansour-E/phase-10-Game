@@ -46,7 +46,7 @@ public class LoginController {
     @FXML
     protected void onLoginPressed() throws IOException{
         try {
-            Result loginResult = loginStub.login(usernameField.getText(), pwField.getText());
+            Result<Integer> loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
             if(loginResult.isSuccess()) {
                 logger.log(Level.INFO, "Login erfolgreich");

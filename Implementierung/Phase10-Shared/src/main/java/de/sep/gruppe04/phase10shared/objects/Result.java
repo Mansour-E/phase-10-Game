@@ -2,33 +2,28 @@ package de.sep.gruppe04.phase10shared.objects;
 
 import java.io.Serializable;
 
-public class Result implements Serializable {
-    private boolean success;
-    private String value;
+public class Result<T extends Serializable> implements Serializable {
+    private final boolean success;
+    private final T value;
     private String error;
 
     /**
      * Setzt das Result auf erfolgreich mit der entsprechenden Nachricht
-     * @param value Erfolgsnachricht
-     * @return Dieses Result
+     * @param value Erfolgswert
      */
-    public Result success(String value) {
+    public Result(T value) {
         success = true;
         this.value = value;
-
-        return this;
     }
 
     /**
      * Setzt das Result auf fehlgeschlagen mit der entsprechenden Nachricht
      * @param error Fehlernachricht
-     * @return Dieses Result
      */
-    public Result failure(String error) {
+    public Result(String error) {
         success = false;
+        value = null;
         this.error = error;
-
-        return this;
     }
 
     /**
@@ -40,10 +35,10 @@ public class Result implements Serializable {
     }
 
     /**
-     * Gibt die Erfolgsnachricht zurück
-     * @return Die Erfolgsnachricht
+     * Gibt den Erfolgswert zurück
+     * @return den Erfolgswert
      */
-    public String getValue() {
+    public T getValue() {
         return value;
     }
 

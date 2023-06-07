@@ -22,7 +22,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result drawCard(String username, boolean fromDiscardPile) {
+    public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
         return null;
     }
 
@@ -32,7 +32,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result playPhase(String username) {
+    public Result<Integer> playPhase(String username) {
         return null;
     }
 
@@ -43,7 +43,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result dockCard(String username, String usernameToDock) {
+    public Result<Integer> dockCard(String username, String usernameToDock) {
         return null;
     }
 
@@ -53,7 +53,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result discardCard(String username) {
+    public Result<Integer> discardCard(String username) {
         return null;
     }
 
@@ -63,7 +63,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
      */
     @Override
-    public Result sendMessage(Message message) {
+    public Result<Integer> sendMessage(Message message) {
         return null;
     }
 }

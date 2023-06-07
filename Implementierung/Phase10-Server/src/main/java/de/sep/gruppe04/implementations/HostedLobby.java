@@ -12,7 +12,7 @@ public class HostedLobby implements IHostedLobby {
      * @return Ein Result, welches angibt, ob das Hinzufügen erfolgreich war
      */
     @Override
-    public Result addBot(boolean hard) {
+    public Result<Integer> addBot(boolean hard) {
         return null;
     }
 
@@ -22,7 +22,7 @@ public class HostedLobby implements IHostedLobby {
      * @return Ein Result, welches angibt, ob das Kicken erfolgreich war
      */
     @Override
-    public Result kick(String username) {
+    public Result<Integer> kick(String username) {
         return null;
     }
 
@@ -49,7 +49,7 @@ public class HostedLobby implements IHostedLobby {
      * @return Ein Result, welches angibt, ob das Verlassen erfolgreich war
      */
     @Override
-    public Result leave(String username) {
+    public Result<Integer> leave(String username) {
         return null;
     }
 
@@ -59,7 +59,7 @@ public class HostedLobby implements IHostedLobby {
      * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
      */
     @Override
-    public Result sendMessage(Message message) {
+    public Result<Integer> sendMessage(Message message) {
         return null;
     }
 }

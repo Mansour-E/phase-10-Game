@@ -43,7 +43,7 @@ public class MainMenuController {
     @FXML
     protected void onCreateLobbyPressed() {
         try {
-            Result createResult = lobbiesStub.createLobby(App.getCurrentUser());
+            Result<Integer> createResult = lobbiesStub.createLobby(App.getCurrentUser());
 
             if (createResult.isSuccess()) {
                 errorLabel.setText("Erstellt"); // TODO: entfernen (Nur zum Testen)

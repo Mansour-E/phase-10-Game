@@ -6,7 +6,7 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface IAccount extends Remote {
-    Result delete (String username) throws RemoteException;
+    Result<Integer> delete (String username) throws RemoteException;
 
-    Result stats(String username) throws RemoteException;
+    Result<Integer> stats(String username) throws RemoteException;
 }

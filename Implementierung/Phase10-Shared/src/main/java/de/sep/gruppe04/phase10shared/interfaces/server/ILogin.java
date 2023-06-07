@@ -6,7 +6,7 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface ILogin extends Remote {
-    Result login(String username, String password) throws RemoteException;
+    Result<Integer> login(String username, String password) throws RemoteException;
 
-    Result registerUser(String username, String password) throws RemoteException;
+    Result<Integer> registerUser(String username, String password) throws RemoteException;
 }

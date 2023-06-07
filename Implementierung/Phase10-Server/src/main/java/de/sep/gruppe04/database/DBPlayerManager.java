@@ -33,7 +33,7 @@ public class DBPlayerManager {
      * @param password Das eingegebene Passwort
      * @return Result, welches angibt, ob der Nutzer angelegt wurde
      */
-    public static Result registerNewUser(String username, String password) {
+    public static Result<Integer> registerNewUser(String username, String password) {
         String methodSource = "DBPlayerManager - registerNewUser";
         Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");
 
@@ -44,7 +44,7 @@ public class DBPlayerManager {
 
         if (player != null) {
             Logger.log(Level.INFO, methodSource, "Der Nutzername \"" + username + "\" war bereits vergeben");
-            return new Result().failure("Dieser Nutzername ist bereits vergeben");
+            return new Result<>("Dieser Nutzername ist bereits vergeben");
         }
 
         jdbcPlayerDAO.insert(new DBPlayer(username, password));
@@ -53,12 +53,12 @@ public class DBPlayerManager {
 
         if (player == null) {
             Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" konnte nicht angelegt werden");
-            return new Result().failure("Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal");
+            return new Result<>("Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal");
         }
 
         jdbcPlayerDAO.closeConnection();
 
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" wurde angelegt");
-        return new Result().success("Registrieren erfolgreich");
+        return new Result<>(0);
     }
 }
