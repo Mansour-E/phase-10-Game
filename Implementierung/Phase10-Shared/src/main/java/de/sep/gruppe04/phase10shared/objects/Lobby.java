@@ -1,9 +1,10 @@
 package de.sep.gruppe04.phase10shared.objects;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Lobby {
+public class Lobby implements Serializable {
     public final int id;
     public final String gameRoomName;
     public final String host;

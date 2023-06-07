@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 
 public class MainMenuController {
     private static final Logger logger = Logger.getLogger("MainMenuController");
+
     @FXML
     public Label errorLabel;
 
@@ -36,8 +37,12 @@ public class MainMenuController {
     }
 
     @FXML
-    protected void onSearchLobbiesPressed() {
-        // TODO: Zu dem Fenster mit den Lobbies wechseln
+    protected void onSearchLobbiesPressed() throws IOException {
+        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/search_lobbies.fxml")), null, new JavaFXBuilderFactory());
+
+        Stage stage = (Stage) errorLabel.getScene().getWindow();
+
+        stage.getScene().setRoot(page);
     }
 
     @FXML
