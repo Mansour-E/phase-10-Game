@@ -7,8 +7,12 @@ import javafx.scene.layout.GridPane;
 
 public class ButtonListCell extends ListCell<String> {
 
-    public ButtonListCell() {
+    public final String host;
+
+    public ButtonListCell(String host) {
         super();
+
+        this.host = host;
     }
 
     @Override
@@ -16,6 +20,7 @@ public class ButtonListCell extends ListCell<String> {
         super.updateItem(text, empty);
 
         setEditable(false);
+        setDisabled(true);
 
         if (text != null) {
             Label label = new Label(text);

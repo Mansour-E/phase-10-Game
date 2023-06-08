@@ -66,8 +66,12 @@ public class MainMenuController {
     }
 
     @FXML
-    protected void onSettingsPressed() {
-        // TODO: Zu dem Einstellungs Fenster wechseln
+    protected void onSettingsPressed() throws IOException {
+        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/settings.fxml")), null, new JavaFXBuilderFactory());
+
+        Stage stage = (Stage) errorLabel.getScene().getWindow();
+
+        stage.getScene().setRoot(page);
     }
 
     @FXML

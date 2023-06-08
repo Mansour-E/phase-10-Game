@@ -14,7 +14,6 @@ public class Queue implements IQueue {
     /**
      * Erzeugt eine neue Queue
      * @param username Der Nutzername für den die Queue
-     * @return True, falls die Queue erstellt wurde
      */
     @Override
     public void create(String username) {
@@ -28,14 +27,18 @@ public class Queue implements IQueue {
      */
     @Override
     public void updateType(String username, QueueMessageType type) {
+        QueueUser userToRemove = null;
+        QueueMessage<?>[] messages = null;
+
         for (QueueUser user : queueData.keySet()) {
             if (user.username.equals(username)) {
-                QueueMessage<?>[] messages = queueData.get(user);
-
-                queueData.remove(user);
-                queueData.put(new QueueUser(username, type), messages);
+                messages = queueData.get(user);
+                userToRemove = user;
             }
         }
+
+        queueData.remove(userToRemove);
+        queueData.put(new QueueUser(username, type), messages);
     }
 
     /**
@@ -56,11 +59,15 @@ public class Queue implements IQueue {
 
     @Override
     public void destroy(String username) throws RemoteException {
+        QueueUser userToRemove = null;
+
         for (QueueUser user : queueData.keySet()) {
             if (user.username.equals(username)) {
-                queueData.remove(user);
+                userToRemove = user;
             }
         }
+
+        queueData.remove(userToRemove);
     }
 
     /**
