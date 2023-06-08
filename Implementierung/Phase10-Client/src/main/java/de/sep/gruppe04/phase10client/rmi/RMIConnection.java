@@ -2,6 +2,7 @@ package de.sep.gruppe04.phase10client.rmi;
 
 import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
+import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
 
 import java.net.MalformedURLException;
 import java.rmi.Naming;
@@ -13,6 +14,25 @@ import java.util.logging.Logger;
 public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
     private static final String ipAddress = "127.0.0.1";
+
+    /**
+     * Implementierung des Queue-Interfaces wird geladen
+     * @return Implementierung des Queue-Interfaces
+     */
+    public static IQueue connectToQueue() {
+        String url = "rmi://" + ipAddress + "/Queue";
+
+        logger.log(Level.INFO, "Verbindung zum Queue-Stub wird hergestellt. URL: {0}", url);
+
+        try {
+            return (IQueue) Naming.lookup("Queue");
+        } catch (NotBoundException | MalformedURLException | RemoteException exception) {
+            logger.log(Level.WARNING, "Queue exception:");
+            exception.printStackTrace();
+        }
+
+        return null;
+    }
 
     /**
      * Implementierung des Login-Interfaces wird geladen

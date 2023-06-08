@@ -56,14 +56,17 @@ public class Server {
         try
         {
             // Erstelle Stubs
-            IAccount accountStub =  (IAccount) UnicastRemoteObject.exportObject(new Account(), 0);
-            IGameRoom gameRoomStub =  (IGameRoom) UnicastRemoteObject.exportObject(new GameRoom(), 0);
-            IHostedLobby hostedLobbyStub =  (IHostedLobby) UnicastRemoteObject.exportObject(new HostedLobby(), 0);
-            IJoinedLobby joinedLobbyStub =  (IJoinedLobby) UnicastRemoteObject.exportObject(new JoinedLobby(), 0);
-            ILobbies lobbiesStub =  (ILobbies) UnicastRemoteObject.exportObject(new Lobbies(), 0);
+            IQueue queueStub = (IQueue) UnicastRemoteObject.exportObject(new Queue(), 0);
+            IAccount accountStub = (IAccount) UnicastRemoteObject.exportObject(new Account(), 0);
+            IGameRoom gameRoomStub = (IGameRoom) UnicastRemoteObject.exportObject(new GameRoom(), 0);
+            IHostedLobby hostedLobbyStub = (IHostedLobby) UnicastRemoteObject.exportObject(new HostedLobby(), 0);
+            IJoinedLobby joinedLobbyStub = (IJoinedLobby) UnicastRemoteObject.exportObject(new JoinedLobby(), 0);
+            ILobbies lobbiesStub = (ILobbies) UnicastRemoteObject.exportObject(new Lobbies(), 0);
             ILogin loginStub = (ILogin) UnicastRemoteObject.exportObject(new Login(), 0);
 
             // Registrierung der Dienste
+            Naming.rebind("Queue", queueStub);
+            Logger.log(Level.INFO, methodSource, "Queue registriert");
             Naming.rebind("Account", accountStub);
             Logger.log(Level.INFO, methodSource, "Account registriert");
             Naming.rebind("GameRoom", gameRoomStub);
@@ -123,5 +126,9 @@ public class Server {
                 break;
             }
         }
+    }
+
+    public static List<Lobby> getLobbies () {
+        return lobbies;
     }
 }

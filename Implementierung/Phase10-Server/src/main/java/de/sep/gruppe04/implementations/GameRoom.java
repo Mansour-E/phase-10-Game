@@ -1,20 +1,10 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.client.IGameRoomListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 public class GameRoom implements IGameRoom {
-    /**
-     * Registriert den Listener für den Spielraum
-     * @param listener Der Listener, der registriert werden soll
-     */
-    @Override
-    public void register(IGameRoomListener listener) {
-
-    }
-
     /**
      * Lässt einen Nutzer eine Karte ziehen
      * @param username Nutzername, des Nutzers, der zieht
@@ -27,7 +17,7 @@ public class GameRoom implements IGameRoom {
     }
 
     /**
-     * Lässt einen Nutzer eine Phase auspsielen
+     * Lässt einen Nutzer eine Phase ausspielen
      * @param username Nutzername, des Nutzers, der eine Phase spielt
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */

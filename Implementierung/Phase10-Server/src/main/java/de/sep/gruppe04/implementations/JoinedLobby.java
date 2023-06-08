@@ -1,20 +1,10 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.client.ILobbyListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.IJoinedLobby;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 public class JoinedLobby implements IJoinedLobby {
-    /**
-     * Registriert den Listener für die Lobby
-     * @param listener Der Listener, der registriert werden soll
-     */
-    @Override
-    public void register(ILobbyListener listener) {
-
-    }
-
     /**
      * Lässt einen Nutzer, das Spiel verlassen
      * @param username Name des Nutzers, der das Spiel verlassen will

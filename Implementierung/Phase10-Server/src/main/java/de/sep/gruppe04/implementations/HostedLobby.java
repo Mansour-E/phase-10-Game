@@ -1,6 +1,5 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.client.ILobbyListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.IHostedLobby;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -31,15 +30,6 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public void startGame() {
-
-    }
-
-    /**
-     * Registriert den Listener für den die Lobby
-     * @param listener Der Listener, der registriert werden soll
-     */
-    @Override
-    public void register(ILobbyListener listener) {
 
     }
 

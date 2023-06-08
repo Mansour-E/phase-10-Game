@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.login;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -32,6 +33,7 @@ public class LoginController {
 
     ILogin loginStub = null;
 
+
     @FXML
     public void initialize() {
         loginStub = RMIConnection.connectToLogin();
@@ -50,7 +52,8 @@ public class LoginController {
 
             if(loginResult.isSuccess()) {
                 logger.log(Level.INFO, "Login erfolgreich");
-                App.setCurrentUser(usernameField.getText());
+                App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
+                QueueController.create(); // Startet die Queue für diesen Nutzer
 
                 Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
 

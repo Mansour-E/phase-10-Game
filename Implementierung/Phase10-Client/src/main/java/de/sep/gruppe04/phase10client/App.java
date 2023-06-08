@@ -32,11 +32,11 @@ public class App extends Application {
         launch();
     }
 
-    public static void setCurrentUser(String newCurrentUser) {
-        currentUser = newCurrentUser;
-    }
-
     public static String getCurrentUser() {
         return currentUser;
+    }
+
+    public static void setCurrentUser(String newCurrentUser) {
+        currentUser = newCurrentUser;
     }
 }
