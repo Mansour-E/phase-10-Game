@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client.rmi;
 
+import de.sep.gruppe04.phase10shared.interfaces.server.IAccount;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
 import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
@@ -64,6 +65,25 @@ public class RMIConnection {
 
         try {
             return (ILobbies) Naming.lookup("Lobbies");
+        } catch (NotBoundException | MalformedURLException | RemoteException exception) {
+            logger.log(Level.WARNING, "Lobbies exception:");
+            exception.printStackTrace();
+        }
+
+        return null;
+    }
+
+    /**
+     * Implementierung des Account-Interfaces wird geladen
+     * @return Implementierung des Account-Interfaces
+     */
+    public static IAccount connectToAccount() {
+        String url = "rmi://" + ipAddress + "/Account";
+
+        logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
+
+        try {
+            return (IAccount) Naming.lookup("Account");
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Lobbies exception:");
             exception.printStackTrace();

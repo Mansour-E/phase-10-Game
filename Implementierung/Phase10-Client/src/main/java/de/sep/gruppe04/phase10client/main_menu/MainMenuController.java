@@ -1,9 +1,9 @@
 package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -76,19 +76,7 @@ public class MainMenuController {
 
     @FXML
     protected void onLogoutPressed() throws IOException {
-        try {
-            IQueue queueStub = RMIConnection.connectToQueue();
-
-            if (queueStub != null) {
-                logger.log(Level.INFO, "Client(Queue): Stub geladen");
-                queueStub.destroy(App.getCurrentUser());
-            } else {
-                logger.log(Level.WARNING, "Client(Queue): Stub konnte nicht geladen werden");
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
-            errorLabel.setText("Fehler bei der Kommunikation mit dem Server.");
-        }
+        QueueController.destroy();
 
         App.setCurrentUser("");
 

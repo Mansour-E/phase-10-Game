@@ -12,6 +12,7 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public Result<Integer> addBot(boolean hard) {
+        // TODO
         return null;
     }
 
@@ -22,6 +23,7 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public Result<Integer> kick(String username) {
+        // TODO
         return null;
     }
 
@@ -30,7 +32,7 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public void startGame() {
-
+        // TODO
     }
 
     /**
@@ -40,6 +42,7 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public Result<Integer> leave(String username) {
+        // TODO
         return null;
     }
 
@@ -50,6 +53,7 @@ public class HostedLobby implements IHostedLobby {
      */
     @Override
     public Result<Integer> sendMessage(Message message) {
+        // TODO
         return null;
     }
 }

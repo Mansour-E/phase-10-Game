@@ -20,6 +20,7 @@ import java.rmi.RemoteException;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.prefs.Preferences;
 
 public class LoginController {
     private static final Logger logger = Logger.getLogger("LoginController");
@@ -46,7 +47,7 @@ public class LoginController {
     }
 
     @FXML
-    protected void onLoginPressed() throws IOException{
+    protected void onLoginPressed() throws IOException {
         try {
             Result<Integer> loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 

@@ -12,6 +12,7 @@ public class JoinedLobby implements IJoinedLobby {
      */
     @Override
     public Result<Integer> leave(String username) {
+        // TODO
         return null;
     }
 
@@ -22,6 +23,7 @@ public class JoinedLobby implements IJoinedLobby {
      */
     @Override
     public Result<Integer> sendMessage(Message message) {
+        // TODO
         return null;
     }
 }

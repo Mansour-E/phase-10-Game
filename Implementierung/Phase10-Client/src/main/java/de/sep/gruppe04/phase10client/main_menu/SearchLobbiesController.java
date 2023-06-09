@@ -2,9 +2,9 @@ package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
+import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
@@ -48,15 +48,7 @@ public class SearchLobbiesController implements Serializable {
         }
 
         try {
-            // Queue erstellen
-            IQueue queueStub = RMIConnection.connectToQueue();
-
-            if (queueStub != null) {
-                logger.log(Level.INFO, "Client(Queue): Stub geladen");
-                queueStub.updateType(App.getCurrentUser(), QueueMessageType.LOBBIES);
-            } else {
-                logger.log(Level.WARNING, "Client(Queue): Stub konnte nicht geladen werden");
-            }
+            QueueController.updateQueueType(QueueMessageType.LOBBIES);
 
             // Aktuell offene Lobbys erhalten und anzeigen
             Lobby[] lobbies = lobbiesStub.getLobbies();
@@ -88,6 +80,8 @@ public class SearchLobbiesController implements Serializable {
 
     @FXML
     protected void onBackPressed() throws IOException {
+        QueueController.updateQueueType(null);
+
         Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
 
         Stage stage = (Stage) errorLabel.getScene().getWindow();

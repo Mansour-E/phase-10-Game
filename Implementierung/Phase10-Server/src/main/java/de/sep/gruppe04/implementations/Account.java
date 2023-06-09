@@ -11,6 +11,7 @@ public class Account implements IAccount {
      */
     @Override
     public Result<Integer> delete(String username) {
+        // TODO
         return null;
     }
 
@@ -21,6 +22,7 @@ public class Account implements IAccount {
      */
     @Override
     public Result<Integer> stats(String username) {
+        // TODO
         return null;
     }
 }

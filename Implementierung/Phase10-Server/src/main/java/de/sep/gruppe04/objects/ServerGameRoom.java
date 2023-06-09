@@ -29,7 +29,7 @@ public class ServerGameRoom {
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
      */
     public void drawCard(String username, boolean fromDiscardPile) {
-
+        // TODO
     }
 
     /**
@@ -38,7 +38,7 @@ public class ServerGameRoom {
      * @param card Gibt an, welche Karte abgelegt wird
      */
     public void discardCard(String username, Card card) {
-
+        // TODO
     }
 
     /**
@@ -48,7 +48,7 @@ public class ServerGameRoom {
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
      */
     public void dockCard(String username, Card card, String usernameToDock) {
-
+        // TODO
     }
 
     /**
@@ -57,7 +57,7 @@ public class ServerGameRoom {
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      */
     public void playPhase(String username, List<Card> phaseToPlay) {
-
+        // TODO
     }
 
     /**
@@ -65,6 +65,6 @@ public class ServerGameRoom {
      * @param username Nutzer, der den Raum verlässt
      */
     public void playerLeft(String username) {
-
+        // TODO
     }
 }

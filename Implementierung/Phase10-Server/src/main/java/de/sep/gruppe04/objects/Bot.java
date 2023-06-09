@@ -21,6 +21,6 @@ public class Bot extends Player{
      * Lässt den Bot seinen Zug durchführen
      */
     public void doTurn() {
-
+        // TODO
     }
 }
