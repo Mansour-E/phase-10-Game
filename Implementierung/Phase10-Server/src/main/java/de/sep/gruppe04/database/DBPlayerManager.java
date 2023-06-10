@@ -1,6 +1,7 @@
 package de.sep.gruppe04.database;
 
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.phase10shared.objects.Stat;
 import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 
@@ -60,5 +61,45 @@ public class DBPlayerManager {
 
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" wurde angelegt");
         return new Result<>(0);
+    }
+
+    public static boolean deleteUser(String username) {
+        String methodSource = "DBPlayerManager - deleteUser";
+        Logger.log(Level.INFO, methodSource, "Nutzer wird gelöscht");
+
+        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
+        jdbcPlayerDAO.startConnection();
+
+        jdbcPlayerDAO.delete(username);
+
+        DBPlayer player = jdbcPlayerDAO.select(username);
+
+        return player == null;
+    }
+
+    public static Result<Stat> getStats(String username) {
+        String methodSource = "DBPlayerManager - getStats";
+        Logger.log(Level.INFO, methodSource, "Stats werden abgerufen");
+
+        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
+        jdbcPlayerDAO.startConnection();
+
+        DBPlayer player = jdbcPlayerDAO.select(username);
+
+        if (player == null) {
+            return new Result<>("Nutzer\"" + username + "\" ist nicht in der Datenbank vorhanden");
+        } else {
+            int hours = player.getTimePlayed() / 3600;
+            int minutes = (player.getTimePlayed() % 3600) / 60;
+            int seconds = player.getTimePlayed() % 60;
+
+            return new Result<>(new Stat(
+                    player.getGamesPlayed(),
+                    player.getGamesWon(),
+                    player.getGamesPlayed() - player.getGamesWon(),
+                    player.getGamesPlayed() > 0 ? (double) player.getGamesWon() / player.getGamesPlayed() : 0,
+                    String.format("%02d:%02d:%02d", hours, minutes, seconds)
+            ));
+        }
     }
 }

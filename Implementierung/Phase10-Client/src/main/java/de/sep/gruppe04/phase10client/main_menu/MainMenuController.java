@@ -53,13 +53,13 @@ public class MainMenuController {
 
             if (createResult.isSuccess()) {
                 errorLabel.setText("Erstellt"); // TODO: entfernen (Nur zum Testen)
+                // TODO: Zu dem Lobby Fenster wechseln
             } else {
                 logger.log(Level.INFO, "Fehler beim Erstellen der Lobby: {0}", createResult.getError());
                 errorLabel.setText(createResult.getError());
             }
-            // TODO: Zu dem Lobby Fenster wechseln
         } catch (RemoteException exception) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server");
             errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
 

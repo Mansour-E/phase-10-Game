@@ -4,8 +4,6 @@ import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.IAccount;
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
-import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.JavaFXBuilderFactory;
@@ -41,9 +39,9 @@ public class DeleteAccountController {
     @FXML
     protected void onDeletePressed() throws IOException {
         try {
-            Result<Integer> deleteResult = accountStub.delete(App.getCurrentUser());
+            boolean deleteResult = accountStub.delete(App.getCurrentUser());
 
-            if (deleteResult.isSuccess()) {
+            if (deleteResult) {
                 logger.log(Level.INFO, "Account deleted");
 
                 QueueController.destroy();
@@ -56,6 +54,8 @@ public class DeleteAccountController {
                 Stage stage = (Stage) textlabel.getScene().getWindow();
 
                 stage.getScene().setRoot(page);
+            } else {
+                logger.log(Level.WARNING, "Nutzer konnte nicht gelöscht werden");
             }
         } catch (RemoteException e) {
             logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");

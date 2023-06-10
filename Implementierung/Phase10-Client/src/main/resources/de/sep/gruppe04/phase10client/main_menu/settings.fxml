@@ -56,7 +56,7 @@
             <VBox alignment="CENTER_RIGHT" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.hgrow="NEVER" GridPane.rowIndex="1" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
                <children>
                   <Label fx:id="resolutionLabel" />
-                  <Slider fx:id="resolutionSlider" majorTickUnit="1.0" minorTickCount="0" onMouseReleased="#onResolutionChanged" snapToTicks="true" />
+                  <Slider fx:id="resolutionSlider" majorTickUnit="1.0" minorTickCount="0" onMouseReleased="#onResolutionChanged" showTickMarks="true" snapToTicks="true" />
                </children>
             </VBox>
             <Label text="Vollbild" GridPane.rowIndex="2" />
