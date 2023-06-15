@@ -34,6 +34,7 @@ public class SettingsController {
     public ToggleButton toggleFullscreenButton;
 
     private final String[] resolutions = {"640 × 480", "1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"};
+    // TODO: Mehr Auflösungen
 
     @FXML
     public void initialize() {
