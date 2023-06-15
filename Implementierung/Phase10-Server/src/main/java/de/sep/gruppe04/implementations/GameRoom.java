@@ -1,38 +1,64 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.client.IGameRoomListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 public class GameRoom implements IGameRoom {
+    /**
+     * Lässt einen Nutzer eine Karte ziehen
+     * @param username Nutzername, des Nutzers, der zieht
+     * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wird
+     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+     */
     @Override
-    public void register(IGameRoomListener listener) {
-
-    }
-
-    @Override
-    public Result drawCard(String username, boolean fromDiscardPile) {
+    public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
+        // TODO
         return null;
     }
 
+    /**
+     * Lässt einen Nutzer eine Phase ausspielen
+     * @param username Nutzername, des Nutzers, der eine Phase spielt
+     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+     */
     @Override
-    public Result playPhase(String username) {
+    public Result<Integer> playPhase(String username) {
+        // TODO
         return null;
     }
 
+    /**
+     * Lässt einen Nutzer eine Karte an eine Phase anlegen
+     * @param username Nutzername, des Nutzers, der eine Karte an eine Phase anlegen will
+     * @param usernameToDock Nutzername, des Nutzers, an wessen Phase die Karte angelegt werden soll
+     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+     */
     @Override
-    public Result dockCard(String username, String usernameToDock) {
+    public Result<Integer> dockCard(String username, String usernameToDock) {
+        // TODO
         return null;
     }
 
+    /**
+     * Lässt einen Nutzer eine Karte ablegen
+     * @param username Nutzername, des Nutzers, der eine Karte ablegt
+     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+     */
     @Override
-    public Result discardCard(String username) {
+    public Result<Integer> discardCard(String username) {
+        // TODO
         return null;
     }
 
+    /**
+     * Lässt einen Nutzer eine Nachricht versenden
+     * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
+     * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
+     */
     @Override
-    public Result sendMessage(Message message) {
+    public Result<Integer> sendMessage(Message message) {
+        // TODO
         return null;
     }
 }

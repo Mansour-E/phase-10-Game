@@ -1,25 +1,26 @@
 package de.sep.gruppe04.phase10client.login;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.rmi.QueueController;
+import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
-import de.sep.gruppe04.phase10shared.utils.Hashing;
 import de.sep.gruppe04.phase10shared.objects.Result;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.JavaFXBuilderFactory;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.prefs.Preferences;
 
 public class LoginController {
     private static final Logger logger = Logger.getLogger("LoginController");
@@ -28,35 +29,47 @@ public class LoginController {
     private TextField usernameField;
     @FXML
     private PasswordField pwField;
+    @FXML
+    private Label errorLabel;
 
     ILogin loginStub = null;
 
-    @FXML
-    public void initialize() throws RemoteException, NotBoundException {
-        Registry registry = LocateRegistry.getRegistry();
-        logger.log(Level.INFO, "Client(Login): Registry lokalisiert");
 
-        loginStub = (ILogin) registry.lookup("Login");
+    @FXML
+    public void initialize() {
+        loginStub = RMIConnection.connectToLogin();
+
+        if (loginStub != null) {
+            logger.log(Level.INFO, "Client(Login): Stub geladen");
+        } else {
+            logger.log(Level.WARNING, "Client(Login): Stub konnte nicht geladen werden");
+        }
     }
 
     @FXML
-    protected void onLoginPressed() {
-        Result hashResult = Hashing.hashPassword(pwField.getText());
+    protected void onLoginPressed() throws IOException {
+        try {
+            Result<Integer> loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
-        if (hashResult.success && hashResult.value instanceof String) {
-            try {
-                Result loginResult = loginStub.login(usernameField.getText(), hashResult.value.toString());
+            if(loginResult.isSuccess()) {
+                logger.log(Level.INFO, "Login erfolgreich");
+                App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
+                QueueController.create(); // Startet die Queue für diesen Nutzer
 
-                if(loginResult.success) {
-                    // TODO: Login
-                } else {
-                    // TODO: Show Error PopUp
-                }
-            } catch (RemoteException exception) {
-                // TODO: Show Error PopUp
+                Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
+
+                Stage stage = (Stage) usernameField.getScene().getWindow();
+
+                stage.getScene().setRoot(page);
+
+            } else {
+                logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
+                errorLabel.setText(loginResult.getError());
             }
-        } else {
-            // TODO: Show Error PopUp
+        } catch (RemoteException exception) {
+            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+            errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
     }
 
@@ -67,5 +80,11 @@ public class LoginController {
         Stage stage = (Stage) usernameField.getScene().getWindow();
 
         stage.getScene().setRoot(page);
+    }
+
+    @FXML
+    protected void onExitPressed() {
+        logger.log(Level.INFO, "Spiel wird beendet");
+        Platform.exit();
     }
 }

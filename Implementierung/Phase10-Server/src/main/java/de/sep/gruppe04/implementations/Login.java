@@ -1,30 +1,45 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
-import de.sep.gruppe04.phase10shared.exeptions.LoginException;
 import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
-import de.sep.gruppe04.phase10shared.objects.Error;
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.utils.Hashing;
+import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
-import java.rmi.server.UnicastRemoteObject;
+import java.util.logging.Level;
 
-public class Login extends UnicastRemoteObject implements ILogin {
-    public Login() throws RemoteException {
-        // TODO: document why this constructor is empty
-    }
-
+public class Login implements ILogin {
+    /**
+     * Führt eine Anmeldung für einen Nutzer durch
+     * @param username Nutzername, der angemeldet werden soll
+     * @param password Passwort für die Anmeldung
+     * @return Ein Result, welches angibt, ob die Anmeldung erfolgreich war
+     */
     @Override
-    public Result login(String username, String password) throws RemoteException {
+    public Result<Integer> login(String username, String password) {
+        String methodSource = "Login - login";
+
         if (DBPlayerManager.verifyPassword(username, password)) {
-            return new Result("Login erfolgreich");
+            Logger.log(Level.INFO, methodSource, "Login erfolgreich");
+            return new Result<>(0);
         } else {
-            return new Result(new Error(new LoginException(), "Der Nutzername oder das Passwort sind falsch"));
+            Logger.log(Level.INFO, methodSource, "Falsche Anmeldedaten");
+            return new Result<>("Der Nutzername oder das Passwort sind falsch");
         }
     }
 
+    /**
+     * Registriert einen neuen Nutzer
+     * @param username Nutzername, der registriert werden soll
+     * @param password Passwort für die Registrierung
+     * @return Ein Result, welches angibt, ob die Registrierung erfolgreich war
+     */
     @Override
-    public Result registerUser(String username, String password) throws RemoteException {
-        return DBPlayerManager.registerNewUser(username, password);
+    public Result<Integer> registerUser(String username, String password) {
+        String methodSource = "Login - registerUser";
+
+        Logger.log(Level.INFO, methodSource, "Nutzer wird registriert");
+
+        return DBPlayerManager.registerNewUser(username, Hashing.hashPassword(password));
     }
 }

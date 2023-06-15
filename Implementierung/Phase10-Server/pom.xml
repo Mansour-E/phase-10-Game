@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Phase10-Server</artifactId>
-    <version>0.0.1</version>
+    <version>0.1</version>
 
     <properties>
         <maven.compiler.source>20</maven.compiler.source>
@@ -17,7 +17,7 @@
         <dependency>
             <groupId>de.sep.gruppe04</groupId>
             <artifactId>Phase10-Shared</artifactId>
-            <version>1.0-SNAPSHOT</version>
+            <version>0.1</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -39,6 +39,11 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
             <version>2.0.5</version>
+        </dependency>
+        <dependency>
+            <groupId>de.mkammerer</groupId>
+            <artifactId>argon2-jvm</artifactId>
+            <version>2.11</version>
         </dependency>
     </dependencies>
 

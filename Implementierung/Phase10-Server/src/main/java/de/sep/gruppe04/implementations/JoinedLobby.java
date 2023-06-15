@@ -1,23 +1,29 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.client.ILobbyListener;
 import de.sep.gruppe04.phase10shared.interfaces.server.IJoinedLobby;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
 public class JoinedLobby implements IJoinedLobby {
+    /**
+     * Lässt einen Nutzer, das Spiel verlassen
+     * @param username Name des Nutzers, der das Spiel verlassen will
+     * @return Ein Result, welches angibt, ob das Verlassen erfolgreich war
+     */
     @Override
-    public void register(ILobbyListener listener) {
-
-    }
-
-    @Override
-    public Result leave(String username) {
+    public Result<Integer> leave(String username) {
+        // TODO
         return null;
     }
 
+    /**
+     * Lässt einen Nutzer eine Nachricht versenden
+     * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
+     * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
+     */
     @Override
-    public Result sendMessage(Message message) {
+    public Result<Integer> sendMessage(Message message) {
+        // TODO
         return null;
     }
 }
