@@ -14,7 +14,7 @@ import java.util.stream.IntStream;
 public class SettingsController {
     private static final Logger logger = Logger.getLogger("SettingsController");
 
-    Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
+    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
 
     @FXML
     public Slider resolutionSlider;
@@ -34,9 +34,7 @@ public class SettingsController {
     public void initialize() {
         resolutionSlider.setMax(resolutions.length - 1);
         resolutionSlider.setValue(indexOf(prefs.get("phase10_resolution", "1280 × 720")));
-        resolutionSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
-            resolutionLabel.setText(resolutions[newValue.intValue()]);
-        });
+        resolutionSlider.valueProperty().addListener((obs, oldValue, newValue) -> resolutionLabel.setText(resolutions[newValue.intValue()]));
 
         resolutionLabel.setText(resolutions[(int) resolutionSlider.getValue()]);
 
@@ -48,7 +46,7 @@ public class SettingsController {
     protected void onResolutionChanged() {
         String resolution = resolutions[(int) resolutionSlider.getValue()];
 
-        logger.log(Level.INFO, "Resolution changed to " + resolution);
+        logger.log(Level.INFO, "Resolution changed to {0}", resolution);
 
         prefs.put("phase10_resolution", resolution);
         App.updateResolution(resolution);

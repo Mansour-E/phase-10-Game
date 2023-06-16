@@ -17,7 +17,7 @@ import java.util.prefs.Preferences;
 public class App extends Application {
     private static final Logger logger = Logger.getLogger("App");
 
-    Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
+    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
 
     private static String currentUser = "";
     private static Lobby currentLobby = null;
@@ -25,6 +25,7 @@ public class App extends Application {
     private static Stage stage;
 
     @Override
+    @SuppressWarnings("java:S2696")
     public void start(Stage stage) throws IOException {
         App.stage = stage;
 
@@ -82,7 +83,7 @@ public class App extends Application {
      * @param scene Pfad zur Szene, zu der gewechselt werden soll
      */
     public static void switchScene(String scene) {
-        logger.log(Level.INFO, "Fenster wird zu \"" + scene + "\" gewechselt");
+        logger.log(Level.INFO, "Fenster wird zu \"{0}\" gewechselt", scene);
 
         try {
             Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(scene)), null, new JavaFXBuilderFactory());
