@@ -1,6 +1,6 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
+import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueUser;

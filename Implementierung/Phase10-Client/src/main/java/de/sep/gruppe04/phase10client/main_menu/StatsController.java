@@ -2,19 +2,13 @@ package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
-import de.sep.gruppe04.phase10shared.interfaces.server.IAccount;
+import de.sep.gruppe04.phase10shared.interfaces.IAccount;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Stat;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -64,11 +58,7 @@ public class StatsController {
     }
 
     @FXML
-    protected void onBackPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) playedGamesLabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onBackPressed() {
+        App.switchScene("main_menu/main_menu.fxml");
     }
 }

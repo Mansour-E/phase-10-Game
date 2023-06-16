@@ -3,25 +3,15 @@ package de.sep.gruppe04.phase10client.main_menu;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
-import de.sep.gruppe04.phase10shared.interfaces.server.IAccount;
+import de.sep.gruppe04.phase10shared.interfaces.IAccount;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
-import javafx.scene.control.Label;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class DeleteAccountController {
     private static final Logger logger = Logger.getLogger("DeleteAccountController");
-
-    @FXML
-    public Label textlabel;
 
     private IAccount accountStub = null;
 
@@ -37,7 +27,7 @@ public class DeleteAccountController {
     }
 
     @FXML
-    protected void onDeletePressed() throws IOException {
+    protected void onDeletePressed() {
         try {
             boolean deleteResult = accountStub.delete(App.getCurrentUser());
 
@@ -49,25 +39,17 @@ public class DeleteAccountController {
 
                 App.setCurrentUser("");
 
-                Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/login.fxml")), null, new JavaFXBuilderFactory());
-
-                Stage stage = (Stage) textlabel.getScene().getWindow();
-
-                stage.getScene().setRoot(page);
+                App.switchScene("login/login.fxml");
             } else {
                 logger.log(Level.WARNING, "Nutzer konnte nicht gelöscht werden");
             }
         } catch (RemoteException e) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server");
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server");
         }
     }
 
     @FXML
-    protected void onBackPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) textlabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onBackPressed() {
+        App.switchScene("main_menu/main_menu.fxml");
     }
 }

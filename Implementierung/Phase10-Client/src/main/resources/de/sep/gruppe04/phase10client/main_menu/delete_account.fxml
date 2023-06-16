@@ -19,7 +19,7 @@
     <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
   </rowConstraints>
    <children>
-      <Label fx:id="textLabel" text="Möchtest du deinen Account wirklich löschen?" GridPane.columnIndex="1">
+      <Label text="Möchtest du deinen Account wirklich löschen?" GridPane.columnIndex="1">
          <font>
             <Font size="18.0" />
          </font>

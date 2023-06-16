@@ -2,16 +2,10 @@ package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
-import javafx.stage.Stage;
 
-import java.io.IOException;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.prefs.Preferences;
@@ -86,30 +80,18 @@ public class SettingsController {
     }
 
     @FXML
-    protected void onShowStatsPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/stats.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) toggleFullscreenButton.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onShowStatsPressed() {
+        App.switchScene("main_menu/stats.fxml");
     }
 
     @FXML
-    protected void onBackPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) toggleFullscreenButton.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onBackPressed() {
+        App.switchScene("main_menu/main_menu.fxml");
     }
 
     @FXML
-    protected void onDeleteAccountPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/delete_account.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) toggleFullscreenButton.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onDeleteAccountPressed() {
+        App.switchScene("main_menu/delete_account.fxml");
     }
 
     public int indexOf(String value) {

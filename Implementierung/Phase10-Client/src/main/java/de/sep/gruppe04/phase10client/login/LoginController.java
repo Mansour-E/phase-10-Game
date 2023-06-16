@@ -3,21 +3,15 @@ package de.sep.gruppe04.phase10client.login;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
-import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
+import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -46,7 +40,7 @@ public class LoginController {
     }
 
     @FXML
-    protected void onLoginPressed() throws IOException {
+    protected void onLoginPressed() {
         try {
             Result<Integer> loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
@@ -55,30 +49,21 @@ public class LoginController {
                 App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
                 QueueController.create(); // Startet die Queue für diesen Nutzer
 
-                Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
-
-                Stage stage = (Stage) usernameField.getScene().getWindow();
-
-                stage.getScene().setRoot(page);
-
+                App.switchScene("main_menu/main_menu.fxml");
             } else {
                 logger.log(Level.INFO, "Falscher Nutzername oder falsches Passwort eingegeben");
                 errorLabel.setText(loginResult.getError());
             }
         } catch (RemoteException exception) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
             errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
     }
 
     @FXML
-    protected void onRegisterPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/register.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) usernameField.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onRegisterPressed() {
+        App.switchScene("login/register.fxml");
     }
 
     @FXML

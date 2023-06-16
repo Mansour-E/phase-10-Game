@@ -1,4 +1,4 @@
-package de.sep.gruppe04.phase10shared.interfaces.server;
+package de.sep.gruppe04.phase10shared.interfaces;
 
 import de.sep.gruppe04.phase10shared.objects.Result;
 
