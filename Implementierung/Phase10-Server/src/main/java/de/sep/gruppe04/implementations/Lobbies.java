@@ -3,6 +3,7 @@ package de.sep.gruppe04.implementations;
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
+import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.*;
 import de.sep.gruppe04.utils.Logger;
@@ -25,7 +26,7 @@ public class Lobbies implements ILobbies {
             if (lobby.getPlayer().size() >= 6) {
                 return new Result<>("Lobby ist bereits voll");
             } else {
-                Server.addPlayer(host, username);
+                Server.addPlayer(host, new LobbyPlayer(username, false, false));
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, username, false, false)));
                 return new Result<>(0);
