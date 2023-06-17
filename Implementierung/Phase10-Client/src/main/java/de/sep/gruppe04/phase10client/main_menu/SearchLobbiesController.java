@@ -7,6 +7,7 @@ import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
+import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -21,7 +22,7 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class SearchLobbiesController implements Serializable {
+public class SearchLobbiesController {
     private static final Logger logger = Logger.getLogger("SearchLobbiesController");
 
     @FXML
@@ -47,18 +48,21 @@ public class SearchLobbiesController implements Serializable {
             QueueController.updateQueueType(QueueMessageType.LOBBIES);
 
             // Aktuell offene Lobbys erhalten und anzeigen
-            Lobby[] lobbies = lobbiesStub.getLobbies();
+            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
 
-            for (Lobby lobby : lobbies) {
-                LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
-                cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
-                listViewData.add(cell);
+            if (lobbiesResult.isSuccess()) {
+                Lobby[] lobbies = lobbiesResult.getValue();
+
+                for (Lobby lobby : lobbies) {
+                    LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                    cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                    listViewData.add(cell);
+                }
+
+                lobbiesListView.setItems(listViewData);
+
+                // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
             }
-
-            lobbiesListView.setItems(listViewData);
-
-            // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
-
         } catch (RemoteException exception) {
             logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();

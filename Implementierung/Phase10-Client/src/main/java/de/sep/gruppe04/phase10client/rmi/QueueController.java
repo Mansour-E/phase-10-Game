@@ -70,8 +70,8 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"" + message.queueMessageType + "\" erhalten");
-                    switch (message.queueMessageType) {
+                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"" + message.queueMessageType() + "\" erhalten");
+                    switch (message.queueMessageType()) {
                         case LOBBIES:
                             LobbiesListener.processMessage(message);
                             break;

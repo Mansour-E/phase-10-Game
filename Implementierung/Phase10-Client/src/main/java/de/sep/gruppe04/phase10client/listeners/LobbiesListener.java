@@ -14,10 +14,10 @@ public class LobbiesListener {
      */
     public static void processMessage(QueueMessage<?> message) {
         if (controller != null) {
-            switch ((LobbiesListenerType) message.subType) {
-                case LOBBY_OPENED -> controller.lobbyOpened((Lobby) message.data);
-                case NR_PLAYER_CHANGED -> controller.nrUserInLobbyChanged((Lobby) message.data);
-                case LOBBY_CLOSED -> controller.lobbyClosed((Lobby) message.data);
+            switch ((LobbiesListenerType) message.subType()) {
+                case LOBBY_OPENED -> controller.lobbyOpened((Lobby) message.data());
+                case NR_PLAYER_CHANGED -> controller.nrUserInLobbyChanged((Lobby) message.data());
+                case LOBBY_CLOSED -> controller.lobbyClosed((Lobby) message.data());
             }
         }
     }

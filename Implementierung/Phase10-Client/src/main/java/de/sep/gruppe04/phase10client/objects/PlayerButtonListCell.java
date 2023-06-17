@@ -37,7 +37,6 @@ public class PlayerButtonListCell extends ListCell<String> {
         if (text != null) {
             Label label = new Label(text);
 
-
             Button kickButton = new Button(player.isBot() ? "Entfernen" : "Kicken");
             kickButton.setOnAction(actionEvent -> {
                 try {

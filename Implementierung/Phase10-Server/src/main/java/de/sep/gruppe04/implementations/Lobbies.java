@@ -56,7 +56,7 @@ public class Lobbies implements ILobbies {
     }
 
     @Override
-    public Lobby[] getLobbies() throws RemoteException {
-        return Server.getLobbies().toArray(new Lobby[0]);
+    public Result<Lobby[]> getLobbies() {
+        return new Result<>(Server.getLobbies().toArray(new Lobby[0]));
     }
 }

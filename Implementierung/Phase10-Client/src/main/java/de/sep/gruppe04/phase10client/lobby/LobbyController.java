@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.lobby;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.listeners.LobbyListener;
 import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
@@ -15,8 +16,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 
 import java.rmi.RemoteException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -45,15 +49,21 @@ public class LobbyController {
 
     @FXML
     protected void initialize() {
+        // Titel-Text setzten
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
+        // Festlegen ob aktueller Nutzer, der Host ist
         isHost = App.getCurrentLobby().host.equals(App.getCurrentUser());
 
+        // Host-Buttons (nicht) anzeigen
         addBotButton.setVisible(isHost);
         startButton.setVisible(isHost);
 
+        // Queue anpassen
         QueueController.updateQueueType(QueueMessageType.LOBBY);
+        LobbyListener.setController(this);
 
+        // Stub laden
         lobbyStub = RMIConnection.connectToLobby();
 
         if (lobbyStub != null) {
@@ -62,6 +72,7 @@ public class LobbyController {
             logger.log(Level.WARNING, "Client(Lobbies): Stub konnte nicht geladen werden");
         }
 
+        // Spieler füllen
         for (LobbyPlayer player : App.getCurrentLobby().getPlayer()) {
             PlayerButtonListCell cell = new PlayerButtonListCell(player, isHost, lobbyStub);
             cell.updateItem(player.username(), false);
@@ -71,6 +82,22 @@ public class LobbyController {
         playerListView.setItems(listViewData);
 
         playerListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("lobby/list-cell.css")).toString());
+
+        // Listener für Enter-Taste im Text-Eingabe-Feld
+        messageField.setOnKeyPressed(keyEvent -> {
+            if (keyEvent.getCode().equals(KeyCode.ENTER)) {
+                String timestamp = new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
+
+                try {
+                    lobbyStub.sendMessage(new Message(App.getCurrentLobby().host, messageField.getText(), timestamp, App.getCurrentUser()));
+
+                    messageField.setText("");
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
+                }
+            }
+        });
     }
 
     @FXML
@@ -89,7 +116,7 @@ public class LobbyController {
 
     @FXML
     protected void startPressed() {
-        // TODO: Switch to in game screen
+        // TODO
     }
 
     @FXML
@@ -162,8 +189,8 @@ public class LobbyController {
     }
 
     public void messageReceived(Message message) {
-        // TODO: Nachricht anzeigen
+        if (message.host().equals(App.getCurrentLobby().host)) {
+            chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+        }
     }
-
-    // TODO: Listener für "Enter"-Taste um Nachricht abzuschicken
 }

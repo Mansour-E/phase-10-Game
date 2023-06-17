@@ -81,12 +81,10 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Lässt einen Nutzer eine Nachricht versenden
-     * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
-     * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
+     * @param message Nachricht bestehend aus dem Host der Lobby, der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override
-    public Result<Integer> sendMessage(Message message) {
-        // TODO
-        return null;
+    public void sendMessage(Message message) {
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.MESSAGE_SENT, message));
     }
 }

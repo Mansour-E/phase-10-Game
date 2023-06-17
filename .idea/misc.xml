@@ -8,6 +8,8 @@
         <option value="$PROJECT_DIR$/Implementierung/Phase10-Server/pom.xml" />
         <option value="$PROJECT_DIR$/Phase10-Shared/pom.xml" />
         <option value="$PROJECT_DIR$/Implementierung/Phase10-Shared/pom.xml" />
+        <option value="$PROJECT_DIR$/Implementierung/client-pom.xml" />
+        <option value="$PROJECT_DIR$/Implementierung/server-pom.xml" />
       </list>
     </option>
   </component>

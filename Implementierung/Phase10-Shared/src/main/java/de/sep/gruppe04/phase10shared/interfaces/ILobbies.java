@@ -11,5 +11,5 @@ public interface ILobbies extends Remote {
 
     Result<Lobby> createLobby(String username) throws RemoteException;
 
-    Lobby[] getLobbies() throws RemoteException;
+    Result<Lobby[]> getLobbies() throws RemoteException;
 }

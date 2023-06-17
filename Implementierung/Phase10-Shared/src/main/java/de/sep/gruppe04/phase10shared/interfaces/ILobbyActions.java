@@ -15,5 +15,5 @@ public interface ILobbyActions extends Remote {
 
     Result<Integer> leave(String username, String host, boolean wasHost) throws RemoteException;
 
-    Result<Integer> sendMessage(Message message) throws RemoteException;
+    void sendMessage(Message message) throws RemoteException;
 }

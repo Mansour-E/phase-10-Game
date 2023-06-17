@@ -7,7 +7,7 @@ import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 
 public class LobbyListener {
-    private static volatile LobbyController controller;
+    private static LobbyController controller;
 
     /**
      * Bestimmt, welche Funktion anhand des Typs ausgeführt werden muss
@@ -15,11 +15,11 @@ public class LobbyListener {
      */
     public static void processMessage(QueueMessage<?> message) {
         if (controller != null) {
-            switch ((LobbyListenerType) message.subType) {
-                case PLAYER_JOINED -> controller.playerAdded((LobbyMessage) message.data);
-                case PLAYER_LEFT -> controller.playerRemoved((LobbyMessage) message.data);
+            switch ((LobbyListenerType) message.subType()) {
+                case PLAYER_JOINED -> controller.playerAdded((LobbyMessage) message.data());
+                case PLAYER_LEFT -> controller.playerRemoved((LobbyMessage) message.data());
                 case HOST_LEFT -> controller.hostLeft();
-                case MESSAGE_SENT -> controller.messageReceived((Message) message.data);
+                case MESSAGE_SENT -> controller.messageReceived((Message) message.data());
             }
         }
     }
