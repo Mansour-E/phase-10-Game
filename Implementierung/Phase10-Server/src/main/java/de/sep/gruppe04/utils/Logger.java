@@ -1,6 +1,8 @@
 package de.sep.gruppe04.utils;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.logging.Level;
@@ -10,7 +12,7 @@ public class Logger {
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    private static final String PATH = "Implementierung/Phase10-Server/logs";
+    private static final String PATH = "logs";
     private static final String FILE_NAME = LocalDateTime.now().format(formatter) + ".log";
     private static final File LOG_FILE = new File(String.join("/", PATH, FILE_NAME));
 
@@ -18,6 +20,14 @@ public class Logger {
      * Erstellt eine Log-File, falls nötig
      */
     public static void createLogFile() {
+        try {
+            Files.createDirectories(Path.of(PATH));
+        } catch (IOException e) {
+            jLogger.log(Level.WARNING, "Fehler beim erstellen des logs Ordners");
+            e.printStackTrace();
+        }
+
+
         if (!LOG_FILE.exists()) {
             try {
                 if (LOG_FILE.createNewFile()) {

@@ -3,18 +3,13 @@ package de.sep.gruppe04.phase10client.main_menu;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
-import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
+import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -38,22 +33,19 @@ public class MainMenuController {
     }
 
     @FXML
-    protected void onSearchLobbiesPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/search_lobbies.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) errorLabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onSearchLobbiesPressed() {
+        App.switchScene("main_menu/search_lobbies.fxml");
     }
 
     @FXML
     protected void onCreateLobbyPressed() {
         try {
-            Result<Integer> createResult = lobbiesStub.createLobby(App.getCurrentUser());
+            Result<Lobby> createResult = lobbiesStub.createLobby(App.getCurrentUser());
 
             if (createResult.isSuccess()) {
-                errorLabel.setText("Erstellt"); // TODO: entfernen (Nur zum Testen)
-                // TODO: Zu dem Lobby Fenster wechseln
+                App.setCurrentLobby(createResult.getValue());
+
+                App.switchScene("lobby/lobby.fxml");
             } else {
                 logger.log(Level.INFO, "Fehler beim Erstellen der Lobby: {0}", createResult.getError());
                 errorLabel.setText(createResult.getError());
@@ -62,28 +54,19 @@ public class MainMenuController {
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server");
             errorLabel.setText("Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.");
         }
-
     }
 
     @FXML
-    protected void onSettingsPressed() throws IOException {
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/settings.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) errorLabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+    protected void onSettingsPressed() {
+        App.switchScene("main_menu/settings.fxml");
     }
 
     @FXML
-    protected void onLogoutPressed() throws IOException {
+    protected void onLogoutPressed() {
         QueueController.destroy();
 
         App.setCurrentUser("");
 
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("login/login.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) errorLabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+        App.switchScene("login/login.fxml");
     }
 }

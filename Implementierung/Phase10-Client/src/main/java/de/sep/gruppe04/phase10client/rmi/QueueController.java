@@ -1,11 +1,9 @@
 package de.sep.gruppe04.phase10client.rmi;
 
 import de.sep.gruppe04.phase10client.App;
-import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
 import de.sep.gruppe04.phase10client.listeners.LobbyListener;
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
-import de.sep.gruppe04.phase10shared.objects.Lobby;
+import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
@@ -72,13 +70,13 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"" + message.queueMessageType + "\" erhalten");
-                    switch (message.queueMessageType) {
+                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"" + message.queueMessageType() + "\" erhalten");
+                    switch (message.queueMessageType()) {
                         case LOBBIES:
-                            LobbiesListener.processMessage((QueueMessage<Lobby>) message);
+                            LobbiesListener.processMessage(message);
                             break;
                         case LOBBY:
-                            //LobbyListener.processMessage((QueueMessage<>) message));
+                            LobbyListener.processMessage(message);
                             break;
                         case GAME_ROOM:
                             //GameRoomListener.processMessage((QueueMessage<>) message));

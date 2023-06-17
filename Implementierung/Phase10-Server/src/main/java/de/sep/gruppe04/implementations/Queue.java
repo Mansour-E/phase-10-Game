@@ -1,6 +1,6 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.interfaces.server.IQueue;
+import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueUser;
@@ -52,7 +52,9 @@ public class Queue implements IQueue {
             QueueMessage<?>[] messages = queueData.get(user);
             queueData.put(user, new QueueMessage[0]);
 
-            return messages != null ? messages : new QueueMessage[0];
+            if (user.username.equals(username)) {
+                return messages != null ? messages : new QueueMessage[0];
+            }
         }
         return new QueueMessage[0];
     }
@@ -76,7 +78,7 @@ public class Queue implements IQueue {
      */
     public static void addMessage(QueueMessage<?> message) {
         for (QueueUser user : queueData.keySet()) {
-            if (user.getType() == message.queueMessageType) {
+            if (user.getType() == message.queueMessageType()) {
                 QueueMessage<?>[] messages = queueData.get(user);
 
                 if (messages != null) {

@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client;
 
+import de.sep.gruppe04.phase10shared.objects.Lobby;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.JavaFXBuilderFactory;
@@ -9,15 +10,22 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.prefs.Preferences;
 
 public class App extends Application {
-    Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
+    private static final Logger logger = Logger.getLogger("App");
+
+    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
 
     private static String currentUser = "";
+    private static Lobby currentLobby = null;
+
     private static Stage stage;
 
     @Override
+    @SuppressWarnings("java:S2696")
     public void start(Stage stage) throws IOException {
         App.stage = stage;
 
@@ -53,6 +61,14 @@ public class App extends Application {
         currentUser = newCurrentUser;
     }
 
+    public static Lobby getCurrentLobby() {
+        return currentLobby;
+    }
+
+    public static void setCurrentLobby(Lobby newCurrentLobby) {
+        currentLobby = newCurrentLobby;
+    }
+
     public static void updateResolution(String resolution) {
         stage.setWidth(Integer.parseInt(resolution.split(" × ")[0]));
         stage.setHeight(Integer.parseInt(resolution.split(" × ")[1]));
@@ -60,5 +76,21 @@ public class App extends Application {
 
     public static void updateFullscreen(boolean fullscreen) {
         stage.setFullScreen(fullscreen);
+    }
+
+    /**
+     * Wechselt die Szene
+     * @param scene Pfad zur Szene, zu der gewechselt werden soll
+     */
+    public static void switchScene(String scene) {
+        logger.log(Level.INFO, "Fenster wird zu \"{0}\" gewechselt", scene);
+
+        try {
+            Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(scene)), null, new JavaFXBuilderFactory());
+            stage.getScene().setRoot(page);
+        } catch (IOException exception) {
+            logger.log(Level.WARNING, "Fehler beim Wechsel des Fensters:");
+            exception.printStackTrace();
+        }
     }
 }

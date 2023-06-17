@@ -2,37 +2,34 @@ package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
+import de.sep.gruppe04.phase10client.objects.LobbyButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
-import de.sep.gruppe04.phase10shared.interfaces.server.ILobbies;
+import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
+import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.fxml.JavaFXBuilderFactory;
-import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class SearchLobbiesController implements Serializable {
+public class SearchLobbiesController {
     private static final Logger logger = Logger.getLogger("SearchLobbiesController");
 
     @FXML
     public Label errorLabel;
     @FXML
-    public ListView<ButtonListCell> lobbiesListView;
-    private final ObservableList<ButtonListCell> listViewData = FXCollections.observableArrayList();
+    public ListView<LobbyButtonListCell> lobbiesListView;
+    private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
 
     ILobbies lobbiesStub = null;
 
@@ -51,18 +48,21 @@ public class SearchLobbiesController implements Serializable {
             QueueController.updateQueueType(QueueMessageType.LOBBIES);
 
             // Aktuell offene Lobbys erhalten und anzeigen
-            Lobby[] lobbies = lobbiesStub.getLobbies();
+            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
 
-            for (Lobby lobby : lobbies) {
-                ButtonListCell cell = new ButtonListCell(lobby.host);
-                cell.updateItem(lobby.gameRoomName + " - " + lobby.nrPlayer() + " / 6", false);
-                listViewData.add(cell);
+            if (lobbiesResult.isSuccess()) {
+                Lobby[] lobbies = lobbiesResult.getValue();
+
+                for (Lobby lobby : lobbies) {
+                    LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                    cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                    listViewData.add(cell);
+                }
+
+                lobbiesListView.setItems(listViewData);
+
+                // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
             }
-
-            lobbiesListView.setItems(listViewData);
-
-            // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
-
         } catch (RemoteException exception) {
             logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
@@ -79,14 +79,10 @@ public class SearchLobbiesController implements Serializable {
     }
 
     @FXML
-    protected void onBackPressed() throws IOException {
+    protected void onBackPressed() {
         QueueController.updateQueueType(null);
 
-        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource("main_menu/main_menu.fxml")), null, new JavaFXBuilderFactory());
-
-        Stage stage = (Stage) errorLabel.getScene().getWindow();
-
-        stage.getScene().setRoot(page);
+        App.switchScene("main_menu/main_menu.fxml");
     }
 
     /**
@@ -95,8 +91,8 @@ public class SearchLobbiesController implements Serializable {
      */
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
-            ButtonListCell cell = new ButtonListCell(lobby.host);
-            cell.updateItem(lobby.gameRoomName + " - " + lobby.nrPlayer() + " / 6", false);
+            LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+            cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
             listViewData.add(cell);
 
             lobbiesListView.setItems(listViewData);
@@ -110,9 +106,9 @@ public class SearchLobbiesController implements Serializable {
      */
     public void nrUserInLobbyChanged(Lobby lobby) {
         Platform.runLater(() -> {
-            for (ButtonListCell cell : listViewData) {
-                if (cell.host.equals(lobby.host)) {
-                    cell.updateItem("Spielraum von " + lobby.gameRoomName + " - " + lobby.nrPlayer() + " / 6", false);
+            for (LobbyButtonListCell cell : listViewData) {
+                if (cell.lobby.host.equals(lobby.host)) {
+                    cell.updateItem("Spielraum von " + lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
                     break;
                 }
             }
@@ -127,8 +123,8 @@ public class SearchLobbiesController implements Serializable {
      */
     public void lobbyClosed(Lobby lobby) {
         Platform.runLater(() -> {
-            for (ButtonListCell cell : listViewData) {
-                if (cell.host.equals(lobby.host)) {
+            for (LobbyButtonListCell cell : listViewData) {
+                if (cell.lobby.host.equals(lobby.host)) {
                     listViewData.remove(cell);
                     break;
                 }
