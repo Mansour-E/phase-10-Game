@@ -110,9 +110,6 @@ public class Server {
 
         if (lobby != null) {
             lobby.addPlayer(player.username(), player.isBot(), player.isHard());
-            // TODO: Nötig?
-            lobbies.remove(lobby);
-            lobbies.add(lobby);
 
             return new Result<>(0);
         }
@@ -136,9 +133,6 @@ public class Server {
 
         if (lobby != null) {
             lobby.removePlayer(username);
-            // TODO: Nötig?
-            lobbies.remove(lobby);
-            lobbies.add(lobby);
 
             return new Result<>(0);
         }
