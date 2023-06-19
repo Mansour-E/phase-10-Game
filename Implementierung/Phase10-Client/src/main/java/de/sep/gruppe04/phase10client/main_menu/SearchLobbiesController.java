@@ -15,8 +15,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 
-import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -28,10 +28,14 @@ public class SearchLobbiesController {
     @FXML
     public Label errorLabel;
     @FXML
+    public TextField searchField;
+    @FXML
     public ListView<LobbyButtonListCell> lobbiesListView;
     private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
 
     ILobbies lobbiesStub = null;
+
+    boolean searching = false;
 
     @FXML
     public void initialize() {
@@ -44,29 +48,9 @@ public class SearchLobbiesController {
             logger.log(Level.WARNING, "Client(Lobbies): Stub konnte nicht geladen werden");
         }
 
-        try {
-            QueueController.updateQueueType(QueueMessageType.LOBBIES);
+        QueueController.updateQueueType(QueueMessageType.LOBBIES);
 
-            // Aktuell offene Lobbys erhalten und anzeigen
-            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
-
-            if (lobbiesResult.isSuccess()) {
-                Lobby[] lobbies = lobbiesResult.getValue();
-
-                for (Lobby lobby : lobbies) {
-                    LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
-                    cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
-                    listViewData.add(cell);
-                }
-
-                lobbiesListView.setItems(listViewData);
-
-                // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
-        }
+        fillLobbies("");
 
         LobbiesListener.setController(this);
 
@@ -75,7 +59,11 @@ public class SearchLobbiesController {
 
     @FXML
     protected void onSearchPressed() {
-        // TODO
+        String searchPhrase = searchField.getText();
+
+        searching = !searchPhrase.equals("");
+
+        fillLobbies(searchPhrase);
     }
 
     @FXML
@@ -91,11 +79,13 @@ public class SearchLobbiesController {
      */
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
-            LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
-            cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
-            listViewData.add(cell);
+            if (!searching) {
+                LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                listViewData.add(cell);
 
-            lobbiesListView.setItems(listViewData);
+                lobbiesListView.setItems(listViewData);
+            }
         });
     }
 
@@ -132,5 +122,28 @@ public class SearchLobbiesController {
 
             lobbiesListView.setItems(listViewData);
         });
+    }
+
+    private void fillLobbies(String filter) {
+        try {
+            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
+
+            if (lobbiesResult.isSuccess()) {
+                Lobby[] lobbies = lobbiesResult.getValue();
+
+                for (Lobby lobby : lobbies) {
+                    if (filter.equals("") || lobby.host.contains(filter)) {
+                        LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                        cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                        listViewData.add(cell);
+                    }
+                }
+
+                lobbiesListView.setItems(listViewData);
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
     }
 }

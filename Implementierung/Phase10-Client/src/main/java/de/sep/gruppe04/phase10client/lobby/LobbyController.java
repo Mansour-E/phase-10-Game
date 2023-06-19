@@ -39,6 +39,8 @@ public class LobbyController {
     @FXML
     public TextField messageField;
     @FXML
+    public CheckBox hardCheckBox;
+    @FXML
     public ListView<PlayerButtonListCell> playerListView;
 
     private final ObservableList<PlayerButtonListCell> listViewData = FXCollections.observableArrayList();
@@ -103,7 +105,7 @@ public class LobbyController {
     @FXML
     protected void addBotPressed() {
         try {
-            Result<Integer> addBotResult = lobbyStub.addBot(false, App.getCurrentLobby().host); // TODO: Schwierigkeit einstellbar
+            Result<Integer> addBotResult = lobbyStub.addBot(hardCheckBox.isSelected(), App.getCurrentLobby().host);
 
             if (!addBotResult.isSuccess()) {
                 logger.log(Level.WARNING, addBotResult.getError());
@@ -154,43 +156,72 @@ public class LobbyController {
     }
 
     public void playerAdded(LobbyMessage message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            listViewData.add(new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), false, lobbyStub));
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
 
-            playerListView.setItems(listViewData);
-        }
-    }
+                System.out.println("Zelle wird erstellt");
+                PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
+                System.out.println("Text wird gesetzt");
+                cell.updateItem(message.username(), false);
+                System.out.println("Zelle wird in Liste hinzugefügt");
+                listViewData.add(cell);
 
-    public void playerRemoved(LobbyMessage message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            PlayerButtonListCell cellToRemove = null;
+                playerListView.setItems(listViewData);
 
-            for (PlayerButtonListCell playerCell : listViewData) {
-                if (playerCell.player.username().equals(message.username())) {
-                    cellToRemove = playerCell;
-                    break;
+                if (App.getCurrentLobby().getPlayer().size() >= 6) {
+                    addBotButton.setDisable(true);
                 }
             }
 
-            if (cellToRemove != null) {
-                listViewData.remove(cellToRemove);
+            System.out.println(App.getCurrentLobby().getPlayer().size());
+        });
+    }
+
+    public void playerRemoved(LobbyMessage message) {
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                App.getCurrentLobby().removePlayer(message.username());
+
+                PlayerButtonListCell cellToRemove = null;
+
+                for (PlayerButtonListCell playerCell : listViewData) {
+                    if (playerCell.player.username().equals(message.username())) {
+                        cellToRemove = playerCell;
+                        break;
+                    }
+                }
+
+                if (cellToRemove != null) {
+                    listViewData.remove(cellToRemove);
+                }
+
+                playerListView.setItems(listViewData);
+
+                if (App.getCurrentLobby().getPlayer().size() >= 6) {
+                    addBotButton.setDisable(true);
+                }
             }
 
-            playerListView.setItems(listViewData);
-        }
+            System.out.println(App.getCurrentLobby().getPlayer().size());
+        });
     }
 
     public void hostLeft() {
-        App.setCurrentLobby(null);
+        Platform.runLater(() -> {
+            App.setCurrentLobby(null);
 
-        QueueController.updateQueueType(null);
+            QueueController.updateQueueType(null);
 
-        App.switchScene("main_menu/main_menu.fxml");
+            App.switchScene("main_menu/main_menu.fxml");
+        });
     }
 
     public void messageReceived(Message message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
-        }
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+            }
+        });
     }
 }

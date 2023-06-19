@@ -10,7 +10,11 @@ import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
+import java.util.Random;
+
 public class LobbyActions implements ILobbyActions {
+    final String[] botNames = new String[]{"Botty", "Wilhelm van Botingen", "Botman", "Sir Bottingham", "Botzilla", "Botimus Prime", "Botthoven", "Botta", "RoboBotnik", "Botch Skywalker", "Harry Botter"};
+
     /**
      * Fügt der Lobby einen Bot hinzu
      * @param hard Gibt an, ob der Bot schwer oder leicht ist
@@ -18,12 +22,12 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public Result<Integer> addBot(boolean hard, String host) {
-        // TODO: zufälligen Bot-Namen erstellen
+        Random random = new Random();
 
-        Result<Integer> result = Server.addPlayer(host, new LobbyPlayer("Bot", true, hard));
+        Result<Integer> result = Server.addPlayer(host, new LobbyPlayer(botNames[random.nextInt(botNames.length)], true, hard));
 
         if (result.isSuccess()) {
-            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, "Bot", true, hard)));
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, botNames[random.nextInt(botNames.length)], true, hard)));
         }
 
         return result;
