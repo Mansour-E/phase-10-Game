@@ -19,7 +19,7 @@ class AppTest {
     }
 
     @Test
-    void get_set_User() {
+    void getSetUser() {
         App testApp = new App();
         testApp.setCurrentUser("TestUser");
         assertEquals("TestUser", testApp.getCurrentUser());
@@ -32,10 +32,22 @@ class AppTest {
     }
 
     @Test
-    void get_set_Lobby(){
+    void getSetLobby() {
         App testApp = new App();
         Lobby testLobby = new Lobby("testHost");
         testApp.setCurrentLobby(testLobby);
         assertEquals(testLobby, testApp.getCurrentLobby());
     }
+
+    @Test
+    void resolution() {
+        App testApp = new App();
+        Stage testStage = new Stage();
+        testApp.launch();
+        testApp.updateResolution("800 × 600");
+        testApp.updateFullscreen(true);
+        //assertEquals("(800 × 600", testApp.prefs.get(resolution()));
+        //assertEquals(true, testApp.prefs.getBoolean(resolution()));
+    }
+
 }
