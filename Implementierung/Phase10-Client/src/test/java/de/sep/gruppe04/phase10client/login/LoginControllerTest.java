@@ -1,7 +1,7 @@
 package de.sep.gruppe04.phase10client.login;
 
 import de.sep.gruppe04.phase10client.App;
-import de.sep.gruppe04.phase10shared.interfaces.server.ILogin;
+import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

@@ -2,9 +2,7 @@ package de.sep.gruppe04.implementations;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-class HostedLobbyTest {
+class LobbyActionsTest {
 
     @Test
     void addBot() {
