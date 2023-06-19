@@ -8,7 +8,6 @@ import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.*;
 import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
 import java.util.logging.Level;
 
 public class Lobbies implements ILobbies {

@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 
 public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
-    private static final String ipAddress = "127.0.0.1";
+    private static final String ipAddress = "45.131.66.123";
 
     /**
      * Implementierung des Queue-Interfaces wird geladen
