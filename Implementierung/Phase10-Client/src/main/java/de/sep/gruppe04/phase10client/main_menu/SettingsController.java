@@ -67,7 +67,7 @@ public class SettingsController {
 
         boolean fullscreen = !oldFullscreen;
 
-        logger.log(Level.INFO, "Fullscreen changed to " + (fullscreen ? "on" : "off"));
+        logger.log(Level.INFO, "Fullscreen changed to {0}", (fullscreen ? "on" : "off"));
 
         prefs.putBoolean("phase10_fullscreen", fullscreen);
 

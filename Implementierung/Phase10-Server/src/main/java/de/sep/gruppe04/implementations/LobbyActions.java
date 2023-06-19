@@ -13,7 +13,9 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import java.util.Random;
 
 public class LobbyActions implements ILobbyActions {
-    final String[] botNames = new String[]{"Botty", "Wilhelm van Botingen", "Botman", "Sir Bottingham", "Botzilla", "Botimus Prime", "Botthoven", "Botta", "RoboBotnik", "Botch Skywalker", "Harry Botter"};
+    private final String[] botNames = new String[]{"Botty", "Wilhelm van Botingen", "Botman", "Sir Bottingham", "Botzilla", "Botimus Prime", "Botthoven", "Botta", "RoboBotnik", "Botch Skywalker", "Harry Botter"};
+
+    private final Random random = new Random();
 
     /**
      * Fügt der Lobby einen Bot hinzu
@@ -22,8 +24,6 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public Result<Integer> addBot(boolean hard, String host) {
-        Random random = new Random();
-
         Result<Integer> result = Server.addPlayer(host, new LobbyPlayer(botNames[random.nextInt(botNames.length)], true, hard));
 
         if (result.isSuccess()) {
