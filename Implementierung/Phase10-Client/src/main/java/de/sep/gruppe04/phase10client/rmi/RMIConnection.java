@@ -24,7 +24,7 @@ public class RMIConnection {
         logger.log(Level.INFO, "Verbindung zum Queue-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (IQueue) Naming.lookup("Queue");
+            return (IQueue) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Queue exception:");
             exception.printStackTrace();
@@ -43,7 +43,7 @@ public class RMIConnection {
         logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILogin) Naming.lookup("Login");
+            return (ILogin) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Login exception:");
             exception.printStackTrace();
@@ -62,7 +62,7 @@ public class RMIConnection {
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILobbies) Naming.lookup("Lobbies");
+            return (ILobbies) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Lobbies exception:");
             exception.printStackTrace();
@@ -81,9 +81,9 @@ public class RMIConnection {
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (IAccount) Naming.lookup("Account");
+            return (IAccount) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
-            logger.log(Level.WARNING, "Lobbies exception:");
+            logger.log(Level.WARNING, "Account exception:");
             exception.printStackTrace();
         }
 
@@ -100,9 +100,9 @@ public class RMIConnection {
         logger.log(Level.INFO, "Verbindung zum Lobby-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILobbyActions) Naming.lookup("Lobby");
+            return (ILobbyActions) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
-            logger.log(Level.WARNING, "Lobbies exception:");
+            logger.log(Level.WARNING, "Lobby exception:");
             exception.printStackTrace();
         }
 
