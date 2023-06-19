@@ -11,14 +11,15 @@ import java.util.logging.Logger;
 
 public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
-    private static final String ipAddress = "45.131.66.123";
+    private static final String IP_ADDRESS = "45.131.66.123";
+    private static final String BASE_URL = "rmi://" + IP_ADDRESS;
 
     /**
      * Implementierung des Queue-Interfaces wird geladen
      * @return Implementierung des Queue-Interfaces
      */
     public static IQueue connectToQueue() {
-        String url = "rmi://" + ipAddress + "/Queue";
+        String url = BASE_URL + "/Queue";
 
         logger.log(Level.INFO, "Verbindung zum Queue-Stub wird hergestellt. URL: {0}", url);
 
@@ -37,7 +38,7 @@ public class RMIConnection {
      * @return Implementierung des Login-Interfaces
      */
     public static ILogin connectToLogin() {
-        String url = "rmi://" + ipAddress + "/Login";
+        String url = BASE_URL + "/Login";
 
         logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {0}", url);
 
@@ -56,7 +57,7 @@ public class RMIConnection {
      * @return Implementierung des Lobbies-Interfaces
      */
     public static ILobbies connectToLobbies() {
-        String url = "rmi://" + ipAddress + "/Lobbies";
+        String url = BASE_URL + "/Lobbies";
 
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
@@ -75,7 +76,7 @@ public class RMIConnection {
      * @return Implementierung des Account-Interfaces
      */
     public static IAccount connectToAccount() {
-        String url = "rmi://" + ipAddress + "/Account";
+        String url = BASE_URL + "/Account";
 
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
@@ -94,7 +95,7 @@ public class RMIConnection {
      * @return Implementierung des Account-Interfaces
      */
     public static ILobbyActions connectToLobby() {
-        String url = "rmi://" + ipAddress + "/Lobby";
+        String url = BASE_URL + "/Lobby";
 
         logger.log(Level.INFO, "Verbindung zum Lobby-Stub wird hergestellt. URL: {0}", url);
 

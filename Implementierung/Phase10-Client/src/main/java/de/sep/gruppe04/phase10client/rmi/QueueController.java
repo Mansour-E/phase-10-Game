@@ -33,8 +33,9 @@ public class QueueController implements Runnable {
                 QueueController queueController = new QueueController();
                 Thread queueThread = new Thread(queueController);
                 queueThread.start();
-            } catch (RemoteException e) {
-                throw new RuntimeException(e);
+            } catch (RemoteException exception) {
+                logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
             }
         } else {
             logger.log(Level.WARNING, "Client(Queue): Stub konnte nicht geladen werden");
@@ -44,7 +45,7 @@ public class QueueController implements Runnable {
     public static void updateQueueType(QueueMessageType type) {
         try {
             queueStub.updateType(App.getCurrentUser(), type);
-            logger.log(Level.INFO, "Queue-Typ zu \"" + type + "\" geändert");
+            logger.log(Level.INFO, "Queue-Typ zu \"{0}\" geändert", type);
         } catch (RemoteException e) {
             logger.log(Level.WARNING, "Client(Queue): Stub ist nicht geladen");
         }
@@ -70,7 +71,7 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"" + message.queueMessageType() + "\" erhalten");
+                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" erhalten", message.queueMessageType());
                     switch (message.queueMessageType()) {
                         case LOBBIES:
                             LobbiesListener.processMessage(message);
@@ -88,8 +89,12 @@ public class QueueController implements Runnable {
                 // Hier soll alle 0,5 Sekunden überprüft werden, ob eine neue Nachricht vorliegt
                 // noinspection BusyWait
                 Thread.sleep(500);
-            } catch (RemoteException | InterruptedException e) {
-                throw new RuntimeException(e);
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server");
+                exception.printStackTrace();
+            } catch (InterruptedException exception) {
+                logger.log(Level.WARNING, "Fehler während des Sleepens des Threads");
+                exception.printStackTrace();
             }
         }
     }

@@ -6,7 +6,7 @@ import de.sep.gruppe04.phase10shared.objects.queue.LobbiesListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 
 public class LobbiesListener {
-    private static volatile SearchLobbiesController controller;
+    private static SearchLobbiesController controller;
 
     /**
      * Bestimmt, welche Funktion anhand des Typs ausgeführt werden muss

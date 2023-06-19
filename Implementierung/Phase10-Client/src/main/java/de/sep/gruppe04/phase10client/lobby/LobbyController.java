@@ -160,11 +160,8 @@ public class LobbyController {
             if (message.host().equals(App.getCurrentLobby().host)) {
                 App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
 
-                System.out.println("Zelle wird erstellt");
                 PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
-                System.out.println("Text wird gesetzt");
                 cell.updateItem(message.username(), false);
-                System.out.println("Zelle wird in Liste hinzugefügt");
                 listViewData.add(cell);
 
                 playerListView.setItems(listViewData);
@@ -173,8 +170,6 @@ public class LobbyController {
                     addBotButton.setDisable(true);
                 }
             }
-
-            System.out.println(App.getCurrentLobby().getPlayer().size());
         });
     }
 
@@ -202,8 +197,6 @@ public class LobbyController {
                     addBotButton.setDisable(true);
                 }
             }
-
-            System.out.println(App.getCurrentLobby().getPlayer().size());
         });
     }
 

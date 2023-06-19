@@ -7,7 +7,7 @@ import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 
 public class LobbyListener {
-    private static volatile LobbyController controller;
+    private static LobbyController controller;
 
     /**
      * Bestimmt, welche Funktion anhand des Typs ausgeführt werden muss
