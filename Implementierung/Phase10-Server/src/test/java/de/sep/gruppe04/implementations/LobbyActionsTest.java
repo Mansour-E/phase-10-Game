@@ -23,8 +23,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class LobbyActionsTest {
@@ -64,13 +63,12 @@ class LobbyActionsTest {
 
             int finalI = i;
             serverMockedStatic.when(() -> Server.addPlayer("userLobby", new LobbyPlayer(botNames[finalI], true, true))).thenReturn(new Result<>(0));
-
+            serverMockedStatic.when(() -> Server.addPlayer("noUserLobby", new LobbyPlayer(botNames[finalI], true, true))).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
 
         }
 
-        serverMockedStatic.when(() -> Server.addPlayer("noUserLobby", new LobbyPlayer("Botholomew Bottomness", true, true))).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
-
         serverMockedStatic.when(() -> Server.removePlayer("noUserLobby", "playerName")).thenReturn(new Result<>(0));
+        serverMockedStatic.when(() -> Server.removeLobby("userLobby")).thenReturn(new Result<>(0));
     }
 
 
@@ -81,13 +79,14 @@ class LobbyActionsTest {
         System.out.println(botNames[random.nextInt(botNames.length)]);
         assertTrue(lobbyActions.addBot(true, "userLobby").isSuccess());
         //
-        assertFalse(lobbyActions.addBot(true, "noUserLobby").isSuccess());
+        assertEquals(new Result<>("Lobby konnte nicht gefunden werden").getValue(), lobbyActions.addBot(true, "noUserLobby").getValue());
     }
 
     @Test
     void kick() {
 
         assertTrue(lobbyActions.kick("playerName", false, false, "noUserLobby").isSuccess());
+
     }
 
     @Test
@@ -95,7 +94,15 @@ class LobbyActionsTest {
     }
 
     @Test
-    void leave() {
+    void leaveHost() {
+
+        assertTrue(lobbyActions.leave("userLobby", "userLobby", true).isSuccess());
+    }
+
+    @Test
+    void leavePlayer() {
+
+        assertTrue(lobbyActions.leave("playerName", "noUserLobby", true).isSuccess());
     }
 
     @Test
