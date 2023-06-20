@@ -91,7 +91,10 @@ public class Server {
      * @param lobby Lobby, die hinzugefügt wird
      */
     public static void addLobby(Lobby lobby) {
+        String methodSource = "Server - addLobby";
+
         lobbies.add(lobby);
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + lobby.host + "\" hinzugefügt");
     }
 
     /**
@@ -100,20 +103,17 @@ public class Server {
      * @param player Spieler, der hinzugefügt werden soll
      */
     public static Result<Integer> addPlayer(String host, LobbyPlayer player) {
-        Lobby lobby = null;
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobby = lobbyElement;
-                break;
+        String methodSource = "Server - addPlayer";
+
+        for (Lobby lobby: lobbies) {
+            if (lobby.host.equals(host)) {
+                lobby.addPlayer(player.username(), player.isBot(), player.isHard());
+                Logger.log(Level.INFO, methodSource, "Spieler \"" + player.username() + "\" zur Lobby von \"" + host + "\" hinzugefügt");
+                return new Result<>(0);
             }
         }
 
-        if (lobby != null) {
-            lobby.addPlayer(player.username(), player.isBot(), player.isHard());
-
-            return new Result<>(0);
-        }
-
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -123,20 +123,17 @@ public class Server {
      * @param username Name des Nutzers, der entfernt werden soll
      */
     public static Result<Integer> removePlayer(String host, String username) {
-        Lobby lobby = null;
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobby = lobbyElement;
-                break;
+        String methodSource = "Server - removePlayer";
+
+        for (Lobby lobby: lobbies) {
+            if (lobby.host.equals(host)) {
+                lobby.removePlayer(username);
+                Logger.log(Level.INFO, methodSource, "Spieler \"" + username + "\" aus der Lobby von \"" + host + "\" entfernt");
+                return new Result<>(0);
             }
         }
 
-        if (lobby != null) {
-            lobby.removePlayer(username);
-
-            return new Result<>(0);
-        }
-
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -145,13 +142,17 @@ public class Server {
      * @param host Name des Host der Lobby, die entfernt werden soll
      */
     public static Result<Integer> removeLobby(String host) {
+        String methodSource = "Server - removeLobby";
+
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.host.equals(host)) {
                 lobbies.remove(lobbyElement);
+                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
                 return new Result<>(0);
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -160,12 +161,15 @@ public class Server {
     }
 
     public static Lobby getLobby(String host) {
+        String methodSource = "Server - getLobby";
+
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.host.equals(host)) {
                 return lobbyElement;
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return null;
     }
 }

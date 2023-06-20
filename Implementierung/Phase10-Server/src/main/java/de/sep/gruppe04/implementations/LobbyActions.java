@@ -2,15 +2,16 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+import de.sep.gruppe04.phase10shared.objects.queue.*;
+import de.sep.gruppe04.utils.Logger;
 
+import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
 
 public class LobbyActions implements ILobbyActions {
     private final String[] botNames = new String[]{"Botty", "Wilhelm van Botingen", "Botman", "Sir Bottingham", "Botzilla", "Botimus Prime", "Botthoven", "Botta", "RoboBotnik", "Botch Skywalker", "Harry Botter"};
@@ -31,30 +32,44 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public Result<Integer> addBot(boolean hard, String host) {
-        Result<Integer> result = Server.addPlayer(host, new LobbyPlayer(botNames[random.nextInt(botNames.length)], true, hard));
+        String methodSource = "LobbyActions - addBot";
+
+        String botName = generateBotName(host);
+
+        Result<Integer> result = Server.addPlayer(host, new LobbyPlayer(botName, true, hard));
 
         System.out.println(result);
 
         if (result.isSuccess()) {
-            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, botNames[random.nextInt(botNames.length)], true, hard)));
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, botName, true, hard)));
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
+
+            Logger.log(Level.INFO, methodSource, "Bot \"" + botName + "\" wurde der Lobby von \"" + host + "\" hinzugefügt");
         }
 
+        Logger.log(Level.INFO, methodSource, "Bot \"" + botName + "\" konnte der Lobby von \"" + host + "\" nicht hinzugefügt werden");
         return result;
     }
 
     /**
      * Kickt einen Spieler aus der Lobby
-     * @param username Name, des Nutzer, der gekickt werden soll
+     * @param username Name des Nutzers, der gekickt werden soll
      * @return Ein Result, welches angibt, ob das Kicken erfolgreich war
      */
     @Override
     public Result<Integer> kick(String username, boolean isBot, boolean isHard, String host) {
+        String methodSource = "LobbyActions - kick";
+
         Result<Integer> result = Server.removePlayer(host, username);
 
         if (result.isSuccess()) {
             Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_LEFT, new LobbyMessage(host, username, isBot, isHard)));
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
+
+            Logger.log(Level.INFO, methodSource, "Nutzer/Bot \"" + username + "\" aus Lobby von \"" + host + "\" entfernt");
         }
 
+        Logger.log(Level.INFO, methodSource, "Nutzer/Bot \"" + username + "\" konnte nicht aus Lobby von \"" + host + "\" entfernt werden");
         return result;
     }
 
@@ -68,11 +83,12 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Lässt einen Nutzer, das Spiel verlassen
-     *
      * @param username Name des Nutzers, der das Spiel verlassen will
      */
     @Override
     public Result<Integer> leave(String username, String host, boolean wasHost) {
+        String methodSource = "LobbyActions - leave";
+
         Result<Integer> result;
 
         if (wasHost) {
@@ -80,12 +96,18 @@ public class LobbyActions implements ILobbyActions {
 
             if (result.isSuccess()) {
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.HOST_LEFT, host));
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.LOBBY_CLOSED, host));
+
+                Logger.log(Level.INFO, methodSource, "Der Host hat die Lobby von \"" + host + "\" verlassen");
             }
         } else {
             result = Server.removePlayer(host, username);
 
             if (result.isSuccess()) {
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_LEFT, new LobbyMessage(host, username, false, false)));
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
+
+                Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat die Lobby von \"" + host + "\" verlassen");
             }
         }
 
@@ -98,6 +120,33 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public void sendMessage(Message message) {
+        String methodSource = "LobbyActions - sendMessage";
+
         Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.MESSAGE_SENT, message));
+        Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
+    }
+
+    private String generateBotName(String host) {
+        String methodSource = "LobbyActions - generateBotName";
+
+        String name = botNames[random.nextInt(botNames.length)];
+
+        Lobby lobby = Server.getLobby(host);
+
+        if (lobby != null) {
+            List<LobbyPlayer> player = lobby.getPlayer();
+
+            for (LobbyPlayer p : player) {
+                if (p.username().equals(name)) {
+                    return generateBotName(host);
+                }
+            }
+        } else {
+            Logger.log(Level.INFO, methodSource, "Die Lobby von \"" + host + "\" konnte nicht gefunden werden");
+        }
+
+        Logger.log(Level.INFO, methodSource, "Name des Bots ist: \"" + name + "\"");
+
+        return name;
     }
 }

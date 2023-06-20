@@ -38,10 +38,11 @@ public class LobbyButtonListCell extends ListCell<String> {
             Button lobbyButton = new Button("Beitreten");
             lobbyButton.setOnAction(actionEvent -> {
                 try {
-                    Result<Integer> joinResult = lobbiesStub.join(lobby.host, App.getCurrentUser());
+                    Result<Lobby> joinResult = lobbiesStub.join(lobby.host, App.getCurrentUser());
 
                     if (joinResult.isSuccess()) {
                         App.setCurrentLobby(lobby);
+                        App.setCurrentLobby(joinResult.getValue());
 
                         App.switchScene("lobby/lobby.fxml");
                     } else {

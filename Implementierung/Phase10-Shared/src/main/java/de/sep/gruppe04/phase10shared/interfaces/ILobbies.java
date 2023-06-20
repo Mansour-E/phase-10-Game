@@ -7,7 +7,7 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface ILobbies extends Remote {
-    Result<Integer> join(String host, String username) throws RemoteException;
+    Result<Lobby> join(String host, String username) throws RemoteException;
 
     Result<Lobby> createLobby(String username) throws RemoteException;
 

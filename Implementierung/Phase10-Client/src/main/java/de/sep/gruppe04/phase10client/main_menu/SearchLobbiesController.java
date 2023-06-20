@@ -109,12 +109,12 @@ public class SearchLobbiesController {
 
     /**
      * In einer Lobby wurde das Spiel gestartet, oder der Host hat die Lobby verlassen
-     * @param lobby Die Lobby, die geschlossen wurde
+     * @param host Die Lobby, die geschlossen wurde
      */
-    public void lobbyClosed(Lobby lobby) {
+    public void lobbyClosed(String host) {
         Platform.runLater(() -> {
             for (LobbyButtonListCell cell : listViewData) {
-                if (cell.lobby.host.equals(lobby.host)) {
+                if (cell.lobby.host.equals(host)) {
                     listViewData.remove(cell);
                     break;
                 }
