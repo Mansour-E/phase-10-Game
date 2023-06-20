@@ -33,9 +33,10 @@ public class Queue implements IQueue {
 
         for (String user : queueData.keySet()) {
             QueueMessage<?>[] messages = queueData.get(user);
-            queueData.put(user, new QueueMessage[0]);
 
             if (user.equals(username)) {
+                queueData.put(user, new QueueMessage[0]);
+
                 if (messages != null && messages.length > 0) {
                     Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
                 }

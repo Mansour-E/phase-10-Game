@@ -166,8 +166,7 @@ class LobbyActionsTest {
         // Nutzer sendet Nachricht an Lobby -> Queue hat Nachricht erhalten
 
         // Given
-        Message message = new Message("hostname", "I am so good at this game", "12.12.12, 13:37", "username");;
-        serverMockedStatic.when(() -> Server.removePlayer("userLobby", "playerName")).thenReturn(new Result<>(0));
+        Message message = new Message("hostname", "I am so good at this game", "12.12.12, 13:37", "username");
 
         //When
         lobbyActions.sendMessage(message);
