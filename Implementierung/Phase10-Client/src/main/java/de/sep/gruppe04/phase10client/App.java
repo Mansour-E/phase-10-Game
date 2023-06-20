@@ -24,6 +24,10 @@ public class App extends Application {
 
     private static Stage stage;
 
+    public static void main(String[] args) {
+        launch();
+    }
+
     @Override
     @SuppressWarnings("java:S2696")
     public void start(Stage stage) throws IOException {
@@ -47,10 +51,6 @@ public class App extends Application {
         stage.setFullScreen(fullscreen);
 
         stage.show();
-    }
-
-    public static void main(String[] args) {
-        launch();
     }
 
     public static String getCurrentUser() {

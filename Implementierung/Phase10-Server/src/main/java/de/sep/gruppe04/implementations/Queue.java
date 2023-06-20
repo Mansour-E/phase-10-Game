@@ -2,14 +2,13 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueUser;
+import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
 import java.util.HashMap;
+import java.util.logging.Level;
 
 public class Queue implements IQueue {
-    private static final HashMap<QueueUser, QueueMessage<?>[]> queueData = new HashMap<>();
+    private static final HashMap<String, QueueMessage<?>[]> queueData = new HashMap<>();
 
     /**
      * Erzeugt eine neue Queue
@@ -17,28 +16,10 @@ public class Queue implements IQueue {
      */
     @Override
     public void create(String username) {
-        queueData.put(new QueueUser(username, null), new QueueMessage[0]);
-    }
+        String methodSource = "Queue - create";
 
-    /**
-     * Ändert den Typ, der Queue für den Nutzer
-     * @param username Nutzer, dessen Queue-Type geändert werden soll
-     * @param type Neuer Typ der Queue
-     */
-    @Override
-    public void updateType(String username, QueueMessageType type) {
-        QueueUser userToRemove = null;
-        QueueMessage<?>[] messages = null;
-
-        for (QueueUser user : queueData.keySet()) {
-            if (user.username.equals(username)) {
-                messages = queueData.get(user);
-                userToRemove = user;
-            }
-        }
-
-        queueData.remove(userToRemove);
-        queueData.put(new QueueUser(username, type), messages);
+        queueData.put(username, new QueueMessage[0]);
+        Logger.log(Level.INFO, methodSource, "Neue Queue für Nutzer \"" + username + "\" kreiert");
     }
 
     /**
@@ -48,11 +29,17 @@ public class Queue implements IQueue {
      */
     @Override
     public QueueMessage<?>[] listen(String username) {
-        for (QueueUser user : queueData.keySet()) {
+        String methodSource = "Queue - listen";
+
+        for (String user : queueData.keySet()) {
             QueueMessage<?>[] messages = queueData.get(user);
             queueData.put(user, new QueueMessage[0]);
 
-            if (user.username.equals(username)) {
+            if (user.equals(username)) {
+                if (messages != null && messages.length > 0) {
+                    Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
+                }
+
                 return messages != null ? messages : new QueueMessage[0];
             }
         }
@@ -60,15 +47,18 @@ public class Queue implements IQueue {
     }
 
     @Override
-    public void destroy(String username) throws RemoteException {
-        QueueUser userToRemove = null;
+    public void destroy(String username) {
+        String methodSource = "Queue - destroy";
 
-        for (QueueUser user : queueData.keySet()) {
-            if (user.username.equals(username)) {
+        String userToRemove = null;
+
+        for (String user : queueData.keySet()) {
+            if (user.equals(username)) {
                 userToRemove = user;
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "Die Queue für den Nutzer \"" + username + "\" wurde zerstört");
         queueData.remove(userToRemove);
     }
 
@@ -77,19 +67,21 @@ public class Queue implements IQueue {
      * @param message Die Nachricht, welche versendet werden soll
      */
     public static void addMessage(QueueMessage<?> message) {
-        for (QueueUser user : queueData.keySet()) {
-            if (user.getType() == message.queueMessageType()) {
-                QueueMessage<?>[] messages = queueData.get(user);
+        String methodSource = "Queue - addMessage";
 
-                if (messages != null) {
-                    QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
+        Logger.log(Level.INFO, methodSource, "Neue Nachricht vom Typ " + message.queueMessageType() + " mit Sub-Typ " + message.subType() + " wird in die Queue geladen");
 
-                    System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
+        for (String user : queueData.keySet()) {
+            QueueMessage<?>[] messages = queueData.get(user);
 
-                    messagesExpanded[messages.length] = message;
+            if (messages != null) {
+                QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
 
-                    queueData.put(user, messagesExpanded);
-                }
+                System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
+
+                messagesExpanded[messages.length] = message;
+
+                queueData.put(user, messagesExpanded);
             }
         }
     }

@@ -39,13 +39,15 @@ public class LobbyController {
     @FXML
     public TextField messageField;
     @FXML
+    public CheckBox hardCheckBox;
+    @FXML
     public ListView<PlayerButtonListCell> playerListView;
 
     private final ObservableList<PlayerButtonListCell> listViewData = FXCollections.observableArrayList();
 
     private boolean isHost = false;
 
-    ILobbyActions lobbyStub = null;
+    static ILobbyActions lobbyStub = null;
 
     @FXML
     protected void initialize() {
@@ -58,6 +60,7 @@ public class LobbyController {
         // Host-Buttons (nicht) anzeigen
         addBotButton.setVisible(isHost);
         startButton.setVisible(isHost);
+        hardCheckBox.setVisible(isHost);
 
         // Queue anpassen
         QueueController.updateQueueType(QueueMessageType.LOBBY);
@@ -103,7 +106,7 @@ public class LobbyController {
     @FXML
     protected void addBotPressed() {
         try {
-            Result<Integer> addBotResult = lobbyStub.addBot(false, App.getCurrentLobby().host); // TODO: Schwierigkeit einstellbar
+            Result<Integer> addBotResult = lobbyStub.addBot(hardCheckBox.isSelected(), App.getCurrentLobby().host);
 
             if (!addBotResult.isSuccess()) {
                 logger.log(Level.WARNING, addBotResult.getError());
@@ -126,7 +129,9 @@ public class LobbyController {
 
             if (leaveResult.isSuccess()) {
                 App.setCurrentLobby(null);
+
                 QueueController.updateQueueType(null);
+                LobbyListener.setController(null);
 
                 App.switchScene("main_menu/main_menu.fxml");
             } else {
@@ -144,6 +149,7 @@ public class LobbyController {
             lobbyStub.leave(App.getCurrentUser(), App.getCurrentLobby().host, isHost);
 
             QueueController.destroy();
+            LobbyListener.setController(null);
 
             logger.log(Level.WARNING, "Spiel wird beendet");
             Platform.exit();
@@ -154,43 +160,87 @@ public class LobbyController {
     }
 
     public void playerAdded(LobbyMessage message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            listViewData.add(new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), false, lobbyStub));
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Spieler \"{0}\" wird hinzugefügt", message.username());
 
-            playerListView.setItems(listViewData);
-        }
+                App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
+
+                PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
+                cell.updateItem(message.username(), false);
+                listViewData.add(cell);
+
+                playerListView.setItems(listViewData);
+
+                if (App.getCurrentLobby().getPlayer().size() >= 6) {
+                    addBotButton.setDisable(true);
+                }
+            }
+        });
     }
 
     public void playerRemoved(LobbyMessage message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            PlayerButtonListCell cellToRemove = null;
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                if (message.username().equals(App.getCurrentUser())) {
+                    App.setCurrentLobby(null);
 
-            for (PlayerButtonListCell playerCell : listViewData) {
-                if (playerCell.player.username().equals(message.username())) {
-                    cellToRemove = playerCell;
-                    break;
+                    QueueController.updateQueueType(null);
+                    LobbyListener.setController(null);
+
+                    App.switchScene("main_menu/main_menu.fxml");
+                } else {
+                    removePlayerFromList(message);
                 }
             }
-
-            if (cellToRemove != null) {
-                listViewData.remove(cellToRemove);
-            }
-
-            playerListView.setItems(listViewData);
-        }
+        });
     }
 
     public void hostLeft() {
-        App.setCurrentLobby(null);
+        Platform.runLater(() -> {
+            logger.log(Level.INFO, "Der Host hat die Lobby verlassen");
 
-        QueueController.updateQueueType(null);
+            App.setCurrentLobby(null);
 
-        App.switchScene("main_menu/main_menu.fxml");
+            QueueController.updateQueueType(null);
+            LobbyListener.setController(null);
+
+            App.switchScene("main_menu/main_menu.fxml");
+        });
     }
 
     public void messageReceived(Message message) {
-        if (message.host().equals(App.getCurrentLobby().host)) {
-            chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
+
+                chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+            }
+        });
+    }
+
+    private void removePlayerFromList(LobbyMessage message) {
+        logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
+
+        App.getCurrentLobby().removePlayer(message.username());
+
+        PlayerButtonListCell cellToRemove = null;
+
+        for (PlayerButtonListCell playerCell : listViewData) {
+            if (playerCell.player.username().equals(message.username())) {
+                cellToRemove = playerCell;
+                break;
+            }
+        }
+
+        if (cellToRemove != null) {
+            listViewData.remove(cellToRemove);
+        }
+
+        playerListView.setItems(listViewData);
+
+        if (App.getCurrentLobby().getPlayer().size() >= 6) {
+            addBotButton.setDisable(true);
         }
     }
 }

@@ -15,8 +15,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 
-import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -28,10 +28,14 @@ public class SearchLobbiesController {
     @FXML
     public Label errorLabel;
     @FXML
+    public TextField searchField;
+    @FXML
     public ListView<LobbyButtonListCell> lobbiesListView;
     private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
 
-    ILobbies lobbiesStub = null;
+    static ILobbies lobbiesStub = null;
+
+    boolean searching = false;
 
     @FXML
     public void initialize() {
@@ -44,43 +48,27 @@ public class SearchLobbiesController {
             logger.log(Level.WARNING, "Client(Lobbies): Stub konnte nicht geladen werden");
         }
 
-        try {
-            QueueController.updateQueueType(QueueMessageType.LOBBIES);
-
-            // Aktuell offene Lobbys erhalten und anzeigen
-            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
-
-            if (lobbiesResult.isSuccess()) {
-                Lobby[] lobbies = lobbiesResult.getValue();
-
-                for (Lobby lobby : lobbies) {
-                    LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
-                    cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
-                    listViewData.add(cell);
-                }
-
-                lobbiesListView.setItems(listViewData);
-
-                // TODO: Herausfinden, warum das Klicken auf eine Zelle einen Error wirft und wie man dies vermeiden kann
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
-        }
-
+        QueueController.updateQueueType(QueueMessageType.LOBBIES);
         LobbiesListener.setController(this);
+
+        fillLobbies("");
 
         lobbiesListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("main_menu/list-cell.css")).toString());
     }
 
     @FXML
     protected void onSearchPressed() {
-        // TODO
+        String searchPhrase = searchField.getText();
+
+        searching = !searchPhrase.equals("");
+
+        fillLobbies(searchPhrase);
     }
 
     @FXML
     protected void onBackPressed() {
         QueueController.updateQueueType(null);
+        LobbiesListener.setController(null);
 
         App.switchScene("main_menu/main_menu.fxml");
     }
@@ -91,11 +79,15 @@ public class SearchLobbiesController {
      */
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
-            LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
-            cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
-            listViewData.add(cell);
+            if (!searching) {
+                logger.log(Level.INFO, "Neue Lobby von \"{0}\" wurde geöffnet und wird angezeigt", lobby.host);
 
-            lobbiesListView.setItems(listViewData);
+                LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                listViewData.add(cell);
+
+                lobbiesListView.setItems(listViewData);
+            }
         });
     }
 
@@ -106,6 +98,8 @@ public class SearchLobbiesController {
      */
     public void nrUserInLobbyChanged(Lobby lobby) {
         Platform.runLater(() -> {
+            logger.log(Level.INFO, "In der Lobby von \"{0}\" hat sich die Anzahl der Spieler verändert", lobby.host);
+
             for (LobbyButtonListCell cell : listViewData) {
                 if (cell.lobby.host.equals(lobby.host)) {
                     cell.updateItem("Spielraum von " + lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
@@ -119,12 +113,14 @@ public class SearchLobbiesController {
 
     /**
      * In einer Lobby wurde das Spiel gestartet, oder der Host hat die Lobby verlassen
-     * @param lobby Die Lobby, die geschlossen wurde
+     * @param host Die Lobby, die geschlossen wurde
      */
-    public void lobbyClosed(Lobby lobby) {
+    public void lobbyClosed(String host) {
+        logger.log(Level.INFO, "Lobby von \"{0}\" wurde geschlossen", host);
+
         Platform.runLater(() -> {
             for (LobbyButtonListCell cell : listViewData) {
-                if (cell.lobby.host.equals(lobby.host)) {
+                if (cell.lobby.host.equals(host)) {
                     listViewData.remove(cell);
                     break;
                 }
@@ -132,5 +128,28 @@ public class SearchLobbiesController {
 
             lobbiesListView.setItems(listViewData);
         });
+    }
+
+    private void fillLobbies(String filter) {
+        try {
+            Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();
+
+            if (lobbiesResult.isSuccess()) {
+                Lobby[] lobbies = lobbiesResult.getValue();
+
+                for (Lobby lobby : lobbies) {
+                    if (filter.equals("") || lobby.host.toLowerCase().contains(filter.toLowerCase())) {
+                        LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+                        cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
+                        listViewData.add(cell);
+                    }
+                }
+
+                lobbiesListView.setItems(listViewData);
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.INFO, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
     }
 }

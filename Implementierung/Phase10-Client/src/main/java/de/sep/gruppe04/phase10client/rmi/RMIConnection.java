@@ -11,19 +11,20 @@ import java.util.logging.Logger;
 
 public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
-    private static final String ipAddress = "127.0.0.1";
+    private static final String IP_ADDRESS = "45.131.66.123";
+    private static final String BASE_URL = "rmi://" + IP_ADDRESS;
 
     /**
      * Implementierung des Queue-Interfaces wird geladen
      * @return Implementierung des Queue-Interfaces
      */
     public static IQueue connectToQueue() {
-        String url = "rmi://" + ipAddress + "/Queue";
+        String url = BASE_URL + "/Queue";
 
         logger.log(Level.INFO, "Verbindung zum Queue-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (IQueue) Naming.lookup("Queue");
+            return (IQueue) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Queue exception:");
             exception.printStackTrace();
@@ -37,12 +38,12 @@ public class RMIConnection {
      * @return Implementierung des Login-Interfaces
      */
     public static ILogin connectToLogin() {
-        String url = "rmi://" + ipAddress + "/Login";
+        String url = BASE_URL + "/Login";
 
         logger.log(Level.INFO, "Verbindung zum Login-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILogin) Naming.lookup("Login");
+            return (ILogin) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Login exception:");
             exception.printStackTrace();
@@ -56,12 +57,12 @@ public class RMIConnection {
      * @return Implementierung des Lobbies-Interfaces
      */
     public static ILobbies connectToLobbies() {
-        String url = "rmi://" + ipAddress + "/Lobbies";
+        String url = BASE_URL + "/Lobbies";
 
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILobbies) Naming.lookup("Lobbies");
+            return (ILobbies) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Lobbies exception:");
             exception.printStackTrace();
@@ -75,14 +76,14 @@ public class RMIConnection {
      * @return Implementierung des Account-Interfaces
      */
     public static IAccount connectToAccount() {
-        String url = "rmi://" + ipAddress + "/Account";
+        String url = BASE_URL + "/Account";
 
         logger.log(Level.INFO, "Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (IAccount) Naming.lookup("Account");
+            return (IAccount) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
-            logger.log(Level.WARNING, "Lobbies exception:");
+            logger.log(Level.WARNING, "Account exception:");
             exception.printStackTrace();
         }
 
@@ -94,14 +95,14 @@ public class RMIConnection {
      * @return Implementierung des Account-Interfaces
      */
     public static ILobbyActions connectToLobby() {
-        String url = "rmi://" + ipAddress + "/Lobby";
+        String url = BASE_URL + "/Lobby";
 
         logger.log(Level.INFO, "Verbindung zum Lobby-Stub wird hergestellt. URL: {0}", url);
 
         try {
-            return (ILobbyActions) Naming.lookup("Lobby");
+            return (ILobbyActions) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
-            logger.log(Level.WARNING, "Lobbies exception:");
+            logger.log(Level.WARNING, "Lobby exception:");
             exception.printStackTrace();
         }
 

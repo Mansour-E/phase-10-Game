@@ -8,6 +8,7 @@ import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Logger;
 
 import java.net.MalformedURLException;
+import java.rmi.AlreadyBoundException;
 import java.rmi.Naming;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -37,7 +38,7 @@ public class Server {
     private static void initializeRMI() {
         String methodSource = "Server - initializeRMI";
 
-        System.setProperty("java.rmi.server.hostname", "127.0.0.1");
+        System.setProperty("java.rmi.server.hostname", "45.131.66.123");
 
         try {
             LocateRegistry.createRegistry(Registry.REGISTRY_PORT);
@@ -45,6 +46,8 @@ public class Server {
         } catch (RemoteException exception) {
             Logger.log(Level.WARNING, methodSource, "Server exception:\n " + exception);
         }
+
+        System.gc();
     }
 
     /**
@@ -66,22 +69,22 @@ public class Server {
             ILogin loginStub = (ILogin) UnicastRemoteObject.exportObject(new Login(), 0);
 
             // Registrierung der Dienste
-            Naming.rebind("Queue", queueStub);
+            Naming.bind("Queue", queueStub);
             Logger.log(Level.INFO, methodSource, "Queue registriert");
-            Naming.rebind("Account", accountStub);
+            Naming.bind("Account", accountStub);
             Logger.log(Level.INFO, methodSource, "Account registriert");
-            Naming.rebind("GameRoom", gameRoomStub);
+            Naming.bind("GameRoom", gameRoomStub);
             Logger.log(Level.INFO, methodSource, "GameRoom registriert");
-            Naming.rebind("Lobby", lobbyStub);
+            Naming.bind("Lobby", lobbyStub);
             Logger.log(Level.INFO, methodSource, "Lobby registriert");
-            Naming.rebind("Lobbies", lobbiesStub);
+            Naming.bind("Lobbies", lobbiesStub);
             Logger.log(Level.INFO, methodSource, "Lobbies registriert");
-            Naming.rebind("Login", loginStub);
+            Naming.bind("Login", loginStub);
             Logger.log(Level.INFO, methodSource, "Login registriert");
 
             Logger.log(Level.INFO, methodSource, "Server gestartet");
 
-        } catch (MalformedURLException | RemoteException exception) {
+        } catch (MalformedURLException | RemoteException | AlreadyBoundException exception) {
             Logger.log(Level.WARNING, methodSource, "Server exception:\n " + exception);
         }
     }
@@ -91,7 +94,10 @@ public class Server {
      * @param lobby Lobby, die hinzugefügt wird
      */
     public static void addLobby(Lobby lobby) {
+        String methodSource = "Server - addLobby";
+
         lobbies.add(lobby);
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + lobby.host + "\" hinzugefügt");
     }
 
     /**
@@ -100,23 +106,17 @@ public class Server {
      * @param player Spieler, der hinzugefügt werden soll
      */
     public static Result<Integer> addPlayer(String host, LobbyPlayer player) {
-        Lobby lobby = null;
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobby = lobbyElement;
-                break;
+        String methodSource = "Server - addPlayer";
+
+        for (Lobby lobby: lobbies) {
+            if (lobby.host.equals(host)) {
+                lobby.addPlayer(player.username(), player.isBot(), player.isHard());
+                Logger.log(Level.INFO, methodSource, "Spieler \"" + player.username() + "\" zur Lobby von \"" + host + "\" hinzugefügt");
+                return new Result<>(0);
             }
         }
 
-        if (lobby != null) {
-            lobby.addPlayer(player.username(), player.isBot(), player.isHard());
-            // TODO: Nötig?
-            lobbies.remove(lobby);
-            lobbies.add(lobby);
-
-            return new Result<>(0);
-        }
-
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -126,23 +126,17 @@ public class Server {
      * @param username Name des Nutzers, der entfernt werden soll
      */
     public static Result<Integer> removePlayer(String host, String username) {
-        Lobby lobby = null;
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobby = lobbyElement;
-                break;
+        String methodSource = "Server - removePlayer";
+
+        for (Lobby lobby: lobbies) {
+            if (lobby.host.equals(host)) {
+                lobby.removePlayer(username);
+                Logger.log(Level.INFO, methodSource, "Spieler \"" + username + "\" aus der Lobby von \"" + host + "\" entfernt");
+                return new Result<>(0);
             }
         }
 
-        if (lobby != null) {
-            lobby.removePlayer(username);
-            // TODO: Nötig?
-            lobbies.remove(lobby);
-            lobbies.add(lobby);
-
-            return new Result<>(0);
-        }
-
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -151,13 +145,17 @@ public class Server {
      * @param host Name des Host der Lobby, die entfernt werden soll
      */
     public static Result<Integer> removeLobby(String host) {
+        String methodSource = "Server - removeLobby";
+
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.host.equals(host)) {
                 lobbies.remove(lobbyElement);
+                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
                 return new Result<>(0);
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -166,12 +164,15 @@ public class Server {
     }
 
     public static Lobby getLobby(String host) {
+        String methodSource = "Server - getLobby";
+
         for (Lobby lobbyElement: lobbies) {
             if (lobbyElement.host.equals(host)) {
                 return lobbyElement;
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return null;
     }
 }
