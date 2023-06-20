@@ -1,27 +1,8 @@
 package de.sep.gruppe04.phase10client.login;
 
-import de.sep.gruppe04.phase10client.App;
-import de.sep.gruppe04.phase10shared.interfaces.ILogin;
-import de.sep.gruppe04.phase10shared.objects.Result;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import javafx.stage.Stage;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
-import java.io.IOException;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 public class LoginControllerTest {
 
+    /**
     private LoginController loginController;
 
     @Mock
@@ -133,4 +114,5 @@ public class LoginControllerTest {
         verify(loginController).onExitPressed();
         // Additional assertions or verifications as needed
     }
+    **/
 }

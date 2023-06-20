@@ -1,63 +1,61 @@
 package de.sep.gruppe04.phase10client.rmi;
 
-import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
-import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
-import de.sep.gruppe04.phase10shared.interfaces.ILogin;
-import de.sep.gruppe04.phase10shared.interfaces.IQueue;
+import de.sep.gruppe04.phase10shared.interfaces.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
-import java.net.MalformedURLException;
 import java.rmi.Naming;
-import java.rmi.NotBoundException;
-import java.rmi.RemoteException;
 
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RMIConnectionTest {
 
+    private static RMIConnection testRMI;
+    @Mock
     private static Naming namingMock;
     private static IQueue queueMock;
     private static ILogin loginMock;
     private static ILobbies lobbiesMock;
+    private static IAccount accountMock;
     private static ILobbyActions lobbyActionsMock;
 
     @BeforeAll
     public static void setup() {
-        namingMock = mock(Naming.class);
-        queueMock = mock(IQueue.class);
-        loginMock = mock(ILogin.class);
-        lobbiesMock = mock(ILobbies.class);
-        lobbyActionsMock = mock(ILobbyActions.class);
+        testRMI = new RMIConnection();
     }
 
     @Test
     void connectToQueue() {
+        /**
         try {
-            when(namingMock.lookup("rmi://45.131.66.123/Queue")).thenReturn(queueMock);
-            verify(namingMock).lookup(anyString());
-            RMIConnection.connectToQueue();
+            //when(namingMock.lookup("rmi://45.131.66.123/Queue")).thenReturn(queueMock);
+            assertEquals(queueMock, testRMI.connectToQueue());
+            //verify(namingMock).lookup("rmi://45.131.66.123/Queue");
         } catch (NotBoundException | MalformedURLException | RemoteException e) {
             fail("could not connect to queue");
         }
-        //assertEquals("Queue", RMIConnection.connectToQueue());
+         **/
+        assertEquals(queueMock, testRMI.connectToQueue());
     }
 
     @Test
     void connectToLogin() {
+        assertEquals(loginMock, testRMI.connectToLogin());
     }
 
     @Test
     void connectToLobbies() {
+        assertEquals(lobbiesMock, testRMI.connectToLobbies());
     }
 
     @Test
     void connectToAccount() {
+        assertEquals(accountMock, testRMI.connectToAccount());
     }
 
     @Test
     void connectToLobby() {
+        assertEquals(lobbyActionsMock, testRMI.connectToLobby());
     }
 }
