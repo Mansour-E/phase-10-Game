@@ -182,27 +182,15 @@ public class LobbyController {
     public void playerRemoved(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
-                logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
+                if (message.username().equals(App.getCurrentUser())) {
+                    App.setCurrentLobby(null);
 
-                App.getCurrentLobby().removePlayer(message.username());
+                    QueueController.updateQueueType(null);
+                    LobbyListener.setController(null);
 
-                PlayerButtonListCell cellToRemove = null;
-
-                for (PlayerButtonListCell playerCell : listViewData) {
-                    if (playerCell.player.username().equals(message.username())) {
-                        cellToRemove = playerCell;
-                        break;
-                    }
-                }
-
-                if (cellToRemove != null) {
-                    listViewData.remove(cellToRemove);
-                }
-
-                playerListView.setItems(listViewData);
-
-                if (App.getCurrentLobby().getPlayer().size() >= 6) {
-                    addBotButton.setDisable(true);
+                    App.switchScene("main_menu/main_menu.fxml");
+                } else {
+                    removePlayerFromList(message);
                 }
             }
         });
@@ -229,5 +217,30 @@ public class LobbyController {
                 chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
             }
         });
+    }
+
+    private void removePlayerFromList(LobbyMessage message) {
+        logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
+
+        App.getCurrentLobby().removePlayer(message.username());
+
+        PlayerButtonListCell cellToRemove = null;
+
+        for (PlayerButtonListCell playerCell : listViewData) {
+            if (playerCell.player.username().equals(message.username())) {
+                cellToRemove = playerCell;
+                break;
+            }
+        }
+
+        if (cellToRemove != null) {
+            listViewData.remove(cellToRemove);
+        }
+
+        playerListView.setItems(listViewData);
+
+        if (App.getCurrentLobby().getPlayer().size() >= 6) {
+            addBotButton.setDisable(true);
+        }
     }
 }
