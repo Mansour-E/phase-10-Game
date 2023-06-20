@@ -96,6 +96,22 @@ class LobbyActionsTest {
     }
 
     @Test
+    void kickNoLobby() {
+        // Nutzer wird aus nicht existenter Lobby geworfen -> Result.isSuccess() == false
+
+        // Given
+        serverMockedStatic.when(() -> Server.removePlayer("userLobby", "playerName")).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
+
+        //When
+        Result<Integer> kickResult = lobbyActions.kick("playerName", false, false, "userLobby");
+
+        // Then
+        assertFalse(kickResult.isSuccess());
+        assertEquals("Lobby konnte nicht gefunden werden", kickResult.getError());
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(0));
+    }
+
+    @Test
     void startGameWithEnoughPlayers() {
         // Genug Spieler sind in der Lobby -> Result.isSuccess() == true
 
@@ -146,6 +162,22 @@ class LobbyActionsTest {
     }
 
     @Test
+    void leaveHostNoLobby() {
+        // Host verlässt eine nicht existente Lobby -> Result.isSuccess() == false
+
+        // Given
+        serverMockedStatic.when(() -> Server.removeLobby("userLobby")).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
+
+        //When
+        Result<Integer> leaveResult = lobbyActions.leave("userLobby", "userLobby", true);
+
+        // Then
+        assertFalse(leaveResult.isSuccess());
+        assertEquals("Lobby konnte nicht gefunden werden", leaveResult.getError());
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(0));
+    }
+
+    @Test
     void leavePlayer() {
         // Nutzer verlässt Lobby -> Result.isSuccess() == true
 
@@ -158,6 +190,22 @@ class LobbyActionsTest {
         // Then
         assertTrue(leaveResult.isSuccess());
         assertEquals(0, leaveResult.getValue());
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(2));
+    }
+
+    @Test
+    void leavePlayerNoLobby() {
+        // Nutzer verlässt nicht existente Lobby -> Result.isSuccess() == false
+
+        // Given
+        serverMockedStatic.when(() -> Server.removePlayer("userLobby", "playerName")).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
+
+        //When
+        Result<Integer> leaveResult = lobbyActions.leave("playerName", "userLobby", false);
+
+        // Then
+        assertFalse(leaveResult.isSuccess());
+        assertEquals("Lobby konnte nicht gefunden werden", leaveResult.getError());
         queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(2));
     }
 
