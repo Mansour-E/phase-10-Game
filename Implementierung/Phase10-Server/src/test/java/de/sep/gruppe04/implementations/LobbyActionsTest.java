@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -69,18 +70,24 @@ class LobbyActionsTest {
 
         serverMockedStatic.when(() -> Server.addPlayer("noUserLobby", new LobbyPlayer("Botholomew Bottomness", true, true))).thenReturn(new Result<>("Lobby konnte nicht gefunden werden"));
 
+        serverMockedStatic.when(() -> Server.removePlayer("noUserLobby", "playerName")).thenReturn(new Result<>(0));
     }
 
 
     @Test
     void addBot() {
-        System.out.println(lobbyActions.addBot(true, "Harry"));
-        //assertTrue(lobbyActions.addBot(true, botNames[random.nextInt(botNames.length)]).isSuccess());
 
+        //testet addBot() erfolgreich ausgefuehrt wurde
+        System.out.println(botNames[random.nextInt(botNames.length)]);
+        assertTrue(lobbyActions.addBot(true, "userLobby").isSuccess());
+        //
+        assertFalse(lobbyActions.addBot(true, "noUserLobby").isSuccess());
     }
 
     @Test
     void kick() {
+
+        assertTrue(lobbyActions.kick("playerName", false, false, "noUserLobby").isSuccess());
     }
 
     @Test
