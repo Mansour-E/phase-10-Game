@@ -38,7 +38,7 @@ class DBPlayerManagerTest {
 
     @Test
     void verifyPassword() {
-        // Testet verifyPassword für vorhandenen User
+        // Testet verifyPassword für User mit richtigen Daten
 
         // Given
         when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 10000));
@@ -53,14 +53,30 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void verifyPasswordWrongData() {
-        // Testet verifyPassword für nicht vorhandene User
+    void verifyPasswordPlayerNotFound() {
+        // Testet verifyPassword für nicht vorhandenen User
 
         // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(null);
+
+        // When
+        boolean noUser = manager.verifyPassword("username", "password");
+
+        // Then
+        assertFalse(noUser);
+    }
+
+    @Test
+    void verifyPasswordWrongData() {
+        // Testet verifyPassword für User mit falschen Daten
+
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 10000));
+        when(jdbcPlayerDAO.select("usernameFalse")).thenReturn(new DBPlayer("username", "passwordFalse", 69, 42, 42069));
         hashingMockedStatic.when(() -> Hashing.hashPassword("password")).thenReturn("password");
         hashingMockedStatic.when(() -> Hashing.hashPassword("passwordFalse")).thenReturn("passwordFalse");
         hashingMockedStatic.when(() -> Hashing.verifyPassword("password", "password")).thenReturn(true);
-        hashingMockedStatic.when(() -> Hashing.verifyPassword(anyString(), anyString())).thenReturn(true);
+        hashingMockedStatic.when(() -> Hashing.verifyPassword(anyString(), anyString())).thenReturn(false);
 
         // When
         boolean userFalsePasswordVerified = manager.verifyPassword("usernameFalse", "password");
