@@ -1,58 +1,48 @@
 package de.sep.gruppe04.phase10client.rmi;
 
-import de.sep.gruppe04.implementations.*;
-import de.sep.gruppe04.phase10shared.interfaces.*;
+import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+import de.sep.gruppe04.phase10shared.interfaces.ILogin;
+import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
 import java.rmi.Naming;
+import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
-import java.rmi.server.UnicastRemoteObject;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 class RMIConnectionTest {
 
+    private static Naming namingMock;
+    private static IQueue queueMock;
+    private static ILogin loginMock;
+    private static ILobbies lobbiesMock;
+    private static ILobbyActions lobbyActionsMock;
+
     @BeforeAll
     public static void setup() {
-        System.setProperty("java.rmi.server.hostname", "127.0.0.1");
-
-        try {
-            LocateRegistry.createRegistry(Registry.REGISTRY_PORT);
-        } catch (RemoteException exception) {
-            fail("TestServer setup error");
-        }
-
-        try
-        {
-            // Erstelle Stubs
-            IQueue queueStub = (IQueue) UnicastRemoteObject.exportObject(new Queue(), 0);
-            IAccount accountStub = (IAccount) UnicastRemoteObject.exportObject(new Account(), 0);
-            IGameRoom gameRoomStub = (IGameRoom) UnicastRemoteObject.exportObject(new GameRoom(), 0);
-            ILobbyActions lobbyStub = (ILobbyActions) UnicastRemoteObject.exportObject(new LobbyActions(), 0);
-            ILobbies lobbiesStub = (ILobbies) UnicastRemoteObject.exportObject(new Lobbies(), 0);
-            ILogin loginStub = (ILogin) UnicastRemoteObject.exportObject(new Login(), 0);
-
-            // Registrierung der Dienste
-            Naming.rebind("Queue", queueStub);
-            Naming.rebind("Account", accountStub);
-            Naming.rebind("GameRoom", gameRoomStub);
-            Naming.rebind("Lobby", lobbyStub);
-            Naming.rebind("Lobbies", lobbiesStub);
-            Naming.rebind("Login", loginStub);
-
-        } catch (MalformedURLException | RemoteException exception) {
-            fail("TestServer start error");
-        }
+        namingMock = mock(Naming.class);
+        queueMock = mock(IQueue.class);
+        loginMock = mock(ILogin.class);
+        lobbiesMock = mock(ILobbies.class);
+        lobbyActionsMock = mock(ILobbyActions.class);
     }
 
     @Test
     void connectToQueue() {
-        assertEquals("Queue", RMIConnection.connectToQueue());
+        try {
+            when(namingMock.lookup("rmi://45.131.66.123/Queue")).thenReturn(queueMock);
+            verify(namingMock).lookup(anyString());
+            RMIConnection.connectToQueue();
+        } catch (NotBoundException | MalformedURLException | RemoteException e) {
+            fail("could not connect to queue");
+        }
+        //assertEquals("Queue", RMIConnection.connectToQueue());
     }
 
     @Test

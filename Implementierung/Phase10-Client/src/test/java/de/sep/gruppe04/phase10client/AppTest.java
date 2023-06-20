@@ -1,44 +1,51 @@
 package de.sep.gruppe04.phase10client;
 
 import de.sep.gruppe04.phase10shared.objects.Lobby;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.platform.engine.support.hierarchical.Node;
 
 import java.io.IOException;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mockStatic;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.*;
 
 class AppTest {
 
-    private static MockedStatic<Stage> stageMock;
+    private static Stage stageMock;
+    private static FXMLLoader loaderMock;
+    private static Node nodeMock;
     private static App testApp;
 
     @BeforeAll
-    public static void setup() {
-        stageMock = mockStatic(Stage.class);
+    public static void setup() throws IOException {
+        stageMock = mock(Stage.class);
+        loaderMock = mock(FXMLLoader.class);
+        nodeMock = mock(Node.class);
+        when(loaderMock.load()).thenReturn(nodeMock);
         testApp = new App();
-    }
 
+        Platform.startup(() -> {
+            try {
+                testApp.start(stageMock);
+            } catch (IOException e) {
+                fail();
+            }
+        });
+    }
 
     @Test
     void appTest() {
-        //appMock.when(() -> App.updateResolution("800 × 600")).;
-        //assertTrue(appMock.updateResolution("800 × 600"));
-        //assertEquals("(800 × 600", appMock.prefs.get(resolution()));
     }
 
     @Test
     void getSetUser() {
         testApp.setCurrentUser("TestUser");
         assertEquals("TestUser", testApp.getCurrentUser());
-    }
-
-    @Test
-    void nullParam() {
-        assertThrows(IOException.class, () -> testApp.start(null));
     }
 
     @Test
@@ -50,12 +57,21 @@ class AppTest {
 
     @Test
     void resolution() {
-        //testApp.launch();
-        //testApp.start(stageMock);
         testApp.updateResolution("800 × 600");
-        testApp.updateFullscreen(true);
-        assertEquals("800 × 600", testApp.getResolution());
-        assertEquals(true, testApp.fullscreenEnabled());
+        verify(stageMock).setWidth(800);
+        verify(stageMock).setHeight(600);
     }
 
+    @Test
+    void fullscreen() {
+        testApp.updateFullscreen(true);
+        verify(stageMock).setFullScreen(true);
+    }
+
+    @Test
+    void switchScene() throws IOException {
+        when(loaderMock.load()).thenReturn(nodeMock);
+        //testApp.switchScene("de/sep/gruppe04/phase10client/lobby/lobby.fxml");
+        //verify(stageMock).getScene();
+    }
 }

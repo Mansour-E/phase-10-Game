@@ -74,16 +74,8 @@ public class App extends Application {
         stage.setHeight(Integer.parseInt(resolution.split(" × ")[1]));
     }
 
-    public static String getResolution() {
-        return (stage.getWidth() +" × "+ stage.getHeight());
-    }
-
     public static void updateFullscreen(boolean fullscreen) {
         stage.setFullScreen(fullscreen);
-    }
-
-    public static boolean fullscreenEnabled() {
-        return stage.isFullScreen();
     }
 
     /**
