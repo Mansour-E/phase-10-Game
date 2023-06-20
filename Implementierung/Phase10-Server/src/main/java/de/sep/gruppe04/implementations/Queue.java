@@ -6,7 +6,6 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueUser;
 import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
 import java.util.HashMap;
 import java.util.logging.Level;
 

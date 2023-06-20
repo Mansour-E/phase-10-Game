@@ -26,9 +26,11 @@ public class StatsController {
     @FXML
     public Label timePlayedLabel;
 
+    static IAccount accountStub = null;
+
     @FXML
     public void initialize() {
-        IAccount accountStub = RMIConnection.connectToAccount();
+        accountStub = RMIConnection.connectToAccount();
 
         if (accountStub != null) {
             logger.log(Level.INFO, "Client(Account): Stub geladen");
