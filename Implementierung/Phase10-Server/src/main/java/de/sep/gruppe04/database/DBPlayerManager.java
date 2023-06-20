@@ -8,6 +8,9 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class DBPlayerManager {
+    private static final JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
+
+
     /**
      * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
      * @param username Nutzername, des Nutzers, der sich anmelden möchte
@@ -18,7 +21,6 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - verifyPassword";
         Logger.log(Level.INFO, methodSource, "Überprüfe Passwort für Nutzername \"" + username + "\"");
 
-        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
@@ -38,7 +40,6 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - registerNewUser";
         Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");
 
-        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
@@ -67,7 +68,6 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - deleteUser";
         Logger.log(Level.INFO, methodSource, "Nutzer wird gelöscht");
 
-        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
         jdbcPlayerDAO.delete(username);
@@ -81,7 +81,6 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - getStats";
         Logger.log(Level.INFO, methodSource, "Stats werden abgerufen");
 
-        JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
