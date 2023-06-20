@@ -27,7 +27,7 @@ public class RegisterController {
     @FXML
     private Label errorLabel;
 
-    ILogin loginStub = null;
+    static ILogin loginStub = null;
 
     @FXML
     public void initialize() {

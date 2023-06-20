@@ -6,7 +6,6 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueUser;
 import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
 import java.util.HashMap;
 import java.util.logging.Level;
 
@@ -64,7 +63,9 @@ public class Queue implements IQueue {
             queueData.put(user, new QueueMessage[0]);
 
             if (user.username.equals(username)) {
-                Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
+                if (messages != null && messages.length > 0) {
+                    Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
+                }
 
                 return messages != null ? messages : new QueueMessage[0];
             }

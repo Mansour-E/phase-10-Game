@@ -47,7 +47,7 @@ public class LobbyController {
 
     private boolean isHost = false;
 
-    ILobbyActions lobbyStub = null;
+    static ILobbyActions lobbyStub = null;
 
     @FXML
     protected void initialize() {

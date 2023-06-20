@@ -19,7 +19,7 @@ public class MainMenuController {
     @FXML
     public Label errorLabel;
 
-    ILobbies lobbiesStub = null;
+    static ILobbies lobbiesStub = null;
 
     @FXML
     public void initialize() {
