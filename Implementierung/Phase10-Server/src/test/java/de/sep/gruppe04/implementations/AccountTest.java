@@ -33,7 +33,7 @@ class AccountTest {
 
     @Test
     void deleteWorks() {
-        System.out.println(new File("").getAbsolutePath());
+
         dbPlayerManagerMock.when(() -> DBPlayerManager.deleteUser("username")).thenReturn(true);
 
         assertTrue(account.delete("username"));

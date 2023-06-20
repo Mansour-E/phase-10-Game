@@ -28,7 +28,7 @@ class LoginTest {
 
         //richtiges Passwort und Username
         dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("username", "password")).thenReturn(true);
-        //falsches Passwort und richtiger USername
+        //falsches Passwort und richtiger Username
         dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("username", "noPassword")).thenReturn(false);
         //richtige Passwort falscher Username
         dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("noUsername", "Password")).thenReturn(false);
@@ -86,30 +86,32 @@ class LoginTest {
     @Test
     void registerNewUser() {
 
+        Result<Integer> registerResult = login.registerUser("newUsername", "password");
+
         //testet ob registerfunktion erfolgreiches result liefert
-        assertFalse(login.registerUser("brokenUsername", "password").isSuccess());
+        assertTrue(registerResult.isSuccess());
         //testet ob richtiges result geliefert wird
-        assertEquals(new Result<>(0).getValue(), login.registerUser("newUsername", "password").getValue());
+        assertEquals(0, registerResult.getValue());
 
     }
 
     @Test
-    void registerOldUser() {
-
+    void registerUsedUser() {
+        Result<Integer> registerResult = login.registerUser("usedUsername", "password");
         //testet ob registerfunktion erfolgreiches result liefert
-        assertFalse(login.registerUser("oldUsername", "password").isSuccess());
+        assertFalse(registerResult.isSuccess());
         //testet ob richtiges result geliefert wird
-        assertEquals(new Result<>("Dieser Nutzername ist bereits vergeben").getError(), login.registerUser("oldUsername", "password").getError());
+        assertEquals("Dieser Nutzername ist bereits vergeben", registerResult.getError());
 
     }
 
     @Test
     void registerBrokenUser() {
-
+        Result<Integer> registerResult = login.registerUser("brokenUsername", "password");
         //testet ob registerfunktion erfolgreiches result liefert
-        assertFalse(login.registerUser("brokenUsername", "password").isSuccess());
+        assertFalse(registerResult.isSuccess());
         //testet ob richtiges result geliefert wird
-        assertEquals(new Result<>("Dieser Nutzername ist bereits vergeben").getError(), login.registerUser("oldUsername", "password").getError());
+        assertEquals("Dieser Nutzername ist bereits vergeben", registerResult.getError());
 
     }
 }
