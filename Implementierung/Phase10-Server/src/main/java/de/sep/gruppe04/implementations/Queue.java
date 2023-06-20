@@ -8,11 +8,17 @@ import java.util.HashMap;
 import java.util.logging.Level;
 
 public class Queue implements IQueue {
+
+
     private static final HashMap<String, QueueMessage<?>[]> queueData = new HashMap<>();
+
+    public static HashMap<String, QueueMessage<?>[]> getQueueData() {
+        return queueData;
+    }
 
     /**
      * Erzeugt eine neue Queue
-     * @param username Der Nutzername für den die Queue
+     * @param username Der Nutzername für den die Queue erstellt wird
      */
     @Override
     public void create(String username) {
@@ -33,19 +39,24 @@ public class Queue implements IQueue {
 
         for (String user : queueData.keySet()) {
             QueueMessage<?>[] messages = queueData.get(user);
-            queueData.put(user, new QueueMessage[0]);
 
             if (user.equals(username)) {
-                if (messages != null && messages.length > 0) {
+                queueData.put(user, new QueueMessage[0]);
+
+                if (messages.length > 0) {
                     Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
                 }
 
-                return messages != null ? messages : new QueueMessage[0];
+                return messages;
             }
         }
         return new QueueMessage[0];
     }
 
+    /**
+     * Entfernt eine Queue
+     * @param username der Nutzername der Queue der entfernt wird
+     */
     @Override
     public void destroy(String username) {
         String methodSource = "Queue - destroy";
@@ -74,15 +85,13 @@ public class Queue implements IQueue {
         for (String user : queueData.keySet()) {
             QueueMessage<?>[] messages = queueData.get(user);
 
-            if (messages != null) {
-                QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
+            QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
 
-                System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
+            System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
 
-                messagesExpanded[messages.length] = message;
+            messagesExpanded[messages.length] = message;
 
-                queueData.put(user, messagesExpanded);
-            }
+            queueData.put(user, messagesExpanded);
         }
     }
 }

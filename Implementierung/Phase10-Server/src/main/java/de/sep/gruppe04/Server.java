@@ -1,6 +1,7 @@
 package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.*;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
@@ -19,12 +20,9 @@ import java.util.List;
 import java.util.logging.Level;
 
 public class Server {
-    private static final List<Lobby> lobbies = new ArrayList<>();
+    private static List<Lobby> lobbies = new ArrayList<>();
 
-    public Server() {
-        super();
-    }
-
+    @ExcludeFromCoverage
     public static void main(String[] args) {
         Logger.createLogFile();
 
@@ -35,6 +33,7 @@ public class Server {
     /**
      * Erstellt den RMI Server
      */
+    @ExcludeFromCoverage
     private static void initializeRMI() {
         String methodSource = "Server - initializeRMI";
 
@@ -53,6 +52,7 @@ public class Server {
     /**
      * Startet den RMI Server
      */
+    @ExcludeFromCoverage
     private static void startRMI() {
         String methodSource = "Server - startRMI";
 
@@ -101,6 +101,25 @@ public class Server {
     }
 
     /**
+     * Entfernt eine Lobby
+     * @param host Name des Host der Lobby, die entfernt werden soll
+     */
+    public static Result<Integer> removeLobby(String host) {
+        String methodSource = "Server - removeLobby";
+
+        for (Lobby lobbyElement: lobbies) {
+            if (lobbyElement.host.equals(host)) {
+                lobbies.remove(lobbyElement);
+                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
+                return new Result<>(0);
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
+        return new Result<>("Lobby konnte nicht gefunden werden");
+    }
+
+    /**
      * Fügt einen Spieler einer Lobby hinzu
      * @param host Host der Lobby, der der Spieler hinzugefügt werden soll
      * @param player Spieler, der hinzugefügt werden soll
@@ -140,25 +159,6 @@ public class Server {
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
-    /**
-     * Entfernt eine Lobby
-     * @param host Name des Host der Lobby, die entfernt werden soll
-     */
-    public static Result<Integer> removeLobby(String host) {
-        String methodSource = "Server - removeLobby";
-
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobbies.remove(lobbyElement);
-                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
-                return new Result<>(0);
-            }
-        }
-
-        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
-        return new Result<>("Lobby konnte nicht gefunden werden");
-    }
-
     public static List<Lobby> getLobbies () {
         return lobbies;
     }
@@ -174,5 +174,9 @@ public class Server {
 
         Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return null;
+    }
+
+    public static void resetLobbies() {
+        lobbies = new ArrayList<>();
     }
 }

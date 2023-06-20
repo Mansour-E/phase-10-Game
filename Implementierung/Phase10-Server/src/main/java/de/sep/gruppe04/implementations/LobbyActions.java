@@ -1,6 +1,7 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
@@ -69,8 +70,8 @@ public class LobbyActions implements ILobbyActions {
      * Startet das Spiel und schließt somit die Lobby
      */
     @Override
-    public void startGame() {
-        // TODO
+    public Result<Integer> startGame(String host) {
+        return new Result<>("Nicht implementiert");
     }
 
     /**
@@ -118,6 +119,7 @@ public class LobbyActions implements ILobbyActions {
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
     }
 
+    @ExcludeFromCoverage
     private String generateBotName(String host) {
         String methodSource = "LobbyActions - generateBotName";
 

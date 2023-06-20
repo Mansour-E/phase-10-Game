@@ -46,7 +46,7 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> discardCard(String username) {
+    public Result<Integer> discardCard(String username, String card) {
         // TODO
         return null;
     }
