@@ -17,6 +17,13 @@ public class LobbyActions implements ILobbyActions {
 
     private final Random random = new Random();
 
+    public String[] getBotNames(){
+        return botNames;
+    }
+
+    public Random getRandom(){
+        return random;
+    }
     /**
      * Fügt der Lobby einen Bot hinzu
      * @param hard Gibt an, ob der Bot schwer oder leicht ist
@@ -25,6 +32,8 @@ public class LobbyActions implements ILobbyActions {
     @Override
     public Result<Integer> addBot(boolean hard, String host) {
         Result<Integer> result = Server.addPlayer(host, new LobbyPlayer(botNames[random.nextInt(botNames.length)], true, hard));
+
+        System.out.println(result);
 
         if (result.isSuccess()) {
             Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, botNames[random.nextInt(botNames.length)], true, hard)));

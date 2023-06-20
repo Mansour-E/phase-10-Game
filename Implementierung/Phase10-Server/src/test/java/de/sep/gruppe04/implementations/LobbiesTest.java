@@ -53,6 +53,7 @@ class LobbiesTest {
         assertTrue(lobbies.join("lobby1", "username").isSuccess());
         assertEquals(lobbies.join("lobby1", "username").getValue(), 0);
         assertTrue(lobby1.getPlayer().size() == 1);
+
     }
 
     @Test
