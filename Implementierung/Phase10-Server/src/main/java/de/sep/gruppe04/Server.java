@@ -8,6 +8,7 @@ import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Logger;
 
 import java.net.MalformedURLException;
+import java.rmi.AlreadyBoundException;
 import java.rmi.Naming;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -45,6 +46,8 @@ public class Server {
         } catch (RemoteException exception) {
             Logger.log(Level.WARNING, methodSource, "Server exception:\n " + exception);
         }
+
+        System.gc();
     }
 
     /**
@@ -66,22 +69,22 @@ public class Server {
             ILogin loginStub = (ILogin) UnicastRemoteObject.exportObject(new Login(), 0);
 
             // Registrierung der Dienste
-            Naming.rebind("Queue", queueStub);
+            Naming.bind("Queue", queueStub);
             Logger.log(Level.INFO, methodSource, "Queue registriert");
-            Naming.rebind("Account", accountStub);
+            Naming.bind("Account", accountStub);
             Logger.log(Level.INFO, methodSource, "Account registriert");
-            Naming.rebind("GameRoom", gameRoomStub);
+            Naming.bind("GameRoom", gameRoomStub);
             Logger.log(Level.INFO, methodSource, "GameRoom registriert");
-            Naming.rebind("Lobby", lobbyStub);
+            Naming.bind("Lobby", lobbyStub);
             Logger.log(Level.INFO, methodSource, "Lobby registriert");
-            Naming.rebind("Lobbies", lobbiesStub);
+            Naming.bind("Lobbies", lobbiesStub);
             Logger.log(Level.INFO, methodSource, "Lobbies registriert");
-            Naming.rebind("Login", loginStub);
+            Naming.bind("Login", loginStub);
             Logger.log(Level.INFO, methodSource, "Login registriert");
 
             Logger.log(Level.INFO, methodSource, "Server gestartet");
 
-        } catch (MalformedURLException | RemoteException exception) {
+        } catch (MalformedURLException | RemoteException | AlreadyBoundException exception) {
             Logger.log(Level.WARNING, methodSource, "Server exception:\n " + exception);
         }
     }
