@@ -57,6 +57,22 @@ class QueueTest {
     }
 
     @Test
+    void listenNoUser() {
+        // Wenn der Nutzer keine Queue hat, erhält er immer ein leeres Nachrichten-Array
+
+        // Given
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+        QueueMessage<?>[] queueMessage = new QueueMessage<?>[]{new QueueMessage<>(LOBBIES, PLAYER_JOINED, 0)};
+        retrievedQueueData.put("username", queueMessage);
+
+        // When
+        QueueMessage<?>[] receivedMessages =  queue.listen("noUsername");
+
+        // Then
+        assertEquals(0, receivedMessages.length);
+    }
+
+    @Test
     void destroy() {
         // Queue wird zerstört
 
