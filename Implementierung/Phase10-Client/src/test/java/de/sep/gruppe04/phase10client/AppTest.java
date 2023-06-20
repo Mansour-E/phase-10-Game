@@ -15,20 +15,18 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
 class AppTest {
-
     private static Stage stageMock;
-    private static FXMLLoader loaderMock;
-    private static Node nodeMock;
     private static App testApp;
 
     @BeforeAll
     public static void setup() throws IOException {
+        FXMLLoader loaderMock = mock(FXMLLoader.class);
+        Node<?> nodeMock = mock(Node.class);
         stageMock = mock(Stage.class);
-        loaderMock = mock(FXMLLoader.class);
-        nodeMock = mock(Node.class);
-        when(loaderMock.load()).thenReturn(nodeMock);
         testApp = new App();
 
+        when(loaderMock.load()).thenReturn(nodeMock);
+        
         Platform.startup(() -> {
             try {
                 testApp.start(stageMock);
@@ -39,39 +37,28 @@ class AppTest {
     }
 
     @Test
-    void appTest() {
-    }
-
-    @Test
     void getSetUser() {
-        testApp.setCurrentUser("TestUser");
-        assertEquals("TestUser", testApp.getCurrentUser());
+        App.setCurrentUser("TestUser");
+        assertEquals("TestUser", App.getCurrentUser());
     }
 
     @Test
     void getSetLobby() {
         Lobby testLobby = new Lobby("testHost");
-        testApp.setCurrentLobby(testLobby);
-        assertEquals(testLobby, testApp.getCurrentLobby());
+        App.setCurrentLobby(testLobby);
+        assertEquals(testLobby, App.getCurrentLobby());
     }
 
     @Test
     void resolution() {
-        testApp.updateResolution("800 × 600");
+        App.updateResolution("800 × 600");
         verify(stageMock).setWidth(800);
         verify(stageMock).setHeight(600);
     }
 
     @Test
     void fullscreen() {
-        testApp.updateFullscreen(true);
+        App.updateFullscreen(true);
         verify(stageMock).setFullScreen(true);
-    }
-
-    @Test
-    void switchScene() throws IOException {
-        when(loaderMock.load()).thenReturn(nodeMock);
-        //testApp.switchScene("de/sep/gruppe04/phase10client/lobby/lobby.fxml");
-        //verify(stageMock).getScene();
     }
 }

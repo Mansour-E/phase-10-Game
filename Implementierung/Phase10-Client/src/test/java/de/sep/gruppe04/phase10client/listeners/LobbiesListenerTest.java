@@ -11,47 +11,66 @@ import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBI
 import static org.mockito.Mockito.*;
 
 class LobbiesListenerTest {
-
-    private static LobbiesListener testLobbiesListener;
     private static Lobby testLobby;
 
     static SearchLobbiesController testController;
 
     @BeforeAll
     public static void setup() {
-        testLobbiesListener = new LobbiesListener();
-        testLobby = new Lobby("TestHost");
         testController = mock(SearchLobbiesController.class);
-        testLobbiesListener.setController(testController);
+
+        testLobby = new Lobby("TestHost");
+
+        LobbiesListener.setController(testController);
     }
 
     @Test
     void processMessageO() {
+        // Given
         QueueMessage<Lobby> testMessageO = new QueueMessage<>(LOBBIES, LOBBY_OPENED, testLobby);
-        testLobbiesListener.processMessage(testMessageO);
+
+        // When
+        LobbiesListener.processMessage(testMessageO);
+
+        // Then
         verify(testController).lobbyOpened(testLobby);
 
     }
 
     @Test
     void processMessageN() {
+        // Given
         QueueMessage<Lobby> testMessageN = new QueueMessage<>(LOBBIES, NR_PLAYER_CHANGED, testLobby);
-        testLobbiesListener.processMessage(testMessageN);
+
+        // When
+        LobbiesListener.processMessage(testMessageN);
+
+        // Then
         verify(testController).nrUserInLobbyChanged(testLobby);
     }
 
     @Test
     void processMessageC() {
+        // Given
         QueueMessage<String> testMessageC = new QueueMessage<>(LOBBIES, LOBBY_CLOSED, "testHost");
-        testLobbiesListener.processMessage(testMessageC);
+
+        // When
+        LobbiesListener.processMessage(testMessageC);
+
+        // Then
         verify(testController).lobbyClosed("testHost");
     }
 
     @Test
     void noController() {
-        testLobbiesListener.setController(null);
+        // Given
+        LobbiesListener.setController(null);
         QueueMessage<String> testMessageC = new QueueMessage<>(LOBBIES, LOBBY_CLOSED, "testHost");
-        testLobbiesListener.processMessage(testMessageC);
+
+        // When
+        LobbiesListener.processMessage(testMessageC);
+
+        // Then
         verify(testController, times(1)).lobbyClosed("testHost");
     }
 

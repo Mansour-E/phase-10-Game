@@ -25,11 +25,13 @@ public class App extends Application {
 
     private static Stage stage;
 
+    @ExcludeFromCoverage
     public static void main(String[] args) {
         launch();
     }
 
     @Override
+    @ExcludeFromCoverage
     @SuppressWarnings("java:S2696")
     public void start(Stage stage) throws IOException {
         App.stage = stage;

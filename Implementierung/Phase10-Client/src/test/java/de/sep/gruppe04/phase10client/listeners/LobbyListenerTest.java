@@ -12,55 +12,77 @@ import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBY
 import static org.mockito.Mockito.*;
 
 class LobbyListenerTest {
-
     private static LobbyController testController;
-    private static LobbyListener testLobbyListener;
     private static LobbyMessage testLobbyMessage;
     private static Message testMessage;
 
     @BeforeAll
     public static void setup() {
         testController = mock(LobbyController.class);
-        testLobbyListener = new LobbyListener();
+
         testLobbyMessage = new LobbyMessage("TestHost", "TestUser", false, false);
         testMessage = new Message("testHost", "testText", "testDate", "testSender");
-        testLobbyListener.setController(testController);
+
+        LobbyListener.setController(testController);
     }
 
     @Test
     void processMessagePJ() {
+        // Given
         QueueMessage<LobbyMessage> testMessagePJ = new QueueMessage<>(LOBBY, PLAYER_JOINED, testLobbyMessage);
 
-        testLobbyListener.processMessage(testMessagePJ);
+        // When
+        LobbyListener.processMessage(testMessagePJ);
+
+        // Then
         verify(testController).playerAdded(testMessagePJ.data());
     }
 
     @Test
     void processMessagePL() {
+        // Given
         QueueMessage<LobbyMessage> testMessagePL = new QueueMessage<>(LOBBY, PLAYER_LEFT, testLobbyMessage);
-        testLobbyListener.processMessage(testMessagePL);
+
+        // When
+        LobbyListener.processMessage(testMessagePL);
+
+        // Then
         verify(testController).playerRemoved(testMessagePL.data());
     }
 
     @Test
     void processMessageHL() {
+        // Given
         QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
-        testLobbyListener.processMessage(testMessageHL);
+
+        // When
+        LobbyListener.processMessage(testMessageHL);
+
+        // Then
         verify(testController).hostLeft();
     }
     @Test
     void processMessageMS() {
+        // Given
         QueueMessage<Message> testMessageMS = new QueueMessage<>(LOBBY, MESSAGE_SENT, testMessage);
-        testLobbyListener.processMessage(testMessageMS);
+
+        // When
+        LobbyListener.processMessage(testMessageMS);
+
+        // Then
         verify(testController).messageReceived(testMessageMS.data());
     }
 
     @Test
     void noController() {
-        testLobbyListener.setController(null);
+        // Given
+        LobbyListener.setController(null);
         QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
-        testLobbyListener.processMessage(testMessageHL);
+
+        // When
+        LobbyListener.processMessage(testMessageHL);
+
+        // Then
         verify(testController, times(1)).hostLeft();
     }
-
 }
