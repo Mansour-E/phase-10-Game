@@ -18,20 +18,25 @@ public class Lobbies implements ILobbies {
      * @return Ein Result, welches angibt, ob das Beitreten erfolgreich war
      */
     @Override
-    public Result<Integer> join(String host, String username) {
+    public Result<Lobby> join(String host, String username) {
+        String methodSource = "Lobbies - join";
+
         Lobby lobby = Server.getLobby(host);
 
         if (lobby != null) {
             if (lobby.getPlayer().size() >= 6) {
+                Logger.log(Level.INFO, methodSource, "\"" + username + "\" wollte der Lobby von \"" + host + "\" beitreten, aber diese war voll");
                 return new Result<>("Lobby ist bereits voll");
             } else {
                 Server.addPlayer(host, new LobbyPlayer(username, false, false));
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, username, false, false)));
-                return new Result<>(0);
+                Logger.log(Level.INFO, methodSource, "\"" + username + "\" ist der Lobby von \"" + host + "\" beigetreten");
+                return new Result<>(lobby);
             }
         }
 
+        Logger.log(Level.INFO, methodSource, "\"" + username + "\" wollte der Lobby von \"" + host + "\" beitreten, aber diese existiert nicht");
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
@@ -49,13 +54,16 @@ public class Lobbies implements ILobbies {
         Server.addLobby(createdLobby);
         Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.LOBBY_OPENED, createdLobby));
 
-        Logger.log(Level.INFO, methodSource, "Lobby created by \"" + username + "\"");
+        Logger.log(Level.INFO, methodSource, "Eine Lobby wurde von \"" + username + "\" erstellt");
 
         return new Result<>(createdLobby);
     }
 
     @Override
     public Result<Lobby[]> getLobbies() {
+        String methodSource = "Lobbies - getLobbies";
+
+        Logger.log(Level.INFO, methodSource, "Es werden alle Lobbies abgerufen");
         return new Result<>(Server.getLobbies().toArray(new Lobby[0]));
     }
 }

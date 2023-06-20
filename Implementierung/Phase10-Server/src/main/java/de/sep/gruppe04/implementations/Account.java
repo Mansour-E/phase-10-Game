@@ -4,6 +4,9 @@ import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.phase10shared.interfaces.IAccount;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Stat;
+import de.sep.gruppe04.utils.Logger;
+
+import java.util.logging.Level;
 
 public class Account implements IAccount {
     /**
@@ -13,6 +16,9 @@ public class Account implements IAccount {
      */
     @Override
     public boolean delete(String username) {
+        String methodSource = "Account - delete";
+
+        Logger.log(Level.INFO, methodSource, "Nutzer \"" + username + "\" wird gelöscht");
         return DBPlayerManager.deleteUser(username);
     }
 
@@ -23,6 +29,9 @@ public class Account implements IAccount {
      */
     @Override
     public Result<Stat> stats(String username) {
+        String methodSource = "Account - stats";
+
+        Logger.log(Level.INFO, methodSource, "Stats für den Nutzer \"" + username + "\" werden abgerufen");
         return DBPlayerManager.getStats(username);
     }
 }

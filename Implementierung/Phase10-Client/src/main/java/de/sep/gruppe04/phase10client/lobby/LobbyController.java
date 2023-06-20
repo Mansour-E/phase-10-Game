@@ -60,6 +60,7 @@ public class LobbyController {
         // Host-Buttons (nicht) anzeigen
         addBotButton.setVisible(isHost);
         startButton.setVisible(isHost);
+        hardCheckBox.setVisible(isHost);
 
         // Queue anpassen
         QueueController.updateQueueType(QueueMessageType.LOBBY);
