@@ -43,11 +43,11 @@ public class Queue implements IQueue {
             if (user.equals(username)) {
                 queueData.put(user, new QueueMessage[0]);
 
-                if (messages != null && messages.length > 0) {
+                if (messages.length > 0) {
                     Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
                 }
 
-                return messages != null ? messages : new QueueMessage[0];
+                return messages;
             }
         }
         return new QueueMessage[0];

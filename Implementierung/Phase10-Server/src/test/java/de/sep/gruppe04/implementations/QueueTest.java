@@ -9,8 +9,7 @@ import java.util.HashMap;
 import static de.sep.gruppe04.implementations.Queue.getQueueData;
 import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.PLAYER_JOINED;
 import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBIES;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class QueueTest {
     private static Queue queue;
@@ -35,7 +34,7 @@ class QueueTest {
     }
 
     @Test
-    void listen() {
+    void listenSuccessful() {
         // 1. gibt aus Queue alle Messages für key user
         // 2. gibt message[0] weil keine neuen messages
 
@@ -55,6 +54,22 @@ class QueueTest {
         assertEquals(queueMessage, receivedMessagesFirst);
         assertEquals(0, receivedMessagesSecond.length);
 
+    }
+
+    @Test
+    void listenNoUser() {
+        // Wenn der Nutzer keine Queue hat, erhält er immer ein leeres Nachrichten-Array
+
+        // Given
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+        QueueMessage<?>[] queueMessage = new QueueMessage<?>[]{new QueueMessage<>(LOBBIES, PLAYER_JOINED, 0)};
+        retrievedQueueData.put("username", queueMessage);
+
+        // When
+        QueueMessage<?>[] receivedMessages =  queue.listen("noUsername");
+
+        // Then
+        assertEquals(0, receivedMessages.length);
     }
 
     @Test
