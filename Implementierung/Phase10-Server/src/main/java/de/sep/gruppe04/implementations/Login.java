@@ -1,6 +1,7 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
+import de.sep.gruppe04.database.JDBCPlayerDAO;
 import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Hashing;
@@ -9,6 +10,16 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class Login implements ILogin {
+    DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
+
+    public Login(DBPlayerManager manager) {
+        this.manager = manager;
+    }
+
+    public Login() {
+
+    }
+
     /**
      * Führt eine Anmeldung für einen Nutzer durch
      * @param username Nutzername, der angemeldet werden soll
@@ -19,7 +30,7 @@ public class Login implements ILogin {
     public Result<Integer> login(String username, String password) {
         String methodSource = "Login - login";
 
-        if (DBPlayerManager.verifyPassword(username, password)) {
+        if (manager.verifyPassword(username, password)) {
             Logger.log(Level.INFO, methodSource, "Login erfolgreich");
             return new Result<>(0);
         } else {
@@ -40,6 +51,6 @@ public class Login implements ILogin {
 
         Logger.log(Level.INFO, methodSource, "Nutzer wird registriert");
 
-        return DBPlayerManager.registerNewUser(username, Hashing.hashPassword(password));
+        return manager.registerNewUser(username, Hashing.hashPassword(password));
     }
 }

@@ -8,8 +8,11 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class DBPlayerManager {
-    private static final JDBCPlayerDAO jdbcPlayerDAO = new JDBCPlayerDAO();
+    private  final JDBCPlayerDAO jdbcPlayerDAO;
 
+    public DBPlayerManager(JDBCPlayerDAO jdbcPlayerDAO) {
+        this.jdbcPlayerDAO = jdbcPlayerDAO;
+    }
 
     /**
      * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
@@ -17,7 +20,7 @@ public class DBPlayerManager {
      * @param password Das eingegebene Passwort
      * @return True, falls Daten korrekt waren
      */
-    public static boolean verifyPassword(String username, String password) {
+    public boolean verifyPassword(String username, String password) {
         String methodSource = "DBPlayerManager - verifyPassword";
         Logger.log(Level.INFO, methodSource, "Überprüfe Passwort für Nutzername \"" + username + "\"");
 
@@ -36,7 +39,7 @@ public class DBPlayerManager {
      * @param password Das eingegebene Passwort
      * @return Result, welches angibt, ob der Nutzer angelegt wurde
      */
-    public static Result<Integer> registerNewUser(String username, String password) {
+    public Result<Integer> registerNewUser(String username, String password) {
         String methodSource = "DBPlayerManager - registerNewUser";
         Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");
 
@@ -64,7 +67,7 @@ public class DBPlayerManager {
         return new Result<>(0);
     }
 
-    public static boolean deleteUser(String username) {
+    public boolean deleteUser(String username) {
         String methodSource = "DBPlayerManager - deleteUser";
         Logger.log(Level.INFO, methodSource, "Nutzer wird gelöscht");
 
@@ -77,7 +80,7 @@ public class DBPlayerManager {
         return player == null;
     }
 
-    public static Result<Stat> getStats(String username) {
+    public Result<Stat> getStats(String username) {
         String methodSource = "DBPlayerManager - getStats";
         Logger.log(Level.INFO, methodSource, "Stats werden abgerufen");
 
