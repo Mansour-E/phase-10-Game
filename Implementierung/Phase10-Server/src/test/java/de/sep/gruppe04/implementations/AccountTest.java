@@ -10,25 +10,24 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.*;
 
 class AccountTest {
     private static Account account;
 
-    private static MockedStatic<DBPlayerManager> dbPlayerManagerMock;
+    private static DBPlayerManager dbPlayerManagerMocked;
     private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
     public static void setup(){
-        account = new Account();
-
-        dbPlayerManagerMock = mockStatic(DBPlayerManager.class);
+        dbPlayerManagerMocked = mock(DBPlayerManager.class);
         loggerMockedStatic = mockStatic(Logger.class);
+
+        account = new Account(dbPlayerManagerMocked);
     }
 
     @AfterAll
     public static void teardown() {
-        dbPlayerManagerMock.close();
         loggerMockedStatic.close();
     }
 
@@ -37,7 +36,7 @@ class AccountTest {
         // Nutzername ist in der Datenbank und gelöscht worden -> true
 
         // Given
-        dbPlayerManagerMock.when(() -> DBPlayerManager.deleteUser("username")).thenReturn(true);
+        when(dbPlayerManagerMocked.deleteUser("username")).thenReturn(true);
 
         // When
         boolean deleteResult = account.delete("username");
@@ -51,7 +50,7 @@ class AccountTest {
         // Nutzername war nicht in der Datenbank oder konnte nicht gelöscht werden -> false
 
         // Given
-        dbPlayerManagerMock.when(() -> DBPlayerManager.deleteUser("noUsername")).thenReturn(false);
+        when(dbPlayerManagerMocked.deleteUser("noUsername")).thenReturn(false);
 
         // When
         boolean deleteResult = account.delete("noUsername");
@@ -67,7 +66,7 @@ class AccountTest {
         // Given
         Stat stat = new Stat(1,2,3,0.5,"15s");
         Result<Stat> resultStats = new Result<>(stat);
-        dbPlayerManagerMock.when(() -> DBPlayerManager.getStats("username")).thenReturn(resultStats);
+        when(dbPlayerManagerMocked.getStats("username")).thenReturn(resultStats);
 
         // When
         Result<Stat> statsResult = account.stats("username");

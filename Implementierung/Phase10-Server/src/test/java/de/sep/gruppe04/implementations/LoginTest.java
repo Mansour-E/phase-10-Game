@@ -7,33 +7,33 @@ import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.MockedStatic;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.*;
 
 class LoginTest {
     private static Login login;
 
-    private static MockedStatic<DBPlayerManager> dbPlayerManagerMockedStatic;
+    private static DBPlayerManager dbPlayerManagerMocked;
     private static MockedStatic<Hashing> hashingMockedStatic;
     private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
     public static void setup(){
-        login = new Login();
-
-        dbPlayerManagerMockedStatic = mockStatic(DBPlayerManager.class);
+        dbPlayerManagerMocked = mock(DBPlayerManager.class);
         hashingMockedStatic = mockStatic(Hashing.class);
         loggerMockedStatic = mockStatic(Logger.class);
 
+        login = new Login(dbPlayerManagerMocked);
 
         hashingMockedStatic.when(() -> Hashing.hashPassword("password")).thenReturn("hashPassword");
     }
 
     @AfterAll
     public static void teardown() {
-        dbPlayerManagerMockedStatic.close();
         hashingMockedStatic.close();
         loggerMockedStatic.close();
     }
@@ -43,7 +43,7 @@ class LoginTest {
         // Richtiger Name und richtiges Passwort -> Result.isSuccess() == true
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("username", "password")).thenReturn(true);
+        when(dbPlayerManagerMocked.verifyPassword("username", "password")).thenReturn(true);
 
         // When
         Result<Integer> loginResult = login.login("username", "password");
@@ -57,7 +57,7 @@ class LoginTest {
         // Richtiger Name und falsches Passwort -> Result.isSuccess() == false
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("username", "noPassword")).thenReturn(false);
+        when(dbPlayerManagerMocked.verifyPassword("username", "noPassword")).thenReturn(false);
 
         // When
         Result<Integer> loginResult = login.login("username", "noPassword");
@@ -72,7 +72,7 @@ class LoginTest {
         // Falscher Name und richtiges Passwort -> Result.isSuccess() == false
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("noUsername", "Password")).thenReturn(false);
+        when(dbPlayerManagerMocked.verifyPassword("noUsername", "Password")).thenReturn(false);
 
         // When
         Result<Integer> loginResult = login.login("noUsername", "password");
@@ -87,7 +87,7 @@ class LoginTest {
         // Falscher Name und falsches Passwort -> Result.isSuccess() == false
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.verifyPassword("noUsername", "noPassword")).thenReturn(false);
+        when(dbPlayerManagerMocked.verifyPassword("noUsername", "noPassword")).thenReturn(false);
 
         // When
         Result<Integer> loginResult = login.login("noUsername", "noPassword");
@@ -102,7 +102,7 @@ class LoginTest {
         // Neuer Nutzername -> Result.isSuccess() == true
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.registerNewUser("newUsername", "hashPassword")).thenReturn(new Result<>(0));
+        when(dbPlayerManagerMocked.registerNewUser("newUsername", "hashPassword")).thenReturn(new Result<>(0));
 
         //When
         Result<Integer> registerResult = login.registerUser("newUsername", "password");
@@ -117,7 +117,7 @@ class LoginTest {
         // Vergebener Nutzername -> Result.isSuccess() == false
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.registerNewUser("usedUsername", "hashPassword")).thenReturn(new Result<>("Dieser Nutzername ist bereits vergeben"));
+        when(dbPlayerManagerMocked.registerNewUser("usedUsername", "hashPassword")).thenReturn(new Result<>("Dieser Nutzername ist bereits vergeben"));
 
         //When
         Result<Integer> registerResult = login.registerUser("usedUsername", "password");
@@ -132,7 +132,7 @@ class LoginTest {
         // Fehler während dem Hinzufügen -> Result.isSuccess() == false
 
         // Given
-        dbPlayerManagerMockedStatic.when(() -> DBPlayerManager.registerNewUser("brokenUsername", "hashPassword")).thenReturn(new Result<>("Dieser Nutzername ist bereits vergeben"));
+        when(dbPlayerManagerMocked.registerNewUser("brokenUsername", "hashPassword")).thenReturn(new Result<>("Dieser Nutzername ist bereits vergeben"));
 
         //When
         Result<Integer> registerResult = login.registerUser("brokenUsername", "password");

@@ -1,5 +1,6 @@
 package de.sep.gruppe04.database;
 
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.utils.Logger;
 import io.github.cdimascio.dotenv.Dotenv;
 
@@ -15,6 +16,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
     /**
      * Baut die Verbindung zur Datenbank auf
      */
+    @ExcludeFromCoverage
     public void startConnection() {
         String methodSource = "JDBCPlayerDAO - startConnection";
         Logger.log(Level.INFO, methodSource, "Verbinde mit Datenbank");
@@ -39,6 +41,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
      * @param dbPlayer Der Nutzer der angelegt werden soll
      */
     @Override
+    @ExcludeFromCoverage
     public void insert(DBPlayer dbPlayer) {
         String methodSource = "JDBCPlayerDAO - insert";
         Logger.log(Level.INFO, methodSource, "Füge neuen Spieler in Datenbank ein");
@@ -72,6 +75,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
      * @return Den ausgewählten Nutzer
      */
     @Override
+    @ExcludeFromCoverage
     public DBPlayer select(String username) {
         String methodSource = "JDBCPlayerDAO - select";
         Logger.log(Level.INFO, methodSource, "Wähle Spieler aus Datenbank");
@@ -116,6 +120,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
      * @param dbPlayer Der geänderte Nutzer
      */
     @Override
+    @ExcludeFromCoverage
     public void update(DBPlayer dbPlayer) {
         String methodSource = "JDBCPlayerDAO - update";
         Logger.log(Level.INFO, methodSource, "Update Spieler in Datenbank");
@@ -148,6 +153,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
      * @param username Der Name des Nutzers, welcher gelöscht werden soll
      */
     @Override
+    @ExcludeFromCoverage
     public void delete(String username) {
         String methodSource = "JDBCPlayerDAO - delete";
         Logger.log(Level.INFO, methodSource, "Lösche Spieler aus Datenbank");
@@ -177,6 +183,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
     /**
      * Schließt die Verbindung zur Datenbank
      */
+    @ExcludeFromCoverage
     public void closeConnection() {
         String methodSource = "JDBCPlayerDAO - closeConnection";
         Logger.log(Level.INFO, methodSource, "Schließe Verbindung");
@@ -196,6 +203,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
      * @param dbPlayer Der Nutzer, mit dem das Statement befüllt werden soll
      * @throws SQLException Tritt auf, falls das Statement oder die Daten fehlerhaft sind
      */
+    @ExcludeFromCoverage
     private void fillStatement(PreparedStatement statement, DBPlayer dbPlayer) throws SQLException {
         statement.setString(1, dbPlayer.getUsername());
         statement.setString(2, dbPlayer.getPassword());
