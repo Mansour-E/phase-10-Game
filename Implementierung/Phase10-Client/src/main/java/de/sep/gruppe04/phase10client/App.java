@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client;
 
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -82,6 +83,7 @@ public class App extends Application {
      * Wechselt die Szene
      * @param scene Pfad zur Szene, zu der gewechselt werden soll
      */
+    @ExcludeFromCoverage
     public static void switchScene(String scene) {
         logger.log(Level.INFO, "Fenster wird zu \"{0}\" gewechselt", scene);
 

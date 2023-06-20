@@ -3,4 +3,5 @@ module de.sep.gruppe04.phase10shared {
     exports de.sep.gruppe04.phase10shared.interfaces;
     exports de.sep.gruppe04.phase10shared.objects;
     exports de.sep.gruppe04.phase10shared.objects.queue;
+    exports de.sep.gruppe04.phase10shared.annotations;
 }

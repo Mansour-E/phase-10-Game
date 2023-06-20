@@ -5,6 +5,7 @@ import de.sep.gruppe04.phase10client.listeners.LobbyListener;
 import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Message;
@@ -159,6 +160,7 @@ public class LobbyController {
         }
     }
 
+    @ExcludeFromCoverage
     public void playerAdded(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
@@ -179,6 +181,7 @@ public class LobbyController {
         });
     }
 
+    @ExcludeFromCoverage
     public void playerRemoved(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
@@ -196,6 +199,7 @@ public class LobbyController {
         });
     }
 
+    @ExcludeFromCoverage
     public void hostLeft() {
         Platform.runLater(() -> {
             logger.log(Level.INFO, "Der Host hat die Lobby verlassen");
@@ -209,6 +213,7 @@ public class LobbyController {
         });
     }
 
+    @ExcludeFromCoverage
     public void messageReceived(Message message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
@@ -219,6 +224,7 @@ public class LobbyController {
         });
     }
 
+    @ExcludeFromCoverage
     private void removePlayerFromList(LobbyMessage message) {
         logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
 

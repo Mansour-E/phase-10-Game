@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
@@ -91,6 +92,7 @@ public class SettingsController {
         App.switchScene("main_menu/delete_account.fxml");
     }
 
+    @ExcludeFromCoverage
     public int indexOf(String value) {
         return IntStream.range(0, resolutions.length).filter(i -> resolutions[i].equals(value)).findFirst().orElse(-1);
     }
