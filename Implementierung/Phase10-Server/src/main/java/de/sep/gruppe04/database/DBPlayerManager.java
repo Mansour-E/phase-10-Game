@@ -8,9 +8,6 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class DBPlayerManager {
-    private DBPlayerManager(){
-
-    }
     /**
      * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
      * @param username Nutzername, des Nutzers, der sich anmelden möchte

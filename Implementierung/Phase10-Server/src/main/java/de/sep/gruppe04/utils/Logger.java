@@ -27,18 +27,15 @@ public class Logger {
             e.printStackTrace();
         }
 
-
-        if (!LOG_FILE.exists()) {
-            try {
-                if (LOG_FILE.createNewFile()) {
-                    jLogger.log(Level.INFO, "Neue .log Datei erstellt");
-                } else {
-                    jLogger.log(Level.WARNING, "Fehler beim erstellen der .log Datei");
-                }
-            } catch (IOException e) {
+        try {
+            if (LOG_FILE.createNewFile()) {
+                jLogger.log(Level.INFO, "Neue .log Datei erstellt");
+            } else {
                 jLogger.log(Level.WARNING, "Fehler beim erstellen der .log Datei");
-                e.printStackTrace();
             }
+        } catch (IOException e) {
+            jLogger.log(Level.WARNING, "Fehler beim erstellen der .log Datei");
+            e.printStackTrace();
         }
     }
 
