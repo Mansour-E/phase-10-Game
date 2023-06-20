@@ -129,7 +129,9 @@ public class LobbyController {
 
             if (leaveResult.isSuccess()) {
                 App.setCurrentLobby(null);
+
                 QueueController.updateQueueType(null);
+                LobbyListener.setController(null);
 
                 App.switchScene("main_menu/main_menu.fxml");
             } else {
@@ -147,6 +149,7 @@ public class LobbyController {
             lobbyStub.leave(App.getCurrentUser(), App.getCurrentLobby().host, isHost);
 
             QueueController.destroy();
+            LobbyListener.setController(null);
 
             logger.log(Level.WARNING, "Spiel wird beendet");
             Platform.exit();
@@ -159,6 +162,8 @@ public class LobbyController {
     public void playerAdded(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Spieler \"{0}\" wird hinzugefügt", message.username());
+
                 App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
 
                 PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
@@ -177,6 +182,8 @@ public class LobbyController {
     public void playerRemoved(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
+
                 App.getCurrentLobby().removePlayer(message.username());
 
                 PlayerButtonListCell cellToRemove = null;
@@ -203,9 +210,12 @@ public class LobbyController {
 
     public void hostLeft() {
         Platform.runLater(() -> {
+            logger.log(Level.INFO, "Der Host hat die Lobby verlassen");
+
             App.setCurrentLobby(null);
 
             QueueController.updateQueueType(null);
+            LobbyListener.setController(null);
 
             App.switchScene("main_menu/main_menu.fxml");
         });
@@ -214,6 +224,8 @@ public class LobbyController {
     public void messageReceived(Message message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
+
                 chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
             }
         });

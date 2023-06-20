@@ -49,10 +49,9 @@ public class SearchLobbiesController {
         }
 
         QueueController.updateQueueType(QueueMessageType.LOBBIES);
+        LobbiesListener.setController(this);
 
         fillLobbies("");
-
-        LobbiesListener.setController(this);
 
         lobbiesListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("main_menu/list-cell.css")).toString());
     }
@@ -69,6 +68,7 @@ public class SearchLobbiesController {
     @FXML
     protected void onBackPressed() {
         QueueController.updateQueueType(null);
+        LobbiesListener.setController(null);
 
         App.switchScene("main_menu/main_menu.fxml");
     }
@@ -80,6 +80,8 @@ public class SearchLobbiesController {
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
             if (!searching) {
+                logger.log(Level.INFO, "Neue Lobby von \"{0}\" wurde geöffnet und wird angezeigt", lobby.host);
+
                 LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
                 cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
                 listViewData.add(cell);
@@ -96,6 +98,8 @@ public class SearchLobbiesController {
      */
     public void nrUserInLobbyChanged(Lobby lobby) {
         Platform.runLater(() -> {
+            logger.log(Level.INFO, "In der Lobby von \"{0}\" hat sich die Anzahl der Spieler verändert", lobby.host);
+
             for (LobbyButtonListCell cell : listViewData) {
                 if (cell.lobby.host.equals(lobby.host)) {
                     cell.updateItem("Spielraum von " + lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
@@ -112,6 +116,8 @@ public class SearchLobbiesController {
      * @param host Die Lobby, die geschlossen wurde
      */
     public void lobbyClosed(String host) {
+        logger.log(Level.INFO, "Lobby von \"{0}\" wurde geschlossen", host);
+
         Platform.runLater(() -> {
             for (LobbyButtonListCell cell : listViewData) {
                 if (cell.lobby.host.equals(host)) {
@@ -132,7 +138,7 @@ public class SearchLobbiesController {
                 Lobby[] lobbies = lobbiesResult.getValue();
 
                 for (Lobby lobby : lobbies) {
-                    if (filter.equals("") || lobby.host.contains(filter)) {
+                    if (filter.equals("") || lobby.host.toLowerCase().contains(filter.toLowerCase())) {
                         LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
                         cell.updateItem(lobby.gameRoomName + " - " + lobby.getPlayer().size() + " / 6", false);
                         listViewData.add(cell);
