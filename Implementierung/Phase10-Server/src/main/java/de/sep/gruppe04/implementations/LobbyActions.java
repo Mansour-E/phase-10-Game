@@ -45,9 +45,10 @@ public class LobbyActions implements ILobbyActions {
             Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
 
             Logger.log(Level.INFO, methodSource, "Bot \"" + botName + "\" wurde der Lobby von \"" + host + "\" hinzugefügt");
+        } else {
+            Logger.log(Level.INFO, methodSource, "Bot \"" + botName + "\" konnte der Lobby von \"" + host + "\" nicht hinzugefügt werden");
         }
 
-        Logger.log(Level.INFO, methodSource, "Bot \"" + botName + "\" konnte der Lobby von \"" + host + "\" nicht hinzugefügt werden");
         return result;
     }
 

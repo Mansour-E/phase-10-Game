@@ -6,7 +6,12 @@ import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 public class LobbyListener {
+    private static final Logger logger = Logger.getLogger("LobbyListener");
+
     private static LobbyController controller;
 
     /**
@@ -15,6 +20,8 @@ public class LobbyListener {
      */
     public static void processMessage(QueueMessage<?> message) {
         if (controller != null) {
+            logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" wird verarbeitet", message.subType());
+
             switch ((LobbyListenerType) message.subType()) {
                 case PLAYER_JOINED -> controller.playerAdded((LobbyMessage) message.data());
                 case PLAYER_LEFT -> controller.playerRemoved((LobbyMessage) message.data());
