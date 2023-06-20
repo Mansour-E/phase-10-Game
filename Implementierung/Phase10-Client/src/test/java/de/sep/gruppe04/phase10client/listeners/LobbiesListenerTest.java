@@ -28,11 +28,9 @@ class LobbiesListenerTest {
     @Test
     void processMessageO() {
         QueueMessage<Lobby> testMessageO = new QueueMessage<>(LOBBIES, LOBBY_OPENED, testLobby);
-        //Platform.startup(() -> {
-            testLobbiesListener.processMessage(testMessageO);
-            verify(testController).lobbyOpened(testLobby);
-        //});
-        //Platform.exit();
+        testLobbiesListener.processMessage(testMessageO);
+        verify(testController).lobbyOpened(testLobby);
+
     }
 
     @Test
@@ -47,6 +45,14 @@ class LobbiesListenerTest {
         QueueMessage<String> testMessageC = new QueueMessage<>(LOBBIES, LOBBY_CLOSED, "testHost");
         testLobbiesListener.processMessage(testMessageC);
         verify(testController).lobbyClosed("testHost");
+    }
+
+    @Test
+    void noController() {
+        testLobbiesListener.setController(null);
+        QueueMessage<String> testMessageC = new QueueMessage<>(LOBBIES, LOBBY_CLOSED, "testHost");
+        testLobbiesListener.processMessage(testMessageC);
+        verify(testController, times(1)).lobbyClosed("testHost");
     }
 
 }

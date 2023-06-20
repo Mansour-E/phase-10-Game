@@ -9,8 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.*;
 import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBY;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 class LobbyListenerTest {
 
@@ -55,4 +54,13 @@ class LobbyListenerTest {
         testLobbyListener.processMessage(testMessageMS);
         verify(testController).messageReceived(testMessageMS.data());
     }
+
+    @Test
+    void noController() {
+        testLobbyListener.setController(null);
+        QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
+        testLobbyListener.processMessage(testMessageHL);
+        verify(testController, times(1)).hostLeft();
+    }
+
 }
