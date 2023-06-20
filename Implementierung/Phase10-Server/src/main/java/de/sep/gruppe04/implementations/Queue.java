@@ -8,11 +8,17 @@ import java.util.HashMap;
 import java.util.logging.Level;
 
 public class Queue implements IQueue {
+
+
     private static final HashMap<String, QueueMessage<?>[]> queueData = new HashMap<>();
+
+    public static HashMap<String, QueueMessage<?>[]> getQueueData() {
+        return queueData;
+    }
 
     /**
      * Erzeugt eine neue Queue
-     * @param username Der Nutzername für den die Queue
+     * @param username Der Nutzername für den die Queue erstellt wird
      */
     @Override
     public void create(String username) {
@@ -47,6 +53,10 @@ public class Queue implements IQueue {
         return new QueueMessage[0];
     }
 
+    /**
+     * Entfernt eine Queue
+     * @param username der Nutzername der Queue der entfernt wird
+     */
     @Override
     public void destroy(String username) {
         String methodSource = "Queue - destroy";
