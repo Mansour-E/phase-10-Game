@@ -14,8 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.logging.Level;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LoggerTest {
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -28,7 +27,7 @@ class LoggerTest {
             Files.deleteIfExists(logFile.toPath());
             Files.deleteIfExists(Paths.get("logs"));
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            fail();
         }
     }
 
@@ -41,7 +40,7 @@ class LoggerTest {
             Files.deleteIfExists(logFile.toPath());
             Files.deleteIfExists(Paths.get("logs"));
         } catch (IOException exception) {
-            exception.printStackTrace();
+            fail();
         }
 
         assertFalse(logFile.exists());
@@ -64,7 +63,7 @@ class LoggerTest {
             Files.createDirectories(Path.of("logs"));
             logFile.createNewFile();
         } catch (IOException exception) {
-            exception.printStackTrace();
+            fail();
         }
 
         // When
@@ -82,7 +81,7 @@ class LoggerTest {
             Files.createDirectories(Path.of("logs"));
             logFile.createNewFile();
         } catch (IOException exception) {
-            exception.printStackTrace();
+            fail();
         }
         assertTrue(new File("logs").exists());
         assertTrue(logFile.exists());
@@ -96,7 +95,7 @@ class LoggerTest {
 
             assertTrue(content.get(0).contains("Test-Nachricht"));
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            fail();
         }
     }
 }

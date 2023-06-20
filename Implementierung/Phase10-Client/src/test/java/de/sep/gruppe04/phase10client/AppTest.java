@@ -26,7 +26,7 @@ class AppTest {
         testApp = new App();
 
         when(loaderMock.load()).thenReturn(nodeMock);
-        
+
         Platform.startup(() -> {
             try {
                 testApp.start(stageMock);
@@ -38,27 +38,41 @@ class AppTest {
 
     @Test
     void getSetUser() {
+        // When
         App.setCurrentUser("TestUser");
+
+        // Then
         assertEquals("TestUser", App.getCurrentUser());
     }
 
     @Test
     void getSetLobby() {
+        // Given
         Lobby testLobby = new Lobby("testHost");
+
+        // When
         App.setCurrentLobby(testLobby);
+
+        // Then
         assertEquals(testLobby, App.getCurrentLobby());
     }
 
     @Test
     void resolution() {
+        // When
         App.updateResolution("800 × 600");
+
+        // Then
         verify(stageMock).setWidth(800);
         verify(stageMock).setHeight(600);
     }
 
     @Test
     void fullscreen() {
+        // When
         App.updateFullscreen(true);
+
+        // Then
         verify(stageMock).setFullScreen(true);
     }
 }
