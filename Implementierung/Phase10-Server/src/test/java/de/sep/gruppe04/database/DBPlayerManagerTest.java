@@ -162,41 +162,49 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStatsNull() {
+    void getStatsExists(){
+        // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
-        //Given
-
-        String password = "password";
-        String nullUser = "nullUser";
-
-        when(jdbcPlayerDAO.select("nullUser")).thenReturn(null);
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 0));
+        Stat stat = new Stat(100, 100, 0, 1.0, "00:00:00");
 
         //When
-        Result<Stat> userNotExists = manager.getStats(nullUser);
+        Result<Stat> userExists = manager.getStats("username");
 
-        //Then
-        assertEquals("Nutzer\"" + nullUser + "\" ist nicht in der Datenbank vorhanden", userNotExists.getError());
-        assertFalse(userNotExists.isSuccess());
-
+        // Then
+        assertTrue(userExists.isSuccess());
+        assertEquals(stat, userExists.getValue());
     }
 
     @Test
-    void getStatsExists(){
+    void getStatsExistsNoGamesPlayed(){
+        // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
-        //Given
-        String username = "username";
-        String password = "password";
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 0, 0, 0));
+        Stat stat = new Stat(0, 0, 0, 0.0, "00:00:00");
 
-        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 0));
-        Stat stat = new Stat(100, 100, 0, 1.0, "00:00:00");
         //When
-        Result<Stat> userExists = manager.getStats(username);
+        Result<Stat> userExists = manager.getStats("username");
 
+        // Then
+        assertTrue(userExists.isSuccess());
+        assertEquals(stat, userExists.getValue());
+    }
 
-        //then
+    @Test
+    void getStatsNull() {
+        // Nutzer ist nicht in Datenbank vorhanden -> Leere Stats werden zurückgegeben
 
-        assertEquals(stat, getStatuserExists.getValue());
+        // Given
+        when(jdbcPlayerDAO.select("nullUser")).thenReturn(null);
 
+        // When
+        Result<Stat> userNotExists = manager.getStats("nullUser");
 
+        // Then
+        assertFalse(userNotExists.isSuccess());
+        assertEquals("Nutzer \"nullUser\" ist nicht in der Datenbank vorhanden", userNotExists.getError());
     }
 }

@@ -89,7 +89,7 @@ public class DBPlayerManager {
         DBPlayer player = jdbcPlayerDAO.select(username);
 
         if (player == null) {
-            return new Result<>("Nutzer\"" + username + "\" ist nicht in der Datenbank vorhanden");
+            return new Result<>("Nutzer \"" + username + "\" ist nicht in der Datenbank vorhanden");
         } else {
             int hours = player.getTimePlayed() / 3600;
             int minutes = (player.getTimePlayed() % 3600) / 60;
