@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class LobbyActionsTest {
-
-    private static  LobbyActions lobbyActions;
+    private static LobbyActions lobbyActions;
 
     private static MockedStatic<Server> serverMockedStatic;
     private static MockedStatic<Queue> queueMockedStatic;

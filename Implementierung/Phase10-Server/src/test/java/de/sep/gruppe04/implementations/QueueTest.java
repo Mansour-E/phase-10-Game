@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 
 import static de.sep.gruppe04.implementations.Queue.getQueueData;
-import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.PLAYER_JOINED;
-import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBIES;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.*;
+import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.*;
+import static de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class QueueTest {
     private static Queue queue;
@@ -54,16 +54,48 @@ class QueueTest {
         // Then
         assertEquals(queueMessage, receivedMessagesFirst);
         assertEquals(0, receivedMessagesSecond.length);
-
     }
 
     @Test
     void destroy() {
+        // Queue wird zerstört
 
+        // Given
+        String username = "username";
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+        QueueMessage<?>[] queueMessage = new QueueMessage<?>[]{new QueueMessage<>(LOBBIES, PLAYER_JOINED, 0)};
+
+        retrievedQueueData.put(username, queueMessage);
+
+        // When
+        queue.destroy(username);
+
+        // Then
+        assertFalse(retrievedQueueData.containsKey(username));
     }
 
     @Test
     void addMessage() {
+        // Testet, ob eine QueueMessage in queueData eingefügt werden kann
 
+        // Given
+        String username1 = "username1";
+        String username2 = "username2";
+
+        QueueMessage<?>[] queueMessage1 = new QueueMessage<?>[]{new QueueMessage<>(LOBBIES, PLAYER_JOINED, 0)};
+        QueueMessage<?>[] queueMessage2 = new QueueMessage<?>[]{new QueueMessage<>(LOBBY, PLAYER_LEFT, 1)};
+        QueueMessage<?> newmessage = new QueueMessage<>(GAME_ROOM, GAME_STATE_CHANGED, 0);
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+
+        retrievedQueueData.put(username1, queueMessage1);
+        retrievedQueueData.put(username2, queueMessage2);
+
+
+        // When
+        Queue.addMessage(newmessage);
+
+        // Then
+        assertEquals(newmessage, retrievedQueueData.get(username1)[1]);
+        assertEquals(newmessage, retrievedQueueData.get(username2)[1]);
     }
 }

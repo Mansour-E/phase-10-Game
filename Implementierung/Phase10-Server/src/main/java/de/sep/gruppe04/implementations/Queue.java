@@ -85,15 +85,13 @@ public class Queue implements IQueue {
         for (String user : queueData.keySet()) {
             QueueMessage<?>[] messages = queueData.get(user);
 
-            if (messages != null) {
-                QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
+            QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
 
-                System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
+            System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
 
-                messagesExpanded[messages.length] = message;
+            messagesExpanded[messages.length] = message;
 
-                queueData.put(user, messagesExpanded);
-            }
+            queueData.put(user, messagesExpanded);
         }
     }
 }

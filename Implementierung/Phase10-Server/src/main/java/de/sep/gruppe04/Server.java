@@ -1,6 +1,7 @@
 package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.*;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
@@ -19,12 +20,13 @@ import java.util.List;
 import java.util.logging.Level;
 
 public class Server {
-    private static final List<Lobby> lobbies = new ArrayList<>();
+    private static List<Lobby> lobbies = new ArrayList<>();
 
     public Server() {
         super();
     }
 
+    @ExcludeFromCoverage
     public static void main(String[] args) {
         Logger.createLogFile();
 
@@ -35,6 +37,7 @@ public class Server {
     /**
      * Erstellt den RMI Server
      */
+    @ExcludeFromCoverage
     private static void initializeRMI() {
         String methodSource = "Server - initializeRMI";
 
@@ -53,6 +56,7 @@ public class Server {
     /**
      * Startet den RMI Server
      */
+    @ExcludeFromCoverage
     private static void startRMI() {
         String methodSource = "Server - startRMI";
 
@@ -174,5 +178,9 @@ public class Server {
 
         Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
         return null;
+    }
+
+    public static void resetLobbies() {
+        lobbies = new ArrayList<>();
     }
 }
