@@ -153,6 +153,8 @@ class DBPlayerManagerTest {
         String password = "password";
         String nullUser = "nullUser";
 
+        when(jdbcPlayerDAO.select("nullUser")).thenReturn(null);
+
         //When
         Result<Stat> userNotExists = manager.getStats(nullUser);
 
@@ -169,11 +171,15 @@ class DBPlayerManagerTest {
         String username = "username";
         String password = "password";
 
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 0));
+        Stat stat = new Stat(100, 100, 0, 1.0, "00:00:00");
         //When
         Result<Stat> userExists = manager.getStats(username);
 
 
         //then
+
+        assertEquals(stat, getStatuserExists.getValue());
 
 
     }
