@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Phase10-Client</artifactId>
-    <version>0.2</version>
+    <version>0.3</version>
     <name>Phase10-Client</name>
 
     <properties>

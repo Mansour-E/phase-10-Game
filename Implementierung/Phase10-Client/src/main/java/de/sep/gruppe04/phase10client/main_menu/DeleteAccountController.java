@@ -13,7 +13,7 @@ import java.util.logging.Logger;
 public class DeleteAccountController {
     private static final Logger logger = Logger.getLogger("DeleteAccountController");
 
-    private IAccount accountStub = null;
+    static IAccount accountStub = null;
 
     @FXML
     public void initialize() {

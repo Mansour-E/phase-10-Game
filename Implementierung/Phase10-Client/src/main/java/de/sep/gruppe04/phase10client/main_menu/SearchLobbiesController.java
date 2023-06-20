@@ -33,7 +33,7 @@ public class SearchLobbiesController {
     public ListView<LobbyButtonListCell> lobbiesListView;
     private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
 
-    ILobbies lobbiesStub = null;
+    static ILobbies lobbiesStub = null;
 
     boolean searching = false;
 
