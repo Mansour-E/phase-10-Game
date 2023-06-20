@@ -67,6 +67,11 @@ public class DBPlayerManager {
         return new Result<>(0);
     }
 
+    /**
+     * Löscht einen Nutzer aus der Datenbank
+     * @param username name des Nutzers, der gelöscht werden soll
+     * @return True, falls Nutzer gelöscht wurde
+     */
     public boolean deleteUser(String username) {
         String methodSource = "DBPlayerManager - deleteUser";
         Logger.log(Level.INFO, methodSource, "Nutzer wird gelöscht");
@@ -80,6 +85,11 @@ public class DBPlayerManager {
         return player == null;
     }
 
+    /**
+     * Liest die Stats eines Nutzers aus der Datenbank aus
+     * @param username Name des Nutzers, dessen Stats geladen werden sollen
+     * @return Result, welches angibt, ob die Stats geladen werden konnten (Beinhaltet die Stats bei Erfolg)
+     */
     public Result<Stat> getStats(String username) {
         String methodSource = "DBPlayerManager - getStats";
         Logger.log(Level.INFO, methodSource, "Stats werden abgerufen");

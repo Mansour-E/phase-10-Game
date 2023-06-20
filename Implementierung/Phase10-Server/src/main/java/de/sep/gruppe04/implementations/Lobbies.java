@@ -63,6 +63,10 @@ public class Lobbies implements ILobbies {
         return new Result<>(createdLobby);
     }
 
+    /**
+     * Ruft alle offenen Lobbies ab
+     * @return Ein Result mit den Lobbies
+     */
     @Override
     public Result<Lobby[]> getLobbies() {
         String methodSource = "Lobbies - getLobbies";

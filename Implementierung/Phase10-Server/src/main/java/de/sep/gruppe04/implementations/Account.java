@@ -12,10 +12,17 @@ import java.util.logging.Level;
 public class Account implements IAccount {
     DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
 
+    /**
+     * Konstruktor zum Testen
+     * @param manager Gemockter Manager
+     */
     public Account(DBPlayerManager manager) {
         this.manager = manager;
     }
 
+    /**
+     * Normaler Konstruktor
+     */
     public Account() {
 
     }

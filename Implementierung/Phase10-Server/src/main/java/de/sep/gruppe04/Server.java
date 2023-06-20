@@ -159,10 +159,19 @@ public class Server {
         return new Result<>("Lobby konnte nicht gefunden werden");
     }
 
+    /**
+     * Gibt alle offenen Lobbies aus
+     * @return Alle offenen Lobbies als Liste
+     */
     public static List<Lobby> getLobbies () {
         return lobbies;
     }
 
+    /**
+     * Gibt eine Lobby für einen Host aus
+     * @param host Der Name des Hosts dem die Lobby gehört
+     * @return Die Lobby des Hosts (null, falls Host keine Lobby hat)
+     */
     public static Lobby getLobby(String host) {
         String methodSource = "Server - getLobby";
 
@@ -176,6 +185,10 @@ public class Server {
         return null;
     }
 
+    /**
+     * Setzt die Liste der offenen Lobbies zurück
+     * Aktuell nur für Testzwecke
+     */
     public static void resetLobbies() {
         lobbies = new ArrayList<>();
     }

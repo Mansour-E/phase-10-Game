@@ -119,6 +119,11 @@ public class LobbyActions implements ILobbyActions {
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
     }
 
+    /**
+     * Wählt einen zufälligen, aber freien Namen für einen Bot
+     * @param host Der Host der Lobby, in die der Bot hinzugefügt werden soll
+     * @return Den Namen des Bots
+     */
     @ExcludeFromCoverage
     private String generateBotName(String host) {
         String methodSource = "LobbyActions - generateBotName";

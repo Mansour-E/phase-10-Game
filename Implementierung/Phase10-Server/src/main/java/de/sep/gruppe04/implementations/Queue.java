@@ -8,8 +8,6 @@ import java.util.HashMap;
 import java.util.logging.Level;
 
 public class Queue implements IQueue {
-
-
     private static final HashMap<String, QueueMessage<?>[]> queueData = new HashMap<>();
 
     public static HashMap<String, QueueMessage<?>[]> getQueueData() {

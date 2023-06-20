@@ -12,10 +12,17 @@ import java.util.logging.Level;
 public class Login implements ILogin {
     DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
 
+    /**
+     * Konstruktor zum Testen
+     * @param manager Gemockter Manager
+     */
     public Login(DBPlayerManager manager) {
         this.manager = manager;
     }
 
+    /**
+     * Normaler Konstruktor
+     */
     public Login() {
 
     }
