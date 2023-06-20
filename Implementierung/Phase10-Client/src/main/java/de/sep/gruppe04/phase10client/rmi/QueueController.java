@@ -16,6 +16,7 @@ public class QueueController implements Runnable {
 
     private static IQueue queueStub = null;
     private static volatile boolean running = true;
+    private static volatile QueueMessageType currentType = null;
 
     /**
      * Erstellt eine neue Queue, um Nachrichten vom Server zu empfangen
@@ -43,12 +44,7 @@ public class QueueController implements Runnable {
     }
 
     public static void updateQueueType(QueueMessageType type) {
-        try {
-            queueStub.updateType(App.getCurrentUser(), type);
-            logger.log(Level.INFO, "Queue-Typ zu \"{0}\" geändert", type);
-        } catch (RemoteException e) {
-            logger.log(Level.WARNING, "Client(Queue): Stub ist nicht geladen");
-        }
+        currentType = type;
     }
 
     public static void destroy() {
@@ -71,17 +67,19 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" erhalten", message.queueMessageType());
-                    switch (message.queueMessageType()) {
-                        case LOBBIES:
-                            LobbiesListener.processMessage(message);
-                            break;
-                        case LOBBY:
-                            LobbyListener.processMessage(message);
-                            break;
-                        case GAME_ROOM:
-                            //GameRoomListener.processMessage((QueueMessage<>) message));
-                            break;
+                    if (currentType.equals(message.queueMessageType())) {
+                        logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" erhalten", message.queueMessageType());
+                        switch (message.queueMessageType()) {
+                            case LOBBIES:
+                                LobbiesListener.processMessage(message);
+                                break;
+                            case LOBBY:
+                                LobbyListener.processMessage(message);
+                                break;
+                            case GAME_ROOM:
+                                //GameRoomListener.processMessage((QueueMessage<>) message));
+                                break;
+                        }
                     }
                 }
 
