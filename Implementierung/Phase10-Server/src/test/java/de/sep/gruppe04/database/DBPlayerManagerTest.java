@@ -1,8 +1,9 @@
 package de.sep.gruppe04.database;
 
-import de.sep.gruppe04.Server;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Hashing;
+import de.sep.gruppe04.utils.Logger;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -11,84 +12,136 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class DBPlayerManagerTest {
-    private static MockedStatic<Hashing> hashingMockedStatic;
+    static JDBCPlayerDAO jdbcPlayerDAO;
     static  DBPlayerManager manager;
+
+    private static MockedStatic<Hashing> hashingMockedStatic;
+    private static MockedStatic<Logger> loggerMockedStatic;
+
 
     @BeforeAll
     static void setup(){
-
-        JDBCPlayerDAO jdbcPlayerDAO = mock(JDBCPlayerDAO.class);
+        jdbcPlayerDAO = mock(JDBCPlayerDAO.class);
 
         manager = new DBPlayerManager(jdbcPlayerDAO);
+
         hashingMockedStatic = mockStatic(Hashing.class);
-        hashingMockedStatic.when(() -> Hashing.hashPassword("password")).thenReturn("password");
-        hashingMockedStatic.when(() -> Hashing.verifyPassword("password", "password")).thenReturn(true);
+        loggerMockedStatic = mockStatic(Logger.class);
+    }
 
-        DBPlayer dbPlayer = new DBPlayer("username", "password", 100, 100, 10000);
-        DBPlayer dBPlayerInsert = new DBPlayer("newUsername", "newPassword", 1, 1,1);
-
-        when(jdbcPlayerDAO.select("username")).thenReturn(dbPlayer);
-        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, dBPlayerInsert);
-        when(jdbcPlayerDAO.select("nullUser")).thenReturn(null);
-
-        System.out.print(dbPlayer);
-
+    @AfterAll
+    public static void teardown() {
+        hashingMockedStatic.close();
+        loggerMockedStatic.close();
     }
 
     @Test
     void verifyPassword() {
+        // Testet verifyPassword für vorhandenen User
 
-        //testet verifyPassword fuer vorhandenen und nicht vorhandenen User
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 10000));
+        hashingMockedStatic.when(() -> Hashing.hashPassword("password")).thenReturn("password");
+        hashingMockedStatic.when(() -> Hashing.verifyPassword("password", "password")).thenReturn(true);
 
-        //given
-        String username = "username";
-        String password = "password";
-        String usernameFalse = "usernameFalse";
-        String passwordFalse = "passwordFalse";
+        // When
+        boolean userAndPasswordVerified = manager.verifyPassword("username", "password");
 
-
-
-        //when
-        Boolean userAndPasswordVerified = manager.verifyPassword(username, password);
-        Boolean userFalsePasswordVerified = manager.verifyPassword(usernameFalse, password);
-        Boolean userVerifiedPasswordFalse = manager.verifyPassword(username, passwordFalse);
-        Boolean userAndPasswordNotVerified = manager.verifyPassword(usernameFalse, passwordFalse);
-
-
-        //then
+        // Then
         assertTrue(userAndPasswordVerified);
+    }
+
+    @Test
+    void verifyPasswordWrongData() {
+        // Testet verifyPassword für nicht vorhandene User
+
+        // Given
+        hashingMockedStatic.when(() -> Hashing.hashPassword("password")).thenReturn("password");
+        hashingMockedStatic.when(() -> Hashing.hashPassword("passwordFalse")).thenReturn("passwordFalse");
+        hashingMockedStatic.when(() -> Hashing.verifyPassword("password", "password")).thenReturn(true);
+        hashingMockedStatic.when(() -> Hashing.verifyPassword(anyString(), anyString())).thenReturn(true);
+
+        // When
+        boolean userFalsePasswordVerified = manager.verifyPassword("usernameFalse", "password");
+        boolean userVerifiedPasswordFalse = manager.verifyPassword("username", "passwordFalse");
+        boolean userAndPasswordNotVerified = manager.verifyPassword("usernameFalse", "passwordFalse");
+
+        // Then
         assertFalse(userFalsePasswordVerified);
         assertFalse(userVerifiedPasswordFalse);
         assertFalse(userAndPasswordNotVerified);
-
     }
 
     @Test
     void registerNewUser() {
-        //
+        // Nutzer mit freiem Namen wird registriert
 
-        //given
-        String username = "username";
-        String password = "password";
-        String newUsername = "newUsername";
-        String newPassword = "newPassword";
-        String nullUser = "nullUser";
+        // Given
+        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, new DBPlayer("newUsername", "newPassword", 0, 0,0));
 
+        // When
+        Result<Integer> userRegistered = manager.registerNewUser("newUsername", "newPassword");
 
-        //when
-        Result<Integer> userAlreadyRegistered = manager.registerNewUser(username, password);
-        Result<Integer> userRegistered = manager.registerNewUser(newUsername, newPassword);
-        Result<Integer> userNotRegistered = manager.registerNewUser(nullUser, password);
-
-
-        //then
-        assertEquals("Dieser Nutzername ist bereits vergeben", userAlreadyRegistered.getError());
-        assertEquals("Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal", userNotRegistered.getError());
+        // Then
         assertTrue(userRegistered.isSuccess());
     }
 
     @Test
+    void registerUserAlreadyRegistered() {
+        // Da der Name vergeben ist, wird der Nutzer nicht registriert
+
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 10000));
+
+        // When
+        Result<Integer> userAlreadyRegistered = manager.registerNewUser("username", "password");
+
+        // Then
+        assertFalse(userAlreadyRegistered.isSuccess());
+        assertEquals("Dieser Nutzername ist bereits vergeben", userAlreadyRegistered.getError());
+    }
+
+    @Test
+    void registerUserErrorDuringInsert() {
+        // Fehler während Insert -> nutzer wurde nicht registriert
+
+        // Given
+        when(jdbcPlayerDAO.select("nullUser")).thenReturn(null);
+
+        // When
+        Result<Integer> userNotRegistered = manager.registerNewUser("nullUser", "");
+
+        // Then
+        assertFalse(userNotRegistered.isSuccess());
+        assertEquals("Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal", userNotRegistered.getError());
+    }
+
+    @Test
     void deleteUser() {
+        // Nutzer wird aus Datenbank gelöscht
+
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(null);
+
+        // When
+        boolean userDeleted = manager.deleteUser("username");
+
+        // Then
+        assertTrue(userDeleted);
+    }
+
+    @Test
+    void deleteUserDeleteFailed() {
+        // Nutzer konnte aus Datenbank gelöscht werden
+
+        // Given
+        when(jdbcPlayerDAO.select("username")).thenReturn(new DBPlayer("username", "password", 100, 100, 10000));
+
+        // When
+        boolean userDeleted = manager.deleteUser("username");
+
+        // Then
+        assertFalse(userDeleted);
     }
 
     @Test
