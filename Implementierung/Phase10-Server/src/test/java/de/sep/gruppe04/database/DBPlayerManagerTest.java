@@ -1,6 +1,7 @@
 package de.sep.gruppe04.database;
 
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.phase10shared.objects.Stat;
 import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.AfterAll;
@@ -145,6 +146,35 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStats() {
+    void getStatsNull() {
+
+        //Given
+
+        String password = "password";
+        String nullUser = "nullUser";
+
+        //When
+        Result<Stat> userNotExists = manager.getStats(nullUser);
+
+        //Then
+        assertEquals("Nutzer\"" + nullUser + "\" ist nicht in der Datenbank vorhanden", userNotExists.getError());
+        assertFalse(userNotExists.isSuccess());
+
+    }
+
+    @Test
+    void getStatsExists(){
+
+        //Given
+        String username = "username";
+        String password = "password";
+
+        //When
+        Result<Stat> userExists = manager.getStats(username);
+
+
+        //then
+
+
     }
 }
