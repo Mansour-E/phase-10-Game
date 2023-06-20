@@ -1,66 +1,57 @@
 package de.sep.gruppe04.implementations;
 
-import de.sep.gruppe04.phase10shared.objects.Message;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static de.sep.gruppe04.implementations.Queue.getQueueData;
-import  de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-
 import java.util.HashMap;
 
-import static de.sep.gruppe04.phase10shared.objects.queue.LobbiesListenerType.LOBBY_OPENED;
+import static de.sep.gruppe04.implementations.Queue.getQueueData;
 import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.PLAYER_JOINED;
-import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBIES;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class QueueTest {
-
     private static Queue queue;
+
     @BeforeAll
     static void setup(){
         queue = new Queue();
-
-
     }
 
     @Test
     void create() {
-        //ein Nutzer wird in Queue aufgenommen
+        // Für einen Nutzer wird eine Queue erstellt
 
-        //given
+        // Given
         String username = "username";
 
-        //when
+        // When
         queue.create(username);
-        HashMap<String, QueueMessage<?>[]> retrievedQueueData = queue.getQueueData(); //warum added er das in die queue Hashmap?
 
-        //then
-        assertEquals(true, queue.getQueueData().containsKey(username));
-
-        //assertEquals(null, retrievedQueueData.get(username));
-
+        // Then
+        assertTrue(getQueueData().containsKey(username));
     }
 
     @Test
     void listen() {
-        //1. gibt aus queue alle messages fuer key user
+        // 1. gibt aus Queue alle Messages für key user
         // 2. gibt message[0] weil keine neuen messages
 
-        //given
+        // Given
         String username = "username";
-        HashMap<String, QueueMessage<?>[]> retrievedQueueData = queue.getQueueData();
-        QueueMessage[] queueMessage = new QueueMessage[]{new QueueMessage(LOBBIES, PLAYER_JOINED, 0)};
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+        QueueMessage<?>[] queueMessage = new QueueMessage<?>[]{new QueueMessage<>(LOBBIES, PLAYER_JOINED, 0)};
 
-        //einfuegen von queueObjekten zum Testen
+        // Einfügen von queueObjekten zum Testen
         retrievedQueueData.put(username, queueMessage);
 
-        //when
+        // When
+        QueueMessage<?>[] receivedMessagesFirst =  queue.listen(username);
+        QueueMessage<?>[] receivedMessagesSecond = queue.listen(username);
 
-        QueueMessage[] receivedMessagesFirst =  queue.listen(username);
-        QueueMessage[] receivedMessagesSecond = queue.listen(username);
-
-        //then
+        // Then
         assertEquals(queueMessage, receivedMessagesFirst);
         assertEquals(0, receivedMessagesSecond.length);
 
@@ -73,5 +64,6 @@ class QueueTest {
 
     @Test
     void addMessage() {
+
     }
 }
