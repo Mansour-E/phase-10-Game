@@ -79,7 +79,7 @@ class LobbyActionsTest {
         System.out.println(botNames[random.nextInt(botNames.length)]);
         assertTrue(lobbyActions.addBot(true, "userLobby").isSuccess());
         //
-        assertEquals(new Result<>("Lobby konnte nicht gefunden werden").getValue(), lobbyActions.addBot(true, "noUserLobby").getValue());
+        assertEquals(new Result<>("Lobby konnte nicht gefunden werden").getError(), lobbyActions.addBot(true, "noUserLobby").getError());
     }
 
     @Test
@@ -102,7 +102,7 @@ class LobbyActionsTest {
     @Test
     void leavePlayer() {
 
-        assertTrue(lobbyActions.leave("playerName", "noUserLobby", true).isSuccess());
+        assertTrue(lobbyActions.leave("playerName", "noUserLobby", false).isSuccess());
     }
 
     @Test
