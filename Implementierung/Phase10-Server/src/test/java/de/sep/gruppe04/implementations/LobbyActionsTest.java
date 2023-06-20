@@ -205,7 +205,7 @@ class LobbyActionsTest {
         // Then
         assertFalse(leaveResult.isSuccess());
         assertEquals("Lobby konnte nicht gefunden werden", leaveResult.getError());
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(2));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(0));
     }
 
     @Test

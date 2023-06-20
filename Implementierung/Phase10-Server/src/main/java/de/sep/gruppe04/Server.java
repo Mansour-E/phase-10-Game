@@ -22,10 +22,6 @@ import java.util.logging.Level;
 public class Server {
     private static List<Lobby> lobbies = new ArrayList<>();
 
-    public Server() {
-        super();
-    }
-
     @ExcludeFromCoverage
     public static void main(String[] args) {
         Logger.createLogFile();
@@ -105,6 +101,25 @@ public class Server {
     }
 
     /**
+     * Entfernt eine Lobby
+     * @param host Name des Host der Lobby, die entfernt werden soll
+     */
+    public static Result<Integer> removeLobby(String host) {
+        String methodSource = "Server - removeLobby";
+
+        for (Lobby lobbyElement: lobbies) {
+            if (lobbyElement.host.equals(host)) {
+                lobbies.remove(lobbyElement);
+                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
+                return new Result<>(0);
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
+        return new Result<>("Lobby konnte nicht gefunden werden");
+    }
+
+    /**
      * Fügt einen Spieler einer Lobby hinzu
      * @param host Host der Lobby, der der Spieler hinzugefügt werden soll
      * @param player Spieler, der hinzugefügt werden soll
@@ -136,25 +151,6 @@ public class Server {
             if (lobby.host.equals(host)) {
                 lobby.removePlayer(username);
                 Logger.log(Level.INFO, methodSource, "Spieler \"" + username + "\" aus der Lobby von \"" + host + "\" entfernt");
-                return new Result<>(0);
-            }
-        }
-
-        Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" konnte nicht gefunden werden");
-        return new Result<>("Lobby konnte nicht gefunden werden");
-    }
-
-    /**
-     * Entfernt eine Lobby
-     * @param host Name des Host der Lobby, die entfernt werden soll
-     */
-    public static Result<Integer> removeLobby(String host) {
-        String methodSource = "Server - removeLobby";
-
-        for (Lobby lobbyElement: lobbies) {
-            if (lobbyElement.host.equals(host)) {
-                lobbies.remove(lobbyElement);
-                Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
                 return new Result<>(0);
             }
         }
