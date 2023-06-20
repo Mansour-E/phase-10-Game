@@ -11,7 +11,7 @@ public interface ILobbyActions extends Remote {
 
     Result<Integer> kick(String username, boolean isBot, boolean isHard, String host) throws RemoteException;
 
-    void startGame() throws RemoteException;
+    Result<Integer> startGame(String host) throws RemoteException;
 
     Result<Integer> leave(String username, String host, boolean wasHost) throws RemoteException;
 

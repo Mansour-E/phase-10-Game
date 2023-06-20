@@ -32,7 +32,7 @@ public class Lobbies implements ILobbies {
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, username, false, false)));
                 Logger.log(Level.INFO, methodSource, "\"" + username + "\" ist der Lobby von \"" + host + "\" beigetreten");
-                return new Result<>(lobby);
+                return new Result<>(Server.getLobby(host));
             }
         }
 
@@ -48,6 +48,10 @@ public class Lobbies implements ILobbies {
     @Override
     public Result<Lobby> createLobby(String username) {
         String methodSource = "Lobbies - createLobby";
+
+        if (Server.getLobby(username) != null) {
+            return new Result<>("Es existiert bereits eine Lobby mit diesem Host");
+        }
 
         Lobby createdLobby = new Lobby(username);
 
