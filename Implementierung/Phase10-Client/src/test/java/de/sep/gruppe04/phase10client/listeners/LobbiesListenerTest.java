@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.listeners;
 
 import de.sep.gruppe04.phase10client.main_menu.SearchLobbiesController;
+import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import org.junit.jupiter.api.BeforeAll;

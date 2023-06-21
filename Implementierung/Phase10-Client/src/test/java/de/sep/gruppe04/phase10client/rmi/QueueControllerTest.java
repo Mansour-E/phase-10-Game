@@ -1,84 +1,105 @@
 package de.sep.gruppe04.phase10client.rmi;
 
 import de.sep.gruppe04.phase10client.App;
-import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
 import de.sep.gruppe04.phase10client.listeners.LobbyListener;
 import de.sep.gruppe04.phase10shared.interfaces.IQueue;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 
 import java.rmi.RemoteException;
 
-import static de.sep.gruppe04.phase10shared.objects.queue.LobbiesListenerType.LOBBY_CLOSED;
-import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.HOST_LEFT;
-import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBIES;
 import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBY;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class QueueControllerTest {
-
-    private static QueueController testController;
-
     @Mock
     private static IQueue mockQueue;
-    private static App mockApp;
-    private static volatile QueueMessageType mockType;
-    private static LobbiesListener mockLobbies;
-    private static LobbyListener mockLobby;
-    private static GameRoomListener mockRoom;
+    private static MockedStatic<LobbiesListener> mockLobbies;
+    private static MockedStatic<LobbyListener> mockLobby;
+    private static MockedStatic<RMIConnection> mockConnection;
 
     @BeforeAll
     public static void setup() {
-        //when(mockApp.getCurrentUser()).thenReturn("testUser");
+        mockQueue = mock(IQueue.class);
 
-        testController = new QueueController();
-        testController.create();
+        mockLobby = mockStatic(LobbyListener.class);
+        mockLobbies = mockStatic(LobbiesListener.class);
+
+        try {
+            when(mockQueue.listen("TestUser")).thenReturn(new QueueMessage[0]);
+        } catch (RemoteException e) {
+            throw new RuntimeException(e);
+        }
+
+        App.setCurrentUser("TestUser");
     }
 
+    @BeforeEach
+    public void setupEach() {
+        mockQueue = mock(IQueue.class);
+
+        mockConnection = mockStatic(RMIConnection.class);
+
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+    }
+
+    @AfterAll
+    public static void teardown() {
+        mockLobby.close();
+        mockLobbies.close();
+    }
+
+    @AfterEach
+    public void teardownEach() {
+        QueueController.destroy();
+        reset(mockQueue);
+
+        mockConnection.close();
+    }
 
     @Test
     void create() {
-    }
+        // When
+        QueueController.create();
 
-    @Test
-    void updateQueueType() {
-        testController.updateQueueType(mockType);
-        //verify(mocktype)
-    }
-
-    @Test
-    void destroy() {
+        // Then
         try {
-            testController.destroy();
-            verify(mockQueue).destroy("testUser");
+            verify(mockQueue, times(1)).create("TestUser");
         } catch (RemoteException e) {
-            fail("failed to destroy");
+            fail();
         }
     }
 
     @Test
-    void run() {
-        QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
-        QueueMessage<String> testMessageC = new QueueMessage<>(LOBBIES, LOBBY_CLOSED, "testHost");
-        QueueMessage<?>[] messages = new QueueMessage[2];
-        messages[0] = testMessageHL;
-        messages[1] = testMessageC;
+    void updateQueueType() {
+        // Given
+        QueueController.create();
+
+        // When
+        QueueController.updateQueueType(LOBBY);
+
+        // Then
+        assertEquals(LOBBY, QueueController.getCurrentType());
+    }
+
+    @Test
+    void destroy() {
+        // Given
+        QueueController.create();
 
         try {
-            when(mockQueue.listen("testUser")).thenReturn(messages);
-            testController.create();
-            verify(mockLobby).processMessage(testMessageHL);
-            verify(mockLobbies).processMessage(testMessageC);
-            //verify(mockQueue).processMessage(...);
+            // When
+            QueueController.destroy();
+
+            // Then
+            verify(mockQueue).destroy("TestUser");
         } catch (RemoteException e) {
-            fail("failed to create");
+            fail("failed to destroy");
         }
     }
 }

@@ -96,4 +96,8 @@ public class QueueController implements Runnable {
             }
         }
     }
+
+    public static QueueMessageType getCurrentType() {
+        return currentType;
+    }
 }
