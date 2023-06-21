@@ -32,11 +32,20 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Der "Spielräume durchsuchen" Knopf wurde gedrückt.
+     * Der Nutzer landet im Spielräume-Fenster
+     */
     @FXML
     protected void onSearchLobbiesPressed() {
         App.switchScene("main_menu/search_lobbies.fxml");
     }
 
+    /**
+     * Der "Spiel erstellen" Knopf wurde gedrückt.
+     * Dem Server wird mitgeteilt, dass eine neue Lobby erstellt wurde.
+     * Der Nutzer landet im Lobby-Fenster (als Host)
+     */
     @FXML
     protected void onCreateLobbyPressed() {
         try {
@@ -56,11 +65,19 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Der "Einstellungen" Knopf wurde gedrückt.
+     * Der Nutzer landet in den Einstellungen
+     */
     @FXML
     protected void onSettingsPressed() {
         App.switchScene("main_menu/settings.fxml");
     }
 
+    /**
+     * Der "Abmelden" Knopf wurde gedrückt.
+     * Der Nutzer wird abgemeldet und landet im Login-Fenster
+     */
     @FXML
     protected void onLogoutPressed() {
         QueueController.destroy();

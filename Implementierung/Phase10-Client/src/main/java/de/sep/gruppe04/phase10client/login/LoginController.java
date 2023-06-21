@@ -27,7 +27,6 @@ public class LoginController {
 
     static ILogin loginStub = null;
 
-
     @FXML
     public void initialize() {
         loginStub = RMIConnection.connectToLogin();
@@ -39,6 +38,11 @@ public class LoginController {
         }
     }
 
+    /**
+     * Der "Login" Knopf wurde gedrückt.
+     * Eingegebene Daten des Nutzers werden an den Server gesendet.
+     * Nutzer wird ggf. eingeloggt.
+     */
     @FXML
     protected void onLoginPressed() {
         try {
@@ -61,11 +65,19 @@ public class LoginController {
         }
     }
 
+    /**
+     * Der "Registrieren" Knopf wurde gedrückt.
+     * Es wird zum Registrieren-Fenster gewechselt.
+     */
     @FXML
     protected void onRegisterPressed() {
         App.switchScene("login/register.fxml");
     }
 
+    /**
+     * Der "Beenden" Knopf wurde gedrückt.
+     * Das Spiel wird beendet.
+     */
     @FXML
     protected void onExitPressed() {
         logger.log(Level.INFO, "Spiel wird beendet");

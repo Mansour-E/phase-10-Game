@@ -26,6 +26,11 @@ public class DeleteAccountController {
         }
     }
 
+    /**
+     * Der "Ja" Knopf wurde gedrückt.
+     * Der Account wird aus der Datenbank gelöscht.
+     * Der Nutzer landet im Login-Fenster.
+     */
     @FXML
     protected void onDeletePressed() {
         try {
@@ -48,6 +53,10 @@ public class DeleteAccountController {
         }
     }
 
+    /**
+     * Der "Nein" Knopf wurde gedrückt.
+     * Der Nutzer landet im Hauptmenü.
+     */
     @FXML
     protected void onBackPressed() {
         App.switchScene("main_menu/main_menu.fxml");

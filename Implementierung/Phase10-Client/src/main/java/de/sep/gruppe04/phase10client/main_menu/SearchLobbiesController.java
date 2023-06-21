@@ -57,6 +57,11 @@ public class SearchLobbiesController {
         lobbiesListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("main_menu/list-cell.css")).toString());
     }
 
+    /**
+     * Der "Suchen" Knopf wurde gedrückt.
+     * Es werden nur noch Lobbies angezeigt, welche das Gesuchte enthalten.
+     * Es werden keine neuen Lobbies mehr automatisch angezeigt, außer das Gesuchte ist leer
+     */
     @FXML
     protected void onSearchPressed() {
         String searchPhrase = searchField.getText();
@@ -66,6 +71,10 @@ public class SearchLobbiesController {
         fillLobbies(searchPhrase);
     }
 
+    /**
+     * Der "Zurück" Knopf wurde gedrückt.
+     * Der Nutzer landet im Hauptmenü.
+     */
     @FXML
     protected void onBackPressed() {
         QueueController.updateQueueType(null);
@@ -134,6 +143,11 @@ public class SearchLobbiesController {
         });
     }
 
+    /**
+     * Filtert die offenen Lobbies nach einem eingegebenen Suchbegriff.
+     * Falls der Suchbegriff leer ist, werden die Lobbies nicht gefiltert
+     * @param filter Der Suchbegriff
+     */
     @ExcludeFromCoverage
     private void fillLobbies(String filter) {
         try {

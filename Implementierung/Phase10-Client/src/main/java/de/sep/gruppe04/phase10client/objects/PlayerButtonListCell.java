@@ -20,6 +20,12 @@ public class PlayerButtonListCell extends ListCell<String> {
     private final boolean isHost;
     private final ILobbyActions lobbyStub;
 
+    /**
+     * Konstruktor für eine List-Cell, die einen Spieler oder Bot mit "Kicken" Knopf (falls Host) repräsentiert
+     * @param player Objekt des Spielers, welcher repräsentiert werden soll
+     * @param isHost Gibt an, ob die Cells für den Host zu sehen sind oder für einen normalen Spieler
+     * @param lobbyStub Die Verbindung zum Server, mit der die Nutzer entfernen kann
+     */
     public PlayerButtonListCell(LobbyPlayer player, boolean isHost, ILobbyActions lobbyStub) {
         super();
 
@@ -28,6 +34,11 @@ public class PlayerButtonListCell extends ListCell<String> {
         this.lobbyStub = lobbyStub;
     }
 
+    /**
+     * Setzt den Text des Labels, in welchem der Nutzername steht
+     * @param text Text, der im Label stehen soll
+     * @param empty Gibt an, ob die Zelle leer ist
+     */
     @Override
     public void updateItem(String text, boolean empty) {
         super.updateItem(text, empty);

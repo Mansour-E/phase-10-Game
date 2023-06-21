@@ -42,6 +42,10 @@ public class SettingsController {
         toggleFullscreenButton.setText(fullscreen ? "An" : "Aus");
     }
 
+    /**
+     * Der Wert des Auflösung-Sliders hat sich verändert.
+     * Die Auflösung muss aktualisiert werden.
+     */
     @FXML
     protected void onResolutionChanged() {
         String resolution = resolutions[(int) resolutionSlider.getValue()];
@@ -52,16 +56,28 @@ public class SettingsController {
         App.updateResolution(resolution);
     }
 
+    /**
+     * Der Wert des Musik-Sliders hat sich verändert.
+     * Die Lautstärke der Musik muss angepasst werden.
+     */
     @FXML
     protected void onVolumeMusicChanged() {
         // TODO
     }
 
+    /**
+     * Der Wert des Spiellautstärke-Sliders hat sich verändert.
+     * Die Lautstärke der Spiellautstärke muss angepasst werden.
+     */
     @FXML
     protected void onVolumeGameChanged() {
         // TODO
     }
 
+    /**
+     * Es wurde der Vollbildmodus aktiviert/deaktiviert.
+     * Der Vollbildmodus muss angepasst werden.
+     */
     @FXML
     protected void onFullscreenChanged() {
         boolean oldFullscreen = prefs.getBoolean("phase10_fullscreen", false);
@@ -77,21 +93,38 @@ public class SettingsController {
         App.updateFullscreen(fullscreen);
     }
 
+    /**
+     * Der "Statistiken" Knopf wurde gedrückt.
+     * Der Nutzer landet bei seinen Statistiken.
+     */
     @FXML
     protected void onShowStatsPressed() {
         App.switchScene("main_menu/stats.fxml");
     }
 
+    /**
+     * Der "Zurück" Knopf wurde gedrückt.
+     * Der Nutzer landet im Hauptmenü.
+     */
     @FXML
     protected void onBackPressed() {
         App.switchScene("main_menu/main_menu.fxml");
     }
 
+    /**
+     * Der "Account löschen" Knopf wurde gedrückt.
+     * Der Nutzer landet im Löschen-Fenster.
+     */
     @FXML
     protected void onDeleteAccountPressed() {
         App.switchScene("main_menu/delete_account.fxml");
     }
 
+    /**
+     * Ermittelt den Index der Auflösung in der Liste aller Auflösungen
+     * @param value Auflösung, deren Index gesucht wird
+     * @return Index der Auflösung
+     */
     @ExcludeFromCoverage
     public int indexOf(String value) {
         return IntStream.range(0, resolutions.length).filter(i -> resolutions[i].equals(value)).findFirst().orElse(-1);

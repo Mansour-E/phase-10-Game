@@ -72,11 +72,19 @@ public class App extends Application {
         currentLobby = newCurrentLobby;
     }
 
+    /**
+     * Ändert die Auflösung des Programms
+     * @param resolution Die neue Auflösung
+     */
     public static void updateResolution(String resolution) {
         stage.setWidth(Integer.parseInt(resolution.split(" × ")[0]));
         stage.setHeight(Integer.parseInt(resolution.split(" × ")[1]));
     }
 
+    /**
+     * Setzt den Vollbildmodus auf an oder aus
+     * @param fullscreen Gibt an, ob der Vollbildmodus an oder aus ist
+     */
     public static void updateFullscreen(boolean fullscreen) {
         stage.setFullScreen(fullscreen);
     }

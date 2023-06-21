@@ -59,6 +59,10 @@ public class StatsController {
         }
     }
 
+    /**
+     * Der "Zurück" Knopf wurde gedrückt.
+     * Der Nutzer landet im Hauptmenü.
+     */
     @FXML
     protected void onBackPressed() {
         App.switchScene("main_menu/main_menu.fxml");

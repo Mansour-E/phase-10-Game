@@ -40,6 +40,11 @@ public class RegisterController {
         }
     }
 
+    /**
+     * Der "Registrieren" Knopf wurde gedrückt.
+     * Eingegebene Daten des Nutzers werden an den Server gesendet.
+     * Der Nutzer wird ggf. registriert und eingeloggt.
+     */
     @FXML
     protected void onRegisterPressed() {
         if (!pwField.getText().equals(pwRepeatField.getText())) {
@@ -66,11 +71,19 @@ public class RegisterController {
         }
     }
 
+    /**
+     * Der "Login" Knopf wurde gedrückt.
+     * Es wird zum Login-Fenster gewechselt.
+     */
     @FXML
     protected void onLoginPressed() {
         App.switchScene("login/login.fxml");
     }
 
+    /**
+     * Der "Beenden" Knopf wurde gedrückt.
+     * Das Spiel wird beendet.
+     */
     @FXML
     protected void onExitPressed() {
         logger.log(Level.INFO, "Spiel wird beendet");

@@ -16,6 +16,12 @@ public class GameRoomListener {
             }
         }
     }
+    */
+    /**
+     * Setzt die Controller-Klasse für den Listener
+     * @param controller Referenz der Controller-Klasse
+     */
+    /*
     public static void setController(GameRoomController controller) {
         GameRoomListener.controller = controller;
     }

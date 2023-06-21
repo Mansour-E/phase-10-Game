@@ -91,8 +91,8 @@ public class RMIConnection {
     }
 
     /**
-     * Implementierung des Account-Interfaces wird geladen
-     * @return Implementierung des Account-Interfaces
+     * Implementierung des Lobby-Interfaces wird geladen
+     * @return Implementierung des Lobby-Interfaces
      */
     public static ILobbyActions connectToLobby() {
         String url = BASE_URL + "/Lobby";

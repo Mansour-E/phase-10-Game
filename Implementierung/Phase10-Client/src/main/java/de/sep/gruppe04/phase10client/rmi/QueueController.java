@@ -43,10 +43,17 @@ public class QueueController implements Runnable {
         }
     }
 
+    /**
+     * Updated welche Art von Nachrichten gerade vom Client verarbeitet werden
+     * @param type Der neue Typ, der angibt, welche Art von Nachrichten bearbeitet werden
+     */
     public static void updateQueueType(QueueMessageType type) {
         currentType = type;
     }
 
+    /**
+     * Entfernt die Queue wieder vom Server
+     */
     public static void destroy() {
         running = false;
         try {

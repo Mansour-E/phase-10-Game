@@ -29,6 +29,10 @@ public class LobbiesListener {
         }
     }
 
+    /**
+     * Setzt die Controller-Klasse für den Listener
+     * @param controller Referenz der Controller-Klasse
+     */
     public static void setController(SearchLobbiesController controller) {
         LobbiesListener.controller = controller;
     }

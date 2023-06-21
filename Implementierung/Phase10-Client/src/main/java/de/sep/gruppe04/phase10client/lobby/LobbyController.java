@@ -104,6 +104,10 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Der "Bot hinzufügen" Knopf wurde gedrückt.
+     * Nachricht, dass ein Bot hinzugefügt werden soll wird an den Server gesendet
+     */
     @FXML
     protected void addBotPressed() {
         try {
@@ -118,11 +122,20 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Der "Start" Knopf wurde gedrückt.
+     * Dem Server wird der Start des Spiels mitgeteilt.
+     */
     @FXML
     protected void startPressed() {
         // TODO
     }
 
+    /**
+     * Der "Trennen" Knopf wurde gedrückt.
+     * Spieler muss entfernt werden, oder falls dieser der Host war, muss die Lobby geschlossen werden.
+     * Spieler wird ins Hauptmenü geworfen
+     */
     @FXML
     protected void disconnectPressed() {
         try {
@@ -144,6 +157,11 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Der "Beenden" Knopf wurde gedrückt.
+     * Spieler muss entfernt werden, oder falls dieser der Host war, muss die Lobby geschlossen werden.
+     * Spiel wird beendet.
+     */
     @FXML
     protected void exitPressed() {
         try {
@@ -160,20 +178,27 @@ public class LobbyController {
         }
     }
 
+    /**
+     * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby betreten hat.
+     * @param message Nachricht, welche alle Daten über den neuen Spieler beinhaltet
+     */
     @ExcludeFromCoverage
     public void playerAdded(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
                 logger.log(Level.INFO, "Spieler \"{0}\" wird hinzugefügt", message.username());
 
+                // Lokale Lobby updaten
                 App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
 
+                // Neuen Spieler in der Liste anzeigen
                 PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
                 cell.updateItem(message.username(), false);
                 listViewData.add(cell);
 
                 playerListView.setItems(listViewData);
 
+                // Bots dürfen nur bei max. 5 Spielern noch hinzugefügt werden
                 if (App.getCurrentLobby().getPlayer().size() >= 6) {
                     addBotButton.setDisable(true);
                 }
@@ -181,11 +206,17 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby verlassen hat.
+     * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
+     */
     @ExcludeFromCoverage
     public void playerRemoved(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
                 if (message.username().equals(App.getCurrentUser())) {
+                    // Man wurde gekicked
+
                     App.setCurrentLobby(null);
 
                     QueueController.updateQueueType(null);
@@ -193,12 +224,18 @@ public class LobbyController {
 
                     App.switchScene("main_menu/main_menu.fxml");
                 } else {
+                    // Anderer Spieler hat die Lobby verlassen / wurde gekicked
+
                     removePlayerFromList(message);
                 }
             }
         });
     }
 
+    /**
+     * Client hat Nachricht vom Server erhalten, dass der Host die Lobby verlassen hat.
+     * Spieler landet im Hauptmenü.
+     */
     @ExcludeFromCoverage
     public void hostLeft() {
         Platform.runLater(() -> {
@@ -213,6 +250,10 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+     * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
+     */
     @ExcludeFromCoverage
     public void messageReceived(Message message) {
         Platform.runLater(() -> {
@@ -224,6 +265,10 @@ public class LobbyController {
         });
     }
 
+    /**
+     * Entfernt einen Nutzer aus dem ListView
+     * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
+     */
     @ExcludeFromCoverage
     private void removePlayerFromList(LobbyMessage message) {
         logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
