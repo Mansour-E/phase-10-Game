@@ -1,7 +1,6 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
-import de.sep.gruppe04.database.JDBCPlayerDAO;
 import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Hashing;
