@@ -10,7 +10,7 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class Login implements ILogin {
-    DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
+    DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Konstruktor zum Testen

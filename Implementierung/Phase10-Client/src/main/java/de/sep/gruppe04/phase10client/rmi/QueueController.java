@@ -74,7 +74,7 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    if (currentType.equals(message.queueMessageType())) {
+                    if (currentType != null && currentType.equals(message.queueMessageType())) {
                         logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" erhalten", message.queueMessageType());
                         switch (message.queueMessageType()) {
                             case LOBBIES:

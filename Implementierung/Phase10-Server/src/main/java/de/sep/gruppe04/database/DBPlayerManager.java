@@ -8,11 +8,13 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class DBPlayerManager {
-    private  final JDBCPlayerDAO jdbcPlayerDAO;
+    private JDBCPlayerDAO jdbcPlayerDAO = null;
 
     public DBPlayerManager(JDBCPlayerDAO jdbcPlayerDAO) {
         this.jdbcPlayerDAO = jdbcPlayerDAO;
     }
+
+    public DBPlayerManager() {}
 
     /**
      * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
@@ -24,11 +26,15 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - verifyPassword";
         Logger.log(Level.INFO, methodSource, "Überprüfe Passwort für Nutzername \"" + username + "\"");
 
+        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
+
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
 
         jdbcPlayerDAO.closeConnection();
+
+        jdbcPlayerDAO = null;
 
         return player != null && Hashing.verifyPassword(password, player.getPassword());
     }
@@ -42,6 +48,8 @@ public class DBPlayerManager {
     public Result<Integer> registerNewUser(String username, String password) {
         String methodSource = "DBPlayerManager - registerNewUser";
         Logger.log(Level.INFO, methodSource, "Neuer Nutzer wird angelegt");
+
+        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
 
         jdbcPlayerDAO.startConnection();
 
@@ -63,6 +71,8 @@ public class DBPlayerManager {
 
         jdbcPlayerDAO.closeConnection();
 
+        jdbcPlayerDAO = null;
+
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" wurde angelegt");
         return new Result<>(0);
     }
@@ -76,11 +86,15 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - deleteUser";
         Logger.log(Level.INFO, methodSource, "Nutzer wird gelöscht");
 
+        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
+
         jdbcPlayerDAO.startConnection();
 
         jdbcPlayerDAO.delete(username);
 
         DBPlayer player = jdbcPlayerDAO.select(username);
+
+        jdbcPlayerDAO = null;
 
         return player == null;
     }
@@ -94,9 +108,15 @@ public class DBPlayerManager {
         String methodSource = "DBPlayerManager - getStats";
         Logger.log(Level.INFO, methodSource, "Stats werden abgerufen");
 
+        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
+
         jdbcPlayerDAO.startConnection();
 
         DBPlayer player = jdbcPlayerDAO.select(username);
+
+        jdbcPlayerDAO.closeConnection();
+
+        jdbcPlayerDAO = null;
 
         if (player == null) {
             return new Result<>("Nutzer \"" + username + "\" ist nicht in der Datenbank vorhanden");

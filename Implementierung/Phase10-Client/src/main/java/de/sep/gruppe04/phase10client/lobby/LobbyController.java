@@ -185,7 +185,7 @@ public class LobbyController {
     @ExcludeFromCoverage
     public void playerAdded(LobbyMessage message) {
         Platform.runLater(() -> {
-            if (message.host().equals(App.getCurrentLobby().host)) {
+            if (message.host().equals(App.getCurrentLobby().host) && !message.username().equals(App.getCurrentUser())) {
                 logger.log(Level.INFO, "Spieler \"{0}\" wird hinzugefügt", message.username());
 
                 // Lokale Lobby updaten
