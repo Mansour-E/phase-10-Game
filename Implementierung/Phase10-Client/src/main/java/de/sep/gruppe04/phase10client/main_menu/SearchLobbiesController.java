@@ -66,7 +66,7 @@ public class SearchLobbiesController {
     protected void onSearchPressed() {
         String searchPhrase = searchField.getText();
 
-        searching = !searchPhrase.equals("");
+        searching = !searchPhrase.isEmpty();
 
         fillLobbies(searchPhrase);
     }

@@ -7,6 +7,7 @@ import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+import de.sep.gruppe04.phase10shared.objects.Constants;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -199,9 +200,7 @@ public class LobbyController {
                 playerListView.setItems(listViewData);
 
                 // Bots dürfen nur bei max. 5 Spielern noch hinzugefügt werden
-                if (App.getCurrentLobby().getPlayer().size() >= 6) {
-                    addBotButton.setDisable(true);
-                }
+                addBotButton.setDisable(App.getCurrentLobby().getPlayer().size() >= Constants.MAX_PLAYER);
             }
         });
     }
@@ -290,8 +289,6 @@ public class LobbyController {
 
         playerListView.setItems(listViewData);
 
-        if (App.getCurrentLobby().getPlayer().size() >= 6) {
-            addBotButton.setDisable(true);
-        }
+        addBotButton.setDisable(App.getCurrentLobby().getPlayer().size() >= Constants.MAX_PLAYER);
     }
 }

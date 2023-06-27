@@ -2,6 +2,7 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+import de.sep.gruppe04.phase10shared.objects.Constants;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -24,7 +25,7 @@ public class Lobbies implements ILobbies {
         Lobby lobby = Server.getLobby(host);
 
         if (lobby != null) {
-            if (lobby.getPlayer().size() >= 6) {
+            if (lobby.getPlayer().size() >= Constants.MAX_PLAYER) {
                 Logger.log(Level.INFO, methodSource, "\"" + username + "\" wollte der Lobby von \"" + host + "\" beitreten, aber diese war voll");
                 return new Result<>("Lobby ist bereits voll");
             } else {
