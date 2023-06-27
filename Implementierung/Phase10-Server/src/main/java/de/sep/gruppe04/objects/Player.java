@@ -1,0 +1,96 @@
+package de.sep.gruppe04.objects;
+
+import de.sep.gruppe04.phase10shared.objects.Phase;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Player {
+    public final String username;
+    public final boolean isBot;
+    private List<Card> hand;
+    private List<Card> phase;
+    private Phase currentPhase;
+    private int points;
+
+    /**
+     * Erstellt ein neues Spieler-Objekt, für einen Spielraum
+     * @param username Name des Spielers
+     * @param isBot Gibt an, ob der Spieler ein Bot ist
+     */
+    public Player (String username, boolean isBot) {
+        this.username = username;
+        this.isBot = isBot;
+        this.hand = new ArrayList<>();
+        this.phase = new ArrayList<>();
+        this.currentPhase = Phase.ONE;
+        this.points = 0;
+    }
+
+    /**
+     * Führt eine Änderung der Handkarten durch
+     * @param newHand Die neue Hand
+     */
+    public void updateHand(List<Card> newHand) {
+        this.hand = newHand;
+    }
+
+    /**
+     * Führt eine Änderung der ausgelegten Phase durch
+     * @param newPhase Die neue Phase
+     */
+    public void updatePhase(List<Card> newPhase) {
+        this.phase = newPhase;
+    }
+
+    /**
+     * Lässt den Spieler in die nächste Phase wechseln
+     */
+    public void advancePhase() {
+        Phase[] phases = Phase.values();
+        int index = currentPhase.ordinal();
+        int nextIndex = (index + 1) % phases.length;
+
+        currentPhase = phases[nextIndex];
+    }
+
+    /**
+     * Fügt dem Spieler Punkte hinzu
+     * @param pointsToAdd Punkte, die hinzugefügt werden sollen
+     */
+    public void addPoints(int pointsToAdd) {
+        points += pointsToAdd;
+    }
+
+    /**
+     * Gibt die aktuelle Hand des Spielers aus
+     * @return Aktuelle Hand
+     */
+    public List<Card> getHand() {
+        return hand;
+    }
+
+    /**
+     * Gibt die aktuelle Phase des Spielers aus
+     * @return Aktuelle Phase (Liste)
+     */
+    public List<Card> getPhase() {
+        return phase;
+    }
+
+    /**
+     * Gibt an in welcher Phase, sich der Spieler befindet
+     * @return Aktuelle Phase (Zahl)
+     */
+    public Phase getCurrentPhase() {
+        return currentPhase;
+    }
+
+    /**
+     * Gibt die aktuellen Punkte des Spielers aus
+     * @return Aktuelle Punkte
+     */
+    public int getPoints() {
+        return points;
+    }
+}

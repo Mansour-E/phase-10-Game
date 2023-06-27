@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<GridPane alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.sep.gruppe04.phase10client.login.LoginController">
+    <columnConstraints>
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+    </columnConstraints>
+    <rowConstraints>
+      <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+      <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+      <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+      <RowConstraints minHeight="25.0" vgrow="SOMETIMES" />
+    </rowConstraints>
+   <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" GridPane.rowIndex="1">
+      <children>
+         <Label alignment="CENTER" contentDisplay="CENTER" text="PHASE 10" textAlignment="CENTER">
+            <font>
+               <Font name="Britannic Bold" size="64.0" />
+            </font>
+            <VBox.margin>
+               <Insets bottom="30.0" left="10.0" right="10.0" top="30.0" />
+            </VBox.margin>
+         </Label>
+      </children>
+   </VBox>
+   <VBox alignment="CENTER" maxWidth="400.0" GridPane.halignment="CENTER" GridPane.hgrow="NEVER" GridPane.rowIndex="3" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
+      <children>
+          <TextField fx:id="usernameField" promptText="Benutzername">
+            <VBox.margin>
+               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </VBox.margin>
+          </TextField>
+      </children>
+   </VBox>
+   <VBox alignment="CENTER" maxWidth="400.0" GridPane.halignment="CENTER" GridPane.hgrow="NEVER" GridPane.rowIndex="4" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
+      <children>
+          <PasswordField fx:id="pwField" promptText="Passwort">
+            <VBox.margin>
+               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </VBox.margin>
+          </PasswordField>
+      </children>
+   </VBox>
+   <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" GridPane.rowIndex="5">
+      <children>
+         <Label fx:id="errorLabel" alignment="CENTER" textFill="RED">
+            <VBox.margin>
+               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+            </VBox.margin>
+         </Label>
+      </children>
+   </VBox>
+   <VBox alignment="CENTER" maxWidth="400.0" GridPane.halignment="CENTER" GridPane.hgrow="NEVER" GridPane.rowIndex="6" GridPane.valignment="CENTER" GridPane.vgrow="NEVER">
+      <children>
+          <Button id="loginButton" alignment="TOP_CENTER" mnemonicParsing="false" onAction="#onLoginPressed" text="Anmelden">
+            <VBox.margin>
+               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </VBox.margin>
+         </Button>
+          <Button id="registerButton" mnemonicParsing="false" onAction="#onRegisterPressed" text="Registrieren">
+            <VBox.margin>
+               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </VBox.margin>
+         </Button>
+         <Button id="registerButton" layoutX="271.0" layoutY="65.0" mnemonicParsing="false" onAction="#onExitPressed" text="Beenden">
+            <VBox.margin>
+               <Insets bottom="10.0" left="10.0" right="10.0" top="20.0" />
+            </VBox.margin>
+         </Button>
+      </children>
+   </VBox>
+</GridPane>
