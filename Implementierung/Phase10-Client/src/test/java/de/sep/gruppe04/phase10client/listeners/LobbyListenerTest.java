@@ -53,13 +53,13 @@ class LobbyListenerTest {
     @Test
     void processMessageHL() {
         // Given
-        QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
+        QueueMessage<String> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, "host");
 
         // When
         LobbyListener.processMessage(testMessageHL);
 
         // Then
-        verify(testController).hostLeft();
+        verify(testController).hostLeft("host");
     }
     @Test
     void processMessageMS() {
@@ -77,12 +77,12 @@ class LobbyListenerTest {
     void noController() {
         // Given
         LobbyListener.setController(null);
-        QueueMessage<LobbyMessage> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, null);
+        QueueMessage<String> testMessageHL = new QueueMessage<>(LOBBY, HOST_LEFT, "host");
 
         // When
         LobbyListener.processMessage(testMessageHL);
 
         // Then
-        verify(testController, times(1)).hostLeft();
+        verify(testController, times(1)).hostLeft("host");
     }
 }

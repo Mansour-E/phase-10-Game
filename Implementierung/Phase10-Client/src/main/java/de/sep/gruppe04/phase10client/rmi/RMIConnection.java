@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 
 public class RMIConnection {
     private static final Logger logger = Logger.getLogger("RMIConnection");
-    private static final String IP_ADDRESS = "45.131.66.123";
+    private static final String IP_ADDRESS = "127.0.0.1"; //45.131.66.123
     private static final String BASE_URL = "rmi://" + IP_ADDRESS;
 
     /**
@@ -103,6 +103,25 @@ public class RMIConnection {
             return (ILobbyActions) Naming.lookup(url);
         } catch (NotBoundException | MalformedURLException | RemoteException exception) {
             logger.log(Level.WARNING, "Lobby exception:");
+            exception.printStackTrace();
+        }
+
+        return null;
+    }
+
+    /**
+     * Implementierung des GameRoom-Interfaces wird geladen
+     * @return Implementierung des GameRoom-Interfaces
+     */
+    public static IGameRoom connectToGameRoom() {
+        String url = BASE_URL + "/GameRoom";
+
+        logger.log(Level.INFO, "Verbindung zum Lobby-Stub wird hergestellt. URL: {0}", url);
+
+        try {
+            return (IGameRoom) Naming.lookup(url);
+        } catch (NotBoundException | MalformedURLException | RemoteException exception) {
+            logger.log(Level.WARNING, "GameRoom exception:");
             exception.printStackTrace();
         }
 

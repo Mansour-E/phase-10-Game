@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Phase10-Client</artifactId>
-    <version>0.4.1</version>
+    <version>0.4.2</version>
     <name>Phase10-Client</name>
 
     <properties>
@@ -40,8 +40,7 @@
         <dependency>
             <groupId>de.sep.gruppe04</groupId>
             <artifactId>Phase10-Shared</artifactId>
-            <version>0.2.0</version>
-            <scope>compile</scope>
+            <version>0.3.0</version>
         </dependency>
         <dependency>
             <groupId>de.mkammerer</groupId>

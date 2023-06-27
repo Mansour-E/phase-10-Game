@@ -72,9 +72,9 @@ public class LobbyController {
         lobbyStub = RMIConnection.connectToLobby();
 
         if (lobbyStub != null) {
-            logger.log(Level.INFO, "Client(Lobbies): Stub geladen");
+            logger.log(Level.INFO, "Client(Lobby): Stub geladen");
         } else {
-            logger.log(Level.WARNING, "Client(Lobbies): Stub konnte nicht geladen werden");
+            logger.log(Level.WARNING, "Client(Lobby): Stub konnte nicht geladen werden");
         }
 
         // Spieler füllen
@@ -129,7 +129,16 @@ public class LobbyController {
      */
     @FXML
     protected void startPressed() {
-        // TODO
+        try {
+            Result<Integer> startGameResult = lobbyStub.startGame(App.getCurrentUser());
+
+            if (!startGameResult.isSuccess()) {
+                // TODO: Fehler anzeigen (Label muss erstellt werden)
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
     }
 
     /**
@@ -236,16 +245,18 @@ public class LobbyController {
      * Spieler landet im Hauptmenü.
      */
     @ExcludeFromCoverage
-    public void hostLeft() {
+    public void hostLeft(String host) {
         Platform.runLater(() -> {
-            logger.log(Level.INFO, "Der Host hat die Lobby verlassen");
+            if (host.equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Der Host hat die Lobby verlassen");
 
-            App.setCurrentLobby(null);
+                App.setCurrentLobby(null);
 
-            QueueController.updateQueueType(null);
-            LobbyListener.setController(null);
+                QueueController.updateQueueType(null);
+                LobbyListener.setController(null);
 
-            App.switchScene("main_menu/main_menu.fxml");
+                App.switchScene("main_menu/main_menu.fxml");
+            }
         });
     }
 
@@ -260,6 +271,24 @@ public class LobbyController {
                 logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
 
                 chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+            }
+        });
+    }
+
+    /**
+     * Wechselt zum GameRoom Fenster
+     * @param host host, dessen Spiel gestartet wurde
+     */
+    @ExcludeFromCoverage
+    public void gameStarted(String host) {
+        Platform.runLater(() -> {
+            if (host.equals(App.getCurrentLobby().host)) {
+                logger.log(Level.INFO, "Spiel wird gestartet");
+
+                QueueController.updateQueueType(null);
+                LobbyListener.setController(null);
+
+                App.switchScene("game_room/game_room.fxml");
             }
         });
     }

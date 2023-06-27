@@ -25,8 +25,9 @@ public class LobbyListener {
             switch ((LobbyListenerType) message.subType()) {
                 case PLAYER_JOINED -> controller.playerAdded((LobbyMessage) message.data());
                 case PLAYER_LEFT -> controller.playerRemoved((LobbyMessage) message.data());
-                case HOST_LEFT -> controller.hostLeft();
+                case HOST_LEFT -> controller.hostLeft((String) message.data());
                 case MESSAGE_SENT -> controller.messageReceived((Message) message.data());
+                case GAME_STARTED -> controller.gameStarted((String) message.data());
             }
         }
     }

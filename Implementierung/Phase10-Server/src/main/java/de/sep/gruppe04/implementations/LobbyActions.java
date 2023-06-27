@@ -71,7 +71,30 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public Result<Integer> startGame(String host) {
-        return new Result<>("Nicht implementiert");
+        String methodSource = "LobbyActions - startGame";
+
+        Lobby lobby = Server.getLobby(host);
+
+        if (lobby == null) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da die Lobby nicht gefunden wurde");
+            return new Result<>("Lobby konnte nicht gefunden werden");
+        }
+
+        if (lobby.getPlayer().size() < 2) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da nicht genug Spieler in der Lobby sind");
+            return new Result<>("Nicht genug Spieler in der Lobby, um das Spiel zu starten");
+        }
+
+        if (lobby.getPlayer().size() > 6) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da zu viele Spieler in der Lobby sind");
+            return new Result<>("Zu viele Spieler in der Lobby");
+        }
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, host));
+
+        Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" wurde gestartet");
+
+        return new Result<>(0);
     }
 
     /**

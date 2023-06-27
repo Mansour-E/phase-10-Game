@@ -16,4 +16,6 @@ module de.sep.gruppe04.phase10client {
     opens de.sep.gruppe04.phase10client to javafx.fxml;
     exports de.sep.gruppe04.phase10client.objects;
     opens de.sep.gruppe04.phase10client.objects to javafx.fxml;
+    exports de.sep.gruppe04.phase10client.game_room;
+    opens de.sep.gruppe04.phase10client.game_room to javafx.fxml;
 }
