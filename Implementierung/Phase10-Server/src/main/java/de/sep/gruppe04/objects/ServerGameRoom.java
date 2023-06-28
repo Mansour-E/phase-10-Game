@@ -7,69 +7,13 @@ import java.util.List;
 import java.util.Stack;
 
 public class ServerGameRoom {
-    private final List<Card> cards = new ArrayList<>(); // TODO: Hard-coded list mit allen karten im spiel
+    private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
     private int currentPlayer = 0;
     private Stack<Card> drawPile = new Stack<>();
     private Stack<Card> discardPile = new Stack<>();
 
     private List<Player> players;
-
-    /**
-     * Hilfsfunktion initialisiert alle Karten und legt sie in cards
-     */
-    private void initializeCards() {
-        // Iteriere ueber alle CardTypes
-        for (CardType type : CardType.values()) {
-            if (type.equals(CardType.JOKER) || type.equals(CardType.SKIP)) {
-                Card card = new Card(type, null, null);
-                cards.add(card);
-                cards.add(card);
-                cards.add(card);
-                cards.add(card);
-
-            } else {
-                // Iteriere ueber alle CardNumbers
-                for (CardNumber number : CardNumber.values()) {
-                    // Iteriere ueber alle CardColors
-                    for (CardColor color : CardColor.values()) {
-                        Card card = new Card(type, color, number);
-                        cards.add(card);
-                        cards.add(card);
-                    }
-                }
-            }
-        }
-        Card card = new Card(CardType.JOKER, null, null);
-        cards.add(card);
-        cards.add(card);
-        cards.add(card);
-        cards.add(card);
-    }
-
-    /**
-     * Hilfsfunktion packt alle Karten in den Ziehstapel
-     * @param
-     */
-    private void drawAll() {
-        for (Card card : cards) {
-            drawPile.push(card);
-        }
-    }
-
-    /**
-     * shuffled einen Stack an Karten
-     * @param stack zu shufflendes Deck an Karten
-     */
-    private void shuffle(Stack<Card> stack){
-        List<Card> list = new ArrayList<>(stack);  // liste erstellen zum Shufflen
-        Collections.shuffle(list);  // Shuffle die liste
-        stack.clear();  // loesche momentanen stack
-
-        for (Card card : list) {
-            stack.push(card);  // packe geschufflte liste in den Stack
-        }
-    }
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
@@ -79,7 +23,7 @@ public class ServerGameRoom {
         this.startTime = LocalDateTime.now();
         this.players = players;
 
-        initializeCards();  // Initialisiert  cards
+        initializeCards();  // Initialisiert cards
 
         drawAll();  // packt alle Karten in den Ziehstapel
         shuffle(drawPile);
@@ -129,5 +73,62 @@ public class ServerGameRoom {
      */
     public void playerLeft(String username) {
         // TODO
+    }
+
+    /**
+     * Hilfsfunktion initialisiert alle Karten und legt sie in cards
+     */
+    private void initializeCards() {
+        // Iteriere über alle CardTypes
+        for (CardType type : CardType.values()) {
+            switch (type) {
+                case JOKER -> {
+                    Card jokerCard = new Card(type, null, null);
+                    for (int i = 0; i < 8; i++) {
+                        cards.add(jokerCard);
+                    }
+                }
+                case SKIP -> {
+                    Card skipCard = new Card(type, null, null);
+                    for (int i = 0; i < 4; i++) {
+                        cards.add(skipCard);
+                    }
+                }
+                case NUMBER_CARD -> {
+                    // Iteriere über alle CardNumbers
+                    for (CardNumber number : CardNumber.values()) {
+                        // Iteriere über alle CardColors
+                        for (CardColor color : CardColor.values()) {
+                            Card card = new Card(type, color, number);
+                            cards.add(card);
+                            cards.add(card);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Hilfsfunktion packt alle Karten in den Ziehstapel
+     */
+    private void drawAll() {
+        for (Card card : cards) {
+            drawPile.push(card);
+        }
+    }
+
+    /**
+     * shuffled einen Stack an Karten
+     * @param stack zu shufflendes Deck an Karten
+     */
+    private void shuffle(Stack<Card> stack){
+        List<Card> list = new ArrayList<>(stack);  // liste erstellen zum Shufflen
+        Collections.shuffle(list);  // Shuffle die liste
+        stack.clear();  // loesche momentanen stack
+
+        for (Card card : list) {
+            stack.push(card);  // packe geschufflte liste in den Stack
+        }
     }
 }
