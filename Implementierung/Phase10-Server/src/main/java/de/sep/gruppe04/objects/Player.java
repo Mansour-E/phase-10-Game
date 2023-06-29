@@ -1,6 +1,7 @@
 package de.sep.gruppe04.objects;
 
 import de.sep.gruppe04.phase10shared.objects.Phase;
+import de.sep.gruppe04.phase10shared.objects.Turn;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.List;
 public class Player {
     public final String username;
     public final boolean isBot;
+    private Turn ownTurn;
     private List<Card> hand;
     private List<Card> phase;
     private Phase currentPhase;
@@ -21,10 +23,15 @@ public class Player {
     public Player (String username, boolean isBot) {
         this.username = username;
         this.isBot = isBot;
+        this.ownTurn = Turn.WAIT_FOR_TURN;
         this.hand = new ArrayList<>();
         this.phase = new ArrayList<>();
         this.currentPhase = Phase.ONE;
         this.points = 0;
+    }
+
+    public void updateOwnTurn(Turn ownTurn) {
+        this.ownTurn = ownTurn;
     }
 
     /**
@@ -60,6 +67,10 @@ public class Player {
      */
     public void addPoints(int pointsToAdd) {
         points += pointsToAdd;
+    }
+
+    public Turn getOwnTurn() {
+        return ownTurn;
     }
 
     /**

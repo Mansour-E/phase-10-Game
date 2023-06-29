@@ -1,10 +1,15 @@
 package de.sep.gruppe04.objects;
 
+import de.sep.gruppe04.phase10shared.objects.Phase;
+import de.sep.gruppe04.phase10shared.objects.Turn;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ServerGameRoom {
     private final List<Card> cards = new ArrayList<>();
@@ -36,7 +41,23 @@ public class ServerGameRoom {
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
      */
     public void drawCard(String username, boolean fromDiscardPile) {
-        // TODO
+        Player player = null;
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player = p;
+            }
+        }
+
+        if (player != null && player.getOwnTurn() == Turn.DRAW) {
+            List<Card> hand = player.getHand();
+
+            if (fromDiscardPile) {
+                hand.add(discardPile.pop());
+            } else {
+                hand.add(drawPile.pop());
+            }
+        }
     }
 
     /**
@@ -45,7 +66,17 @@ public class ServerGameRoom {
      * @param card Gibt an, welche Karte abgelegt wird
      */
     public void discardCard(String username, Card card) {
-        // TODO
+        Player player = null;
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player = p;
+            }
+        }
+
+        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW) {
+            player.getHand().remove(card);
+        }
     }
 
     /**
@@ -55,7 +86,23 @@ public class ServerGameRoom {
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
      */
     public void dockCard(String username, Card card, String usernameToDock) {
-        // TODO
+        Player player = null;
+        Player otherPlayer = null;
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player = p;
+            }
+
+            if (p.username.equals(usernameToDock)) {
+                otherPlayer = p;
+            }
+        }
+
+        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW && otherPlayer != null && !otherPlayer.getPhase().isEmpty()) {
+            player.getHand().remove(card);
+            otherPlayer.getPhase().add(card);
+        }
     }
 
     /**
@@ -130,5 +177,107 @@ public class ServerGameRoom {
         for (Card card : list) {
             stack.push(card);  // packe geschufflte liste in den Stack
         }
+    }
+
+    private boolean validatePhase(List<Card> cards, Phase phase) {
+        return switch (phase) {
+            case ONE -> checkPhaseOne(cards);
+            case TWO -> checkPhaseTwo(cards);
+            case THREE -> false;
+            case FOUR -> false;
+            case FIVE -> false;
+            case SIX -> false;
+            case SEVEN -> false;
+            case EIGHT -> false;
+            case NINE -> false;
+            case TEN -> false;
+        };
+    }
+
+    private boolean checkPhaseOne(List<Card> cards) {
+        // Mindestens 6 Karten werden benötigt
+        if (cards.size() < 6) {
+            return false;
+        }
+
+        // Drillinge zählen (Auch Vierlinge oder mehr sind erlaubt)
+        int nrDrillinge = 0;
+        for (CardNumber n : CardNumber.values()) {
+            if (cards.stream().filter(card -> card.number().equals(n)).count() >= 3) {
+                nrDrillinge++;
+            }
+        }
+
+        // Es müssen 2 Drillinge sein
+        return nrDrillinge == 2;
+    }
+
+    private boolean checkPhaseTwo(List<Card> cards) {
+        // Mindestens 7 Karten benötigt
+        if (cards.size() < 7) {
+            return false;
+        }
+
+        // Drilling suchen
+        List<Card> foundDrilling = null;
+
+        for (CardNumber n : CardNumber.values()) {
+            List<Card> drilling = cards.stream().filter(card -> card.number().equals(n)).toList();
+            if (drilling.size() >= 3) {
+                foundDrilling = drilling.subList(0, 3);
+                break;
+            }
+        }
+
+        // Kein Drilling gefunden
+        if (foundDrilling == null) {
+            return false;
+        }
+
+        // Alle Karten außer dem Drilling betrachten
+        for (Card card : foundDrilling) {
+            cards.remove(card);
+        }
+
+        // Karte mit dem kleinsten Wert betrachten
+        Card smallest = new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWELVE);
+
+        for (Card card : cards) {
+            if (card.number().isLess(smallest.number())) {
+                smallest = card;
+            }
+        }
+
+        // Folge ermitteln
+        List<Card> folge = new ArrayList<>();
+        folge.add(smallest);
+
+        for (int i = 0; i < cards.size(); i++) {
+            for (Card card : cards) {
+                if (smallest.number().isPrevTo(card.number())) {
+                    smallest = card;
+                    folge.add(card);
+                    break;
+                }
+            }
+        }
+
+        // Folge zu kurz
+        if (folge.size() < 4) {
+            return false;
+        }
+
+        // Restliche Karten müssen Wert des Drillings haben
+        for (Card card : folge) {
+            cards.remove(card);
+        }
+
+        for (Card card : cards) {
+            if (!card.number().equals(foundDrilling.get(0).number())) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
