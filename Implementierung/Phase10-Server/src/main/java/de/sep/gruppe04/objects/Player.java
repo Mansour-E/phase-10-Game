@@ -78,7 +78,7 @@ public class Player {
      * @return Aktuelle Hand
      */
     public List<Card> getHand() {
-        return hand;
+        return new ArrayList<>(hand);
     }
 
     /**
@@ -86,7 +86,7 @@ public class Player {
      * @return Aktuelle Phase (Liste)
      */
     public List<Card> getPhase() {
-        return phase;
+        return new ArrayList<>(phase);
     }
 
     /**

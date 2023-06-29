@@ -4,14 +4,12 @@ import de.sep.gruppe04.phase10shared.objects.Phase;
 import de.sep.gruppe04.phase10shared.objects.Turn;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Stack;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.*;
 
 public class ServerGameRoom {
+    private static final int TRIPLET = 3;
+    private static final int QUADRUPLE = 4;
+
     private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
     private int currentPlayer = 0;
@@ -28,9 +26,9 @@ public class ServerGameRoom {
         this.startTime = LocalDateTime.now();
         this.players = players;
 
-        initializeCards();  // Initialisiert cards
+        initializeCards(); // Initialisiert cards
 
-        drawAll();  // packt alle Karten in den Ziehstapel
+        drawAll(); // lädt alle Karten in den Nachziehstapel
         shuffle(drawPile);
 
     }
@@ -57,6 +55,11 @@ public class ServerGameRoom {
             } else {
                 hand.add(drawPile.pop());
             }
+
+            player.updateHand(hand);
+            player.updateOwnTurn(Turn.AFTER_DRAW);
+
+            // TODO: send messages
         }
     }
 
@@ -75,7 +78,12 @@ public class ServerGameRoom {
         }
 
         if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW) {
-            player.getHand().remove(card);
+            List<Card> hand = player.getHand();
+            hand.remove(card);
+            player.updateHand(hand);
+            player.updateOwnTurn(Turn.WAIT_FOR_TURN);
+
+            // TODO: send messages
         }
     }
 
@@ -100,8 +108,15 @@ public class ServerGameRoom {
         }
 
         if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW && otherPlayer != null && !otherPlayer.getPhase().isEmpty()) {
-            player.getHand().remove(card);
-            otherPlayer.getPhase().add(card);
+            List<Card> hand = player.getHand();
+            hand.remove(card);
+            player.updateHand(hand);
+
+            List<Card> phase = otherPlayer.getPhase();
+            phase.add(card);
+            otherPlayer.updatePhase(phase);
+
+            // TODO: send messages
         }
     }
 
@@ -111,7 +126,28 @@ public class ServerGameRoom {
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      */
     public void playPhase(String username, List<Card> phaseToPlay) {
-        // TODO
+        Player player = null;
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player = p;
+            }
+        }
+
+        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW && validatePhase(cards, player.getCurrentPhase())) {
+            List<Card> hand = player.getHand();
+            List<Card> phase = new ArrayList<>();
+
+            for (Card card : phaseToPlay) {
+                hand.remove(card);
+                phase.add(card);
+            }
+
+            player.updateHand(hand);
+            player.updatePhase(phase);
+
+            // TODO: send messages
+        }
     }
 
     /**
@@ -119,7 +155,18 @@ public class ServerGameRoom {
      * @param username Nutzer, der den Raum verlässt
      */
     public void playerLeft(String username) {
-        // TODO
+        Player player = null;
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player = p;
+            }
+        }
+
+        if (player != null) {
+            players.remove(player);
+            // TODO: send messages
+        }
     }
 
     /**
@@ -183,63 +230,307 @@ public class ServerGameRoom {
         return switch (phase) {
             case ONE -> checkPhaseOne(cards);
             case TWO -> checkPhaseTwo(cards);
-            case THREE -> false;
-            case FOUR -> false;
-            case FIVE -> false;
-            case SIX -> false;
-            case SEVEN -> false;
-            case EIGHT -> false;
-            case NINE -> false;
-            case TEN -> false;
+            case THREE -> checkPhaseThree(cards);
+            case FOUR -> checkPhaseFour(cards);
+            case FIVE -> checkPhaseFive(cards);
+            case SIX -> checkPhaseSix(cards);
+            case SEVEN -> checkPhaseSeven(cards);
+            case EIGHT -> checkPhaseEight(cards);
+            case NINE -> checkPhaseNine(cards);
+            case TEN -> checkPhaseTen(cards);
         };
     }
 
     private boolean checkPhaseOne(List<Card> cards) {
+        int tripletSize = 3;
+
         // Mindestens 6 Karten werden benötigt
-        if (cards.size() < 6) {
+        if (cards.size() < tripletSize + tripletSize) {
             return false;
         }
 
-        // Drillinge zählen (Auch Vierlinge oder mehr sind erlaubt)
-        int nrDrillinge = 0;
-        for (CardNumber n : CardNumber.values()) {
-            if (cards.stream().filter(card -> card.number().equals(n)).count() >= 3) {
-                nrDrillinge++;
-            }
+        // Ersten Drilling aus den Karten entfernen
+        List<Card> triplet1 = extractMultiple(cards, tripletSize);
+
+        for (Card card : triplet1) {
+            cards.remove(card);
         }
 
-        // Es müssen 2 Drillinge sein
-        return nrDrillinge == 2;
+        // Zweiten Drilling aus den Karten entfernen
+        List<Card> triplet2 = extractMultiple(cards, tripletSize);
+
+        for (Card card : triplet2) {
+            cards.remove(card);
+        }
+
+        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
+        if (triplet1.size() == tripletSize && triplet2.size() == tripletSize) {
+            CardNumber[] numbersOfTriplets = new CardNumber[] {triplet1.get(0).number(), triplet2.get(0).number()};
+            for (Card card : cards) {
+                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     private boolean checkPhaseTwo(List<Card> cards) {
+        int tripletSize = 3;
+        int sequenceSize = 4;
+
         // Mindestens 7 Karten benötigt
-        if (cards.size() < 7) {
+        if (cards.size() < tripletSize + sequenceSize) {
             return false;
         }
 
         // Drilling suchen
-        List<Card> foundDrilling = null;
-
-        for (CardNumber n : CardNumber.values()) {
-            List<Card> drilling = cards.stream().filter(card -> card.number().equals(n)).toList();
-            if (drilling.size() >= 3) {
-                foundDrilling = drilling.subList(0, 3);
-                break;
-            }
-        }
-
-        // Kein Drilling gefunden
-        if (foundDrilling == null) {
-            return false;
-        }
+        List<Card> triplet = extractMultiple(cards, tripletSize);
 
         // Alle Karten außer dem Drilling betrachten
-        for (Card card : foundDrilling) {
+        for (Card card : triplet) {
             cards.remove(card);
         }
 
-        // Karte mit dem kleinsten Wert betrachten
+        List<Card> sequence = extractSequence(cards, sequenceSize);
+
+        // Restliche Karten müssen Wert des Drillings haben
+        for (Card card : sequence) {
+            cards.remove(card);
+        }
+
+        CardNumber tripletNumber = triplet.get(0).number();
+
+        if (triplet.size() == tripletSize && sequence.size() == sequenceSize) {
+            for (Card card : cards) {
+                if (!card.number().equals(tripletNumber)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return true;
+    }
+
+    private boolean checkPhaseThree(List<Card> cards) {
+        int quadrupleSize = 4;
+        int sequenceSize = 4;
+
+        // Mindestens 8 Karten benötigt
+        if (cards.size() < quadrupleSize + sequenceSize) {
+            return false;
+        }
+
+        // Vierling suchen
+        List<Card> quadruple = extractMultiple(cards, quadrupleSize);
+
+        // Alle Karten außer dem Drilling betrachten
+        for (Card card : quadruple) {
+            cards.remove(card);
+        }
+
+        List<Card> sequence = extractSequence(cards, sequenceSize);
+
+        // Restliche Karten müssen Wert des Drillings haben
+        for (Card card : sequence) {
+            cards.remove(card);
+        }
+
+        CardNumber quadrupleNumber = quadruple.get(0).number();
+
+        if (quadruple.size() == quadrupleSize && sequence.size() == sequenceSize) {
+            for (Card card : cards) {
+                if (!card.number().equals(quadrupleNumber)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean checkPhaseFour(List<Card> cards) {
+        int sequenceSize = 7;
+
+        // Mindestens 7 Karten benötigt
+        if (cards.size() < sequenceSize) {
+            return false;
+        }
+
+        List<Card> sequence = extractSequence(cards, sequenceSize);
+
+        return sequence.size() >= sequenceSize;
+    }
+
+    private boolean checkPhaseFive(List<Card> cards) {
+        int sequenceSize = 8;
+
+        // Mindestens 8 Karten benötigt
+        if (cards.size() < sequenceSize) {
+            return false;
+        }
+
+        List<Card> sequence = extractSequence(cards, sequenceSize);
+
+        return sequence.size() >= sequenceSize;
+    }
+
+    private boolean checkPhaseSix(List<Card> cards) {
+        int sequenceSize = 9;
+
+        // Mindestens 9 Karten benötigt
+        if (cards.size() < sequenceSize) {
+            return false;
+        }
+
+        List<Card> sequence = extractSequence(cards, sequenceSize);
+
+        return sequence.size() >= sequenceSize;
+    }
+
+    private boolean checkPhaseSeven(List<Card> cards) {
+        int quadrupleSize = 4;
+
+        // Mindestens 8 Karten werden benötigt
+        if (cards.size() < quadrupleSize + quadrupleSize) {
+            return false;
+        }
+
+        // Ersten Vierling aus den Karten entfernen
+        List<Card> quadruple1 = extractMultiple(cards, quadrupleSize);
+
+        for (Card card : quadruple1) {
+            cards.remove(card);
+        }
+
+        // Zweiten Vierling aus den Karten entfernen
+        List<Card> quadruple2 = extractMultiple(cards, quadrupleSize);
+
+        for (Card card : quadruple2) {
+            cards.remove(card);
+        }
+
+        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
+        if (quadruple1.size() == quadrupleSize && quadruple2.size() == quadrupleSize) {
+            CardNumber[] numbersOfQuadruples = new CardNumber[] {quadruple1.get(0).number(), quadruple2.get(0).number()};
+            for (Card card : cards) {
+                if (!Arrays.asList(numbersOfQuadruples).contains(card.number())) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean checkPhaseEight(List<Card> cards) {
+        int colorsSize = 7;
+
+        // Mindestens 7 Karten werden benötigt
+        if (cards.size() < colorsSize) {
+            return false;
+        }
+
+        return checkSameColor(cards);
+    }
+
+    private boolean checkPhaseNine(List<Card> cards) {
+        int tupleSize = 2;
+        int quintupleSize = 5;
+
+        // Mindestens 7 Karten werden benötigt
+        if (cards.size() < tupleSize + quintupleSize) {
+            return false;
+        }
+
+        // Zwilling aus den Karten entfernen
+        List<Card> tuple = extractMultiple(cards, tupleSize);
+
+        for (Card card : tuple) {
+            cards.remove(card);
+        }
+
+        // Fünfling aus den Karten entfernen
+        List<Card> quintuple = extractMultiple(cards, quintupleSize);
+
+        for (Card card : quintuple) {
+            cards.remove(card);
+        }
+
+        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
+        if (tuple.size() == tupleSize && quintuple.size() == quintupleSize) {
+            CardNumber[] numbersOfTriplets = new CardNumber[] {tuple.get(0).number(), quintuple.get(0).number()};
+            for (Card card : cards) {
+                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean checkPhaseTen(List<Card> cards) {
+        int tripletSize = 3;
+        int quintupleSize = 5;
+
+        // Mindestens 7 Karten werden benötigt
+        if (cards.size() < tripletSize + quintupleSize) {
+            return false;
+        }
+
+        // Drilling aus den Karten entfernen
+        List<Card> triplet = extractMultiple(cards, tripletSize);
+
+        for (Card card : triplet) {
+            cards.remove(card);
+        }
+
+        // Fünfling aus den Karten entfernen
+        List<Card> quintuple = extractMultiple(cards, quintupleSize);
+
+        for (Card card : quintuple) {
+            cards.remove(card);
+        }
+
+        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
+        if (triplet.size() == tripletSize && quintuple.size() == quintupleSize) {
+            CardNumber[] numbersOfTriplets = new CardNumber[] {triplet.get(0).number(), quintuple.get(0).number()};
+            for (Card card : cards) {
+                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private List<Card> extractMultiple(List<Card> cards, int multiple) {
+        for (CardNumber n : CardNumber.values()) {
+            List<Card> cardsWithSameNumber = cards.stream().filter(card -> card.number().equals(n)).toList();
+
+            if (cardsWithSameNumber.size() >= multiple) {
+                return cardsWithSameNumber.subList(0, multiple);
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    private List<Card> extractSequence(List<Card> cards, int lengthOfSequence) {
         Card smallest = new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWELVE);
 
         for (Card card : cards) {
@@ -249,31 +540,31 @@ public class ServerGameRoom {
         }
 
         // Folge ermitteln
-        List<Card> folge = new ArrayList<>();
-        folge.add(smallest);
+        List<Card> sequence = new ArrayList<>();
+        sequence.add(smallest);
 
         for (int i = 0; i < cards.size(); i++) {
             for (Card card : cards) {
                 if (smallest.number().isPrevTo(card.number())) {
                     smallest = card;
-                    folge.add(card);
+                    sequence.add(card);
                     break;
                 }
             }
         }
 
-        // Folge zu kurz
-        if (folge.size() < 4) {
-            return false;
+        if (sequence.size() >= lengthOfSequence) {
+            return sequence;
         }
 
-        // Restliche Karten müssen Wert des Drillings haben
-        for (Card card : folge) {
-            cards.remove(card);
-        }
+        return new ArrayList<>();
+    }
+
+    private boolean checkSameColor(List<Card> cards) {
+        CardColor color = cards.get(0).color();
 
         for (Card card : cards) {
-            if (!card.number().equals(foundDrilling.get(0).number())) {
+            if (card.color().equals(color)) {
                 return false;
             }
         }
