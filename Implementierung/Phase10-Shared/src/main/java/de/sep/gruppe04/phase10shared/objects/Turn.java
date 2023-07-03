@@ -1,5 +1,7 @@
 package de.sep.gruppe04.phase10shared.objects;
 
-public enum Turn {
+import java.io.Serializable;
+
+public enum Turn implements Serializable {
     DRAW, AFTER_DRAW, WAIT_FOR_TURN
 }

@@ -1,6 +1,7 @@
 package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
+import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.*;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
@@ -21,6 +22,7 @@ import java.util.logging.Level;
 
 public class Server {
     private static List<Lobby> lobbies = new ArrayList<>();
+    private static List<ServerGameRoom> gameRooms = new ArrayList<>();
 
     @ExcludeFromCoverage
     public static void main(String[] args) {
@@ -191,5 +193,18 @@ public class Server {
      */
     public static void resetLobbies() {
         lobbies = new ArrayList<>();
+    }
+
+    public static ServerGameRoom getGameRoom(String host) {
+        String methodSource = "Server - getGameRoom";
+
+        for (ServerGameRoom gameRoom: gameRooms) {
+            if (gameRoom.host.equals(host)) {
+                return gameRoom;
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" konnte nicht gefunden werden");
+        return null;
     }
 }

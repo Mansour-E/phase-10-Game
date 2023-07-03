@@ -6,6 +6,7 @@ module de.sep.gruppe04 {
     requires io.github.cdimascio.dotenv.java;
     requires de.mkammerer.argon2;
     requires de.mkammerer.argon2.nolibs;
+    requires org.mariadb.jdbc;
 
     exports de.sep.gruppe04.database;
     exports de.sep.gruppe04.implementations;

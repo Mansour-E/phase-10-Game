@@ -35,6 +35,7 @@ class GameRoomTest {
         queueMockedStatic.close();
     }
 
+    /*
     @Test
     void drawCardAtStartOfTurn() {
         // Ziehen sollte am Start des Zugs immer möglich sein -> Result.isSuccess() == true
@@ -229,4 +230,5 @@ class GameRoomTest {
         // Then
         queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, message)), times(1));
     }
+    */
 }

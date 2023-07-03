@@ -1,8 +1,19 @@
 package de.sep.gruppe04.implementations;
 
+import de.sep.gruppe04.Server;
+import de.sep.gruppe04.objects.*;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+import de.sep.gruppe04.utils.Logger;
+
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
 
 public class GameRoom implements IGameRoom {
     /**
@@ -12,9 +23,16 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
-        // TODO
-        return null;
+    public Result<Integer> drawCard(String host, String username, boolean fromDiscardPile) {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.drawCard(username, fromDiscardPile);
+
+        return new Result<>(0);
     }
 
     /**
@@ -23,9 +41,16 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> playPhase(String username) {
-        // TODO
-        return null;
+    public Result<Integer> playPhase(String host, String username, List<String> cards) {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.playPhase(username, convertToCardsList(cards));
+
+        return new Result<>(0);
     }
 
     /**
@@ -35,9 +60,16 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> dockCard(String username, String usernameToDock) {
-        // TODO
-        return null;
+    public Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock) {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.dockCard(username, convertToCard(cardString), usernameToDock);
+
+        return new Result<>(0);
     }
 
     /**
@@ -46,19 +78,68 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> discardCard(String username, String card) {
-        // TODO
-        return null;
+    public Result<Integer> discardCard(String host, String username, String cardString) {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.discardCard(username, convertToCard(cardString));
+
+        return new Result<>(0);
+    }
+
+    @Override
+    public Result<Integer> leave(String host, String username) throws RemoteException {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.playerLeft(username);
+
+        return new Result<>(0);
     }
 
     /**
      * Lässt einen Nutzer eine Nachricht versenden
      * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
-     * @return Ein Result, welches angibt, ob die Nachricht gesendet wurde
      */
     @Override
-    public Result<Integer> sendMessage(Message message) {
-        // TODO
+    public void sendMessage(String host, Message message) {
+        String methodSource = "LobbyActions - sendMessage";
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message));
+        Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
+    }
+
+    private List<Card> convertToCardsList(List<String> stringCards) {
+        List<Card> cards = new ArrayList<>();
+
+        for (String path : stringCards) {
+            Card card = convertToCard(path);
+
+            if (card != null) {
+                cards.add(card);
+            }
+        }
+
+        return cards;
+    }
+
+    private Card convertToCard(String path) {
+        String[] pathParts = path.split("/");
+
+        if (pathParts.length > 0) {
+            String typePath = pathParts[0];
+            String colorPath = pathParts.length > 1 ? pathParts[1] : null;
+            String numberPath = pathParts.length > 2 ? pathParts[2] : null;
+
+            return new Card(CardType.fromPath(typePath), CardColor.fromPath(colorPath), CardNumber.fromPath(numberPath));
+        }
+
         return null;
     }
 }

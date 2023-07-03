@@ -134,4 +134,27 @@ public class DBPlayerManager {
             ));
         }
     }
+
+    public void updateStats(String username, boolean won, int timePlayed) {
+        String methodSource = "DBPlayerManager - updateStats";
+        Logger.log(Level.INFO, methodSource, "Stats für Nutzer \"" + username + "\" werden aktualisiert");
+
+        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
+
+        jdbcPlayerDAO.startConnection();
+
+        DBPlayer player = jdbcPlayerDAO.select(username);
+
+        if (player != null) {
+            player.addGame();
+            if (won) player.addWin();
+            player.addTimePlayed(timePlayed);
+
+            jdbcPlayerDAO.update(player);
+        }
+
+        jdbcPlayerDAO.closeConnection();
+
+        jdbcPlayerDAO = null;
+    }
 }

@@ -1,30 +1,40 @@
 package de.sep.gruppe04.objects;
 
+import de.sep.gruppe04.database.DBPlayerManager;
+import de.sep.gruppe04.implementations.Queue;
+import de.sep.gruppe04.phase10shared.objects.GameState;
 import de.sep.gruppe04.phase10shared.objects.Phase;
+import de.sep.gruppe04.phase10shared.objects.StatePlayer;
 import de.sep.gruppe04.phase10shared.objects.Turn;
+import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class ServerGameRoom {
-    private static final int TRIPLET = 3;
-    private static final int QUADRUPLE = 4;
-
+    public final String host;
     private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
-    private int currentPlayer = 0;
-    private Stack<Card> drawPile = new Stack<>();
-    private Stack<Card> discardPile = new Stack<>();
+    private int currentPlayer;
+    private final Stack<Card> drawPile = new Stack<>();
+    private final Stack<Card> discardPile = new Stack<>();
+    private final List<Player> players;
 
-    private List<Player> players;
+    DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
      * @param players Eine Liste der Spieler, die sich im Raum befinden
      */
-    public ServerGameRoom(List<Player> players) {
+    public ServerGameRoom(String host, List<Player> players) {
+        this.host = host;
         this.startTime = LocalDateTime.now();
         this.players = players;
+        this.currentPlayer = 0;
 
         initializeCards(); // Initialisiert cards
 
@@ -59,7 +69,7 @@ public class ServerGameRoom {
             player.updateHand(hand);
             player.updateOwnTurn(Turn.AFTER_DRAW);
 
-            // TODO: send messages
+            sendNewGameState();
         }
     }
 
@@ -83,7 +93,22 @@ public class ServerGameRoom {
             player.updateHand(hand);
             player.updateOwnTurn(Turn.WAIT_FOR_TURN);
 
-            // TODO: send messages
+            if (player.getHand().size() == 0) {
+                updateStats(player.username);
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+            } else {
+                players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
+                currentPlayer = (currentPlayer + 1) % players.size();
+                players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+
+                sendNewGameState();
+
+                if (players.get(currentPlayer).isBot) {
+                    Bot bot = (Bot) players.get(currentPlayer);
+
+                    bot.doTurn();
+                }
+            }
         }
     }
 
@@ -116,7 +141,12 @@ public class ServerGameRoom {
             phase.add(card);
             otherPlayer.updatePhase(phase);
 
-            // TODO: send messages
+            if (player.getHand().size() == 0) {
+                updateStats(player.username);
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+            } else {
+                sendNewGameState();
+            }
         }
     }
 
@@ -146,7 +176,12 @@ public class ServerGameRoom {
             player.updateHand(hand);
             player.updatePhase(phase);
 
-            // TODO: send messages
+            if (player.getHand().size() == 0) {
+                updateStats(player.username);
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+            } else {
+                sendNewGameState();
+            }
         }
     }
 
@@ -164,8 +199,18 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
+            if (players.indexOf(player) == currentPlayer) {
+                currentPlayer++;
+                players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+            } else if (players.indexOf(player) < currentPlayer) {
+                currentPlayer--;
+            }
+
             players.remove(player);
-            // TODO: send messages
+
+            updateStats(null);
+
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.PLAYER_LEFT, new GameRoomMessage(this.host, username)));
         }
     }
 
@@ -217,12 +262,12 @@ public class ServerGameRoom {
      * @param stack zu shufflendes Deck an Karten
      */
     private void shuffle(Stack<Card> stack){
-        List<Card> list = new ArrayList<>(stack);  // liste erstellen zum Shufflen
-        Collections.shuffle(list);  // Shuffle die liste
-        stack.clear();  // loesche momentanen stack
+        List<Card> list = new ArrayList<>(stack);  // Stack zu Liste transformieren
+        Collections.shuffle(list);  // Liste mischen
+        stack.clear();  // Stack löschen
 
         for (Card card : list) {
-            stack.push(card);  // packe geschufflte liste in den Stack
+            stack.push(card);  // Stack mit gemischten Karten befüllen
         }
     }
 
@@ -570,5 +615,62 @@ public class ServerGameRoom {
         }
 
         return true;
+    }
+
+    private String convertCardToPath(Card card) {
+        return card.type().getPath() + (card.color() != null ? card.color().getPath() : "") + (card.number() != null ? card.number().getPath() : "");
+    }
+
+    private List<String> convertListToPaths(List<Card> cards) {
+        List<String> paths = new ArrayList<>();
+
+        for (Card card : cards) {
+            paths.add(convertCardToPath(card));
+        }
+
+        return paths;
+    }
+
+    private List<StatePlayer> getOpponents(Player player) {
+        List<StatePlayer> opponents = new ArrayList<>();
+
+        for (Player gameRoomPlayer : players) {
+            if (!gameRoomPlayer.username.equals(player.username)) {
+                opponents.add(new StatePlayer(
+                        gameRoomPlayer.getHand().size(),
+                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        gameRoomPlayer.getCurrentPhase(),
+                        gameRoomPlayer.getPoints()
+                ));
+            }
+        }
+
+        return opponents;
+    }
+
+    private void sendNewGameState() {
+        for (Player gameRoomPlayer : players) {
+            if (!gameRoomPlayer.isBot) {
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_STATE_CHANGED, new GameState(
+                        this.host,
+                        gameRoomPlayer.username,
+                        convertCardToPath(this.discardPile.peek()),
+                        getOpponents(gameRoomPlayer),
+                        gameRoomPlayer.getOwnTurn(),
+                        convertListToPaths(gameRoomPlayer.getHand()),
+                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        gameRoomPlayer.getCurrentPhase(),
+                        gameRoomPlayer.getPoints()
+                )));
+            }
+        }
+    }
+
+    private void updateStats(String winner) {
+        for (Player gameRoomPlayer : players) {
+            if (!gameRoomPlayer.isBot) {
+                manager.updateStats(gameRoomPlayer.username, gameRoomPlayer.username.equals(winner), (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
+            }
+        }
     }
 }

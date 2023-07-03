@@ -1,7 +1,10 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.phase10shared.interfaces.IQueue;
+import de.sep.gruppe04.phase10shared.objects.GameState;
+import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 
 import java.util.HashMap;
@@ -80,16 +83,30 @@ public class Queue implements IQueue {
 
         Logger.log(Level.INFO, methodSource, "Neue Nachricht vom Typ " + message.queueMessageType() + " mit Sub-Typ " + message.subType() + " wird in die Queue geladen");
 
-        for (String user : queueData.keySet()) {
-            QueueMessage<?>[] messages = queueData.get(user);
+        if (message.queueMessageType() == QueueMessageType.GAME_ROOM && message.subType() == GameRoomListenerType.GAME_STATE_CHANGED) {
+            for (String user : queueData.keySet()) {
+                GameState state = (GameState) message.data();
 
-            QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
-
-            System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
-
-            messagesExpanded[messages.length] = message;
-
-            queueData.put(user, messagesExpanded);
+                if (user.equals(state.user())) {
+                    addMessageToUserQueue(user, message);
+                }
+            }
+        } else {
+            for (String user : queueData.keySet()) {
+                addMessageToUserQueue(user, message);
+            }
         }
+    }
+
+    private static void addMessageToUserQueue(String user, QueueMessage<?> message) {
+        QueueMessage<?>[] messages = queueData.get(user);
+
+        QueueMessage<?>[] messagesExpanded = new QueueMessage[messages.length + 1];
+
+        System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);
+
+        messagesExpanded[messages.length] = message;
+
+        queueData.put(user, messagesExpanded);
     }
 }
