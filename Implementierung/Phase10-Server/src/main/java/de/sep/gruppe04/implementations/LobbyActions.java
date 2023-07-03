@@ -92,6 +92,8 @@ public class LobbyActions implements ILobbyActions {
 
         Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, host));
 
+        // TODO: Spiel starten (ServerGameRoom erstellen, ServerGameRoom in Server hinzufügen, Lobby aus Server entfernen)
+
         Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" wurde gestartet");
 
         return new Result<>(0);

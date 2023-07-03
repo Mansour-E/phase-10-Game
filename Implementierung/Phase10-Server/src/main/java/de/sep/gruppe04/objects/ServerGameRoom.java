@@ -784,6 +784,10 @@ public class ServerGameRoom {
         }
 
         // TODO: Punkte der Handkarten zu Spielerkonto hinzufügen
+        // 1-9 = 5
+        // 10-12 = 10
+        // Skip = 15
+        // Joker = 20
 
         resetGame();
     }
