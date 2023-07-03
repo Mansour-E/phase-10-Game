@@ -84,6 +84,7 @@ public class Queue implements IQueue {
         Logger.log(Level.INFO, methodSource, "Neue Nachricht vom Typ " + message.queueMessageType() + " mit Sub-Typ " + message.subType() + " wird in die Queue geladen");
 
         if (message.queueMessageType() == QueueMessageType.GAME_ROOM && message.subType() == GameRoomListenerType.GAME_STATE_CHANGED) {
+            // Hier erhält jeder Spieler eine persönliche Nachricht, sodass jeder Spieler nur seine eigenen Handkarten erhält
             for (String user : queueData.keySet()) {
                 GameState state = (GameState) message.data();
 

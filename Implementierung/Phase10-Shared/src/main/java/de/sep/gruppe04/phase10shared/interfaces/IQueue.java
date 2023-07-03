@@ -1,7 +1,6 @@
 package de.sep.gruppe04.phase10shared.interfaces;
 
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;

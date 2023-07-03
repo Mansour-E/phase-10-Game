@@ -9,6 +9,7 @@ import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.GameState;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Turn;
+import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -64,6 +65,32 @@ public class GameRoomController {
 
                 updateOwnTurn();
                 // TODO: Alles updaten
+            }
+        });
+    }
+
+    /**
+     * Ein Spieler aht das Spiel verlassen und muss lokal entfernt werden
+     * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
+     */
+    @ExcludeFromCoverage
+    public void playerLeft(GameRoomMessage message) {
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                // TODO: User aus lokaler Lobby entfernen
+            }
+        });
+    }
+
+    /**
+     * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
+     * @param message Nachricht, welche Host und Gewinner enthält
+     */
+    @ExcludeFromCoverage
+    public void gameOver(GameRoomMessage message) {
+        Platform.runLater(() -> {
+            if (message.host().equals(App.getCurrentLobby().host)) {
+                // TODO: Zu Spiel-Statistiken wechseln
             }
         });
     }
