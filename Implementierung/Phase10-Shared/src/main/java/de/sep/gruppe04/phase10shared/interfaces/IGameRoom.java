@@ -14,9 +14,9 @@ public interface IGameRoom extends Remote {
 
     Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock) throws RemoteException;
 
-    Result<Integer> discardCard(String host, String username, String cardString) throws RemoteException;
+    Result<Integer> discardCard(String host, String username, String cardString, String userToSkip) throws RemoteException;
 
     Result<Integer> leave(String host, String username) throws RemoteException;
 
-    void sendMessage(String host, Message message) throws RemoteException;
+    void sendMessage(Message message) throws RemoteException;
 }

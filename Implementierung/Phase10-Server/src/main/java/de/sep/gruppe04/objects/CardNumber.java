@@ -29,6 +29,10 @@ public enum CardNumber {
         return null;
     }
 
+    public int getValue() {
+        return value;
+    }
+
     public String getPath() {
         return path;
     }

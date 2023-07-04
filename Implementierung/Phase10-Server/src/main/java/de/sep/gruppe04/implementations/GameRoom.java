@@ -30,9 +30,7 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.drawCard(username, fromDiscardPile);
-
-        return new Result<>(0);
+        return gameRoom.drawCard(username, fromDiscardPile);
     }
 
     /**
@@ -78,20 +76,20 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> discardCard(String host, String username, String cardString) {
+    public Result<Integer> discardCard(String host, String username, String cardString, String userToSkip) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.discardCard(username, convertToCard(cardString));
+        gameRoom.discardCard(username, convertToCard(cardString), userToSkip);
 
         return new Result<>(0);
     }
 
     @Override
-    public Result<Integer> leave(String host, String username) throws RemoteException {
+    public Result<Integer> leave(String host, String username) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
@@ -108,7 +106,7 @@ public class GameRoom implements IGameRoom {
      * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override
-    public void sendMessage(String host, Message message) {
+    public void sendMessage(Message message) {
         String methodSource = "LobbyActions - sendMessage";
 
         Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message));

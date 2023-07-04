@@ -140,7 +140,7 @@ class LobbyActionsTest {
 
         // Then
         assertFalse(startResult.isSuccess());
-        assertEquals("Nicht genug Spieler in der Lobby", startResult.getError());
+        assertEquals("Nicht genug Spieler in der Lobby, um das Spiel zu starten", startResult.getError());
         queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, "host")), times(0));
     }
 

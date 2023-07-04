@@ -22,10 +22,6 @@ public class SettingsController {
     @FXML
     public Label resolutionLabel;
     @FXML
-    public Slider musicSlider;
-    @FXML
-    public Slider gameSlider;
-    @FXML
     public ToggleButton toggleFullscreenButton;
 
     private final String[] resolutions = {"640 × 480", "800 × 600", "960 × 720", "1280 × 720", "1440 × 900", "1600 × 900","1600 × 1024", "1680 × 1050", "1768 × 992", "1920 × 1080", "2560 × 1440", "2880 × 1800", "3840 × 2160"};
@@ -54,24 +50,6 @@ public class SettingsController {
 
         prefs.put("phase10_resolution", resolution);
         App.updateResolution(resolution);
-    }
-
-    /**
-     * Der Wert des Musik-Sliders hat sich verändert.
-     * Die Lautstärke der Musik muss angepasst werden.
-     */
-    @FXML
-    protected void onVolumeMusicChanged() {
-        // TODO
-    }
-
-    /**
-     * Der Wert des Spiellautstärke-Sliders hat sich verändert.
-     * Die Lautstärke der Spiellautstärke muss angepasst werden.
-     */
-    @FXML
-    protected void onVolumeGameChanged() {
-        // TODO
     }
 
     /**

@@ -1,220 +1,203 @@
 package de.sep.gruppe04.implementations;
 
+import de.sep.gruppe04.Server;
+import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import de.sep.gruppe04.utils.Logger;
+import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
 
+import java.util.ArrayList;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.*;
 
 class GameRoomTest {
     private static GameRoom gameRoom;
 
-    private static MockedStatic<Queue> queueMockedStatic;
+    private static MockedStatic<Queue> mockedQueue;
+    private static MockedStatic<Server> mockedServer;
+    private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
     static void setup(){
         gameRoom  = new GameRoom();
+        loggerMockedStatic = mockStatic(Logger.class);
     }
 
     @BeforeEach
     public void setupEach() {
-        queueMockedStatic = mockStatic(Queue.class);
+        mockedQueue = mockStatic(Queue.class);
+        mockedServer = mockStatic(Server.class);
+    }
+
+    @AfterAll
+    public static void teardown() {
+        loggerMockedStatic.close();
     }
 
     @AfterEach
     public void teardownEach() {
-        queueMockedStatic.close();
-    }
-
-    /*
-    @Test
-    void drawCardAtStartOfTurn() {
-        // Ziehen sollte am Start des Zugs immer möglich sein -> Result.isSuccess() == true
-
-        // Given
-        // TODO: Spieler befindet sich am Anfang des eigenen Zuges
-
-        // When
-        Result<Integer> drawDiscardResult = gameRoom.drawCard("username", true);
-
-        // Then
-        assertTrue(drawDiscardResult.isSuccess());
-
-        // When
-        Result<Integer> drawNormalResult = gameRoom.drawCard("username", false);
-
-        // Then
-        assertTrue(drawNormalResult.isSuccess());
+        mockedQueue.close();
+        mockedServer.close();
     }
 
     @Test
-    void drawCardNotAtStartOfTurn() {
-        // Ziehen ist nur am Start des Zugs möglich -> Result.isSuccess() == false
+    void drawCard() {
+        // GameRoom ist verfügbar -> Result.isSuccess() == true
 
         // Given
-        // TODO: Spieler befindet sich nicht am Anfang des eigenen Zuges
+        ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
+        when(mockedServerGameRoom.drawCard("username", true)).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> drawDiscardResult = gameRoom.drawCard("username", true);
+        Result<Integer> drawResult = gameRoom.drawCard("host", "username", true);
 
         // Then
-        assertFalse(drawDiscardResult.isSuccess());
-        assertEquals("Nur am Anfang des eigenen Zugs erlaubt", drawDiscardResult.getError());
-
-        // When
-        Result<Integer> drawNormalResult = gameRoom.drawCard("username", false);
-
-        // Then
-        assertFalse(drawNormalResult.isSuccess());
-        assertEquals("Nur am Anfang des eigenen Zugs erlaubt", drawDiscardResult.getError());
+        assertTrue(drawResult.isSuccess());
     }
 
     @Test
-    void playValidPhase() {
-        // Nutzer kann Phase nach dem Ziehen spielen, da passende Karten auf der Hand sind -> Result.isSuccess() == true
+    void drawCardNoGameRoom() {
+        // GameRoom ist nicht verfügbar -> Result.isSuccess() == false
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
-        // TODO: Check, ob die Hand die richtige Phase enthält gibt true aus
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> playPhaseResult = gameRoom.playPhase("username");
+        Result<Integer> drawResult = gameRoom.drawCard("host", "username", true);
 
         // Then
-        assertTrue(playPhaseResult.isSuccess());
+        assertFalse(drawResult.isSuccess());
+        assertEquals("GameRoom nicht gefunden", drawResult.getError());
     }
 
     @Test
-    void playInvalidPhase() {
-        // Nutzer kann Phase nach dem Ziehen nicht spielen, da passende Karten nicht auf der Hand sind -> Result.isSuccess() == false
+    void playPhase() {
+        // GameRoom ist verfügbar -> Result.isSuccess() == true
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
-        // TODO: Check, ob die Hand die richtige Phase enthält gibt false aus
+        ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
+        when(mockedServerGameRoom.playPhase(eq("username"), any())).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> playPhaseResult = gameRoom.playPhase("username");
+        Result<Integer> playResult = gameRoom.playPhase("host", "username", new ArrayList<>());
 
         // Then
-        assertFalse(playPhaseResult.isSuccess());
-        assertEquals("Keine passenden karten für die Phase auf der Hand", playPhaseResult.getError());
+        assertTrue(playResult.isSuccess());
     }
 
     @Test
-    void playPhaseNotAtCorrectTime() {
-        // Nutzer kann Phase nach dem Ziehen nicht spielen, da passende Karten nicht auf der Hand sind -> Result.isSuccess() == false
+    void playPhaseNoGameRoom() {
+        // GameRoom ist nicht verfügbar -> Result.isSuccess() == false
 
         // Given
-        // TODO: Spieler befindet sich nicht im eigenen Zug
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> playPhaseResult = gameRoom.playPhase("username");
+        Result<Integer> playResult = gameRoom.playPhase("host", "username", new ArrayList<>());
 
         // Then
-        assertFalse(playPhaseResult.isSuccess());
-        assertEquals("Phasen können nur im eigenen Zug, nach dem Ziehen ausgespielt werden", playPhaseResult.getError());
+        assertFalse(playResult.isSuccess());
+        assertEquals("GameRoom nicht gefunden", playResult.getError());
     }
 
     @Test
-    void dockValideCard() {
-        // Nutzer kann Karte an andere Phase andocken, da eine andockbare Karte auf der Hand ist und der Nutzer am Zug ist und seine eigene Phase bereits ausgespielt hat -> Result.isSuccess() == true
+    void dockCard() {
+        // GameRoom ist verfügbar -> Result.isSuccess() == true
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
-        // TODO: Spieler hat eigene Phase gespielt
-        // TODO: Check, ob die Hand eine dockbare Karte enthält ist true
+        ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
+        when(mockedServerGameRoom.dockCard(eq("username"), any(), eq("otherUsername"))).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("username", "otherUsername");
+        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername");
 
         // Then
         assertTrue(dockResult.isSuccess());
     }
 
     @Test
-    void dockInvalideCard() {
-        // Nutzer kann keine Karte an andere Phase andocken, da er keine andockbare Karte auf der Hand hat, obwohl der Nutzer am Zug ist und seine eigene Phase bereits ausgespielt hat -> Result.isSuccess() == false
+    void dockCardNoGameRoom() {
+        // GameRoom ist nicht verfügbar -> Result.isSuccess() == false
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
-        // TODO: Spieler hat eigene Phase gespielt
-        // TODO: Check, ob die Hand eine dockbare Karte enthält ist false
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("username", "otherUsername");
+        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername");
 
         // Then
         assertFalse(dockResult.isSuccess());
-        assertEquals("Keine andockbare Karte für die Phase von \"otherUsername\" auf der Hand", dockResult.getError());
+        assertEquals("GameRoom nicht gefunden", dockResult.getError());
     }
 
     @Test
-    void dockCardNoPhase() {
-        // Nutzer kann keine Karte an andere Phase andocken, obwohl der Nutzer am Zug ist, da seine eigene Phase nicht ausgespielt ist -> Result.isSuccess() == false
+    void discardCard() {
+        // GameRoom ist verfügbar -> Result.isSuccess() == true
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
-        // TODO: Spieler hat keine eigene Phase gespielt
+        ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
+        when(mockedServerGameRoom.discardCard(eq("username"), any(), eq(""))).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("username", "otherUsername");
+        Result<Integer> discardResult = gameRoom.discardCard("host", "username", "joker.png", "");
 
         // Then
-        assertFalse(dockResult.isSuccess());
-        assertEquals("Eigene Phase wurde noch nicht ausgespielt", dockResult.getError());
+        assertTrue(discardResult.isSuccess());
     }
 
     @Test
-    void dockCardNotAtCorrectTime() {
-        // Nutzer kann keine Karte an andere Phase andocken, da der Nutzer nicht am Zug ist, oder noch nicht gezogen hat -> Result.isSuccess() == false
+    void discardCardNoGameRoom() {
+        // GameRoom ist nicht verfügbar -> Result.isSuccess() == false
 
         // Given
-        // TODO: Spieler befindet sich nicht im eigenen Zug
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("username", "otherUsername");
+        Result<Integer> discardResult = gameRoom.discardCard("host", "username", "joker.png", "");
 
         // Then
-        assertFalse(dockResult.isSuccess());
-        assertEquals("Karten können nur im eigenen Zug, nach dem Ziehen angedockt werden", dockResult.getError());
+        assertFalse(discardResult.isSuccess());
+        assertEquals("GameRoom nicht gefunden", discardResult.getError());
     }
 
     @Test
-    void discardCardAfterDraw() {
-        // Nutzer kann Karte nach dem Ziehen abwerfen -> Result.isSuccess() == true
+    void playerLeaves() {
+        // GameRoom ist verfügbar -> Result.isSuccess() == true
 
         // Given
-        // TODO: Spieler befindet sich im eigenen Zug
+        ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
 
         // When
-        Result<Integer> dockResult = gameRoom.discardCard("username", "number/red/ten");
+        Result<Integer> leaveResult = gameRoom.leave("host", "username");
 
         // Then
-        assertTrue(dockResult.isSuccess());
+        assertTrue(leaveResult.isSuccess());
     }
 
     @Test
-    void discardCardNotAtCorrectTime() {
-        // Nutzer kann Karte nicht abwerfen, wenn dieser nicht an der Reihe ist, oder noch nicht gezogen hat -> Result.isSuccess() == false
+    void playerLeavesNoGameRoom() {
+        // GameRoom ist nicht verfügbar -> Result.isSuccess() == false
 
         // Given
-        // TODO: Spieler befindet sich nicht im eigenen Zug
+        mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> dockResult = gameRoom.discardCard("username", "number/red/ten");
+        Result<Integer> leaveResult = gameRoom.leave("host", "username");
 
         // Then
-        assertTrue(dockResult.isSuccess());
-        assertEquals("Karten können nur im eigenen Zug, nach dem Ziehen abgeworfen werden", dockResult.getError());
+        assertFalse(leaveResult.isSuccess());
+        assertEquals("GameRoom nicht gefunden", leaveResult.getError());
     }
 
     @Test
@@ -222,13 +205,12 @@ class GameRoomTest {
         // Nutzer sendet Nachricht an Lobby -> Queue hat Nachricht erhalten
 
         // Given
-        Message message = new Message("hostname", "I am so good at this game", "12.12.12, 13:37", "username");;
+        Message message = new Message("host", "I am so good at this game", "12.12.12, 13:37", "username");
 
         //When
         gameRoom.sendMessage(message);
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, message)), times(1));
+        mockedQueue.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message)), times(1));
     }
-    */
 }

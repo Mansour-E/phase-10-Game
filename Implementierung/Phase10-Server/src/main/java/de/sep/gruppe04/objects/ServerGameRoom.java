@@ -2,10 +2,7 @@ package de.sep.gruppe04.objects;
 
 import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.implementations.Queue;
-import de.sep.gruppe04.phase10shared.objects.GameState;
-import de.sep.gruppe04.phase10shared.objects.Phase;
-import de.sep.gruppe04.phase10shared.objects.StatePlayer;
-import de.sep.gruppe04.phase10shared.objects.Turn;
+import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
@@ -14,6 +11,8 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+
+import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
 
 public class ServerGameRoom {
     public final String host;
@@ -24,7 +23,7 @@ public class ServerGameRoom {
     private Deque<Card> discardPile = new LinkedList<>();
     private final List<Player> players;
 
-    DBPlayerManager manager = new DBPlayerManager();
+    private final DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
@@ -36,17 +35,19 @@ public class ServerGameRoom {
         this.players = players;
         this.currentPlayer = 0;
 
+        setGameRoomForBots();
+
         initializeCards(); // Initialisiert die Karten
         resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
-
     }
 
     /**
      * Lässt einen Nutzer eine Karte ziehen
      * @param username Nutzer, der eine Karte zieht
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
+     * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
      */
-    public void drawCard(String username, boolean fromDiscardPile) {
+    public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
         Player player = null;
 
         for (Player p : players) {
@@ -55,19 +56,27 @@ public class ServerGameRoom {
             }
         }
 
-        if (player != null && player.getOwnTurn() == Turn.DRAW) {
-            List<Card> hand = player.getHand();
+        if (player != null) {
+            if (player.getOwnTurn() == Turn.DRAW) {
+                List<Card> hand = player.getHand();
 
-            if (fromDiscardPile) {
-                hand.add(discardPile.pop());
+                if (fromDiscardPile) {
+                    hand.add(discardPile.pop());
+                } else {
+                    hand.add(drawPile.pop());
+                }
+
+                player.updateHand(hand);
+                player.updateOwnTurn(Turn.AFTER_DRAW);
+
+                sendNewGameState();
+
+                return new Result<>(0);
             } else {
-                hand.add(drawPile.pop());
+                return new Result<>("Ziehen ist nur am Anfang des eigenen Zugs möglich");
             }
-
-            player.updateHand(hand);
-            player.updateOwnTurn(Turn.AFTER_DRAW);
-
-            sendNewGameState();
+        } else {
+            return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
     }
 
@@ -75,8 +84,9 @@ public class ServerGameRoom {
      * Lässt einen Nutzer eine Karte ablegen
      * @param username Nutzer, der eine Karte ablegt
      * @param card Gibt an, welche Karte abgelegt wird
+     * @return Ein Result, welches angibt, ob das Ablegen erfolgreich war
      */
-    public void discardCard(String username, Card card) {
+    public Result<Integer> discardCard(String username, Card card, String userToSkip) {
         Player player = null;
 
         for (Player p : players) {
@@ -85,27 +95,22 @@ public class ServerGameRoom {
             }
         }
 
-        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW) {
-            List<Card> hand = player.getHand();
-            hand.remove(card);
-            player.updateHand(hand);
-            player.updateOwnTurn(Turn.WAIT_FOR_TURN);
+        if (player != null) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW) {
+                List<Card> hand = player.getHand();
+                hand.remove(card);
+                player.updateHand(hand);
 
-            if (player.getHand().isEmpty()) {
-                roundOver();
+                checkForSkip(card, userToSkip);
+
+                checkForRoundOver(player);
+
+                return new Result<>(0);
             } else {
-                players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
-                currentPlayer = (currentPlayer + 1) % players.size();
-                players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
-
-                sendNewGameState();
-
-                if (players.get(currentPlayer).isBot) {
-                    Bot bot = (Bot) players.get(currentPlayer);
-
-                    bot.doTurn();
-                }
+                return new Result<>("Karte ablegen ist nur im eigenen Zug nach dem Ziehen möglich");
             }
+        } else {
+            return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
     }
 
@@ -114,8 +119,9 @@ public class ServerGameRoom {
      * @param username Nutzer, der eine Karte ablegt
      * @param card Gibt an, welche Karte angelegt wird
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
+     * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
-    public void dockCard(String username, Card card, String usernameToDock) {
+    public Result<Integer> dockCard(String username, Card card, String usernameToDock) {
         Player player = null;
         Player otherPlayer = null;
 
@@ -129,20 +135,37 @@ public class ServerGameRoom {
             }
         }
 
-        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW && otherPlayer != null && !otherPlayer.getPhase().isEmpty()) {
-            List<Card> hand = player.getHand();
-            hand.remove(card);
-            player.updateHand(hand);
+        if (player != null) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().isEmpty()) {
+                if (otherPlayer != null) {
+                    if (!otherPlayer.getPhase().isEmpty()) {
+                        // TODO: Check ob Karte angedockt werden kann (Wahrscheinlich einfach andocken und neu validieren
 
-            List<Card> phase = otherPlayer.getPhase();
-            phase.add(card);
-            otherPlayer.updatePhase(phase);
+                        List<Card> hand = player.getHand();
+                        hand.remove(card);
+                        player.updateHand(hand);
 
-            if (player.getHand().isEmpty()) {
-                roundOver();
+                        List<Card> phase = otherPlayer.getPhase();
+                        phase.add(card);
+                        otherPlayer.updatePhase(phase);
+
+                        if (player.getHand().isEmpty()) {
+                            roundOver();
+                        } else {
+                            sendNewGameState();
+                        }
+                        return new Result<>(0);
+                    } else {
+                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase aussgepielt hat");
+                    }
+                } else {
+                    return new Result<>("Nutzer \"" + otherPlayer + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
+                }
             } else {
-                sendNewGameState();
+                return new Result<>("Andocken ist nur im eigenen Zug nach dem Ziehen möglich, während man selbst eine Phase ausgespielt hat");
             }
+        } else {
+            return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
     }
 
@@ -150,8 +173,9 @@ public class ServerGameRoom {
      * Lässt einen Nutzer eine Phase ausspielen
      * @param username Nutzer, der eine Phase ausspielt
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
+     * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
      */
-    public void playPhase(String username, List<Card> phaseToPlay) {
+    public Result<Integer> playPhase(String username, List<Card> phaseToPlay) {
         Player player = null;
 
         for (Player p : players) {
@@ -160,23 +184,35 @@ public class ServerGameRoom {
             }
         }
 
-        if (player != null && player.getOwnTurn() == Turn.AFTER_DRAW && validatePhase(cards, player.getCurrentPhase())) {
-            List<Card> hand = player.getHand();
-            List<Card> phase = new ArrayList<>();
+        if (player != null) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().isEmpty()) {
+                if (validatePhase(cards, player.getCurrentPhase())) {
+                    List<Card> hand = player.getHand();
+                    List<Card> phase = new ArrayList<>();
 
-            for (Card card : phaseToPlay) {
-                hand.remove(card);
-                phase.add(card);
-            }
+                    for (Card card : phaseToPlay) {
+                        hand.remove(card);
+                        phase.add(card);
+                    }
 
-            player.updateHand(hand);
-            player.updatePhase(phase);
+                    player.updateHand(hand);
+                    player.updatePhase(phase);
 
-            if (player.getHand().isEmpty()) {
-                roundOver();
+                    if (player.getHand().isEmpty()) {
+                        roundOver();
+                    } else {
+                        sendNewGameState();
+                    }
+
+                    return new Result<>(0);
+                } else {
+                    return new Result<>("Die Phase war nicht valide");
+                }
             } else {
-                sendNewGameState();
+                return new Result<>("Phase ausspielen nur im eigenen Zug möglich, wenn man noch keine Phase ausgespielt hat");
             }
+        } else {
+            return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
     }
 
@@ -249,422 +285,15 @@ public class ServerGameRoom {
     }
 
     /**
-     * Validiert eine Liste an Karten für eine bestimme Phase
-     * @param cards Die Liste an Karten, welche validiert werden sollen
-     * @param phase Die Phase für die die Karten validiert werden sollen
-     * @return True, falls die Karten der Phase entsprechen
+     * Legt diesen Spielraum als Spielraum für alle Bots in diesem Raum fest
      */
-    private boolean validatePhase(List<Card> cards, Phase phase) {
-        return switch (phase) {
-            case ONE -> checkPhaseOne(cards);
-            case TWO -> checkPhaseTwo(cards);
-            case THREE -> checkPhaseThree(cards);
-            case FOUR -> checkPhaseFour(cards);
-            case FIVE -> checkPhaseFive(cards);
-            case SIX -> checkPhaseSix(cards);
-            case SEVEN -> checkPhaseSeven(cards);
-            case EIGHT -> checkPhaseEight(cards);
-            case NINE -> checkPhaseNine(cards);
-            case TEN -> checkPhaseTen(cards);
-        };
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 1 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseOne(List<Card> cards) {
-        int tripletSize = 3;
-
-        // Mindestens 6 Karten werden benötigt
-        if (cards.size() < tripletSize + tripletSize) {
-            return false;
-        }
-
-        // Ersten Drilling aus den Karten entfernen
-        List<Card> triplet1 = extractMultiple(cards, tripletSize);
-
-        for (Card card : triplet1) {
-            cards.remove(card);
-        }
-
-        // Zweiten Drilling aus den Karten entfernen
-        List<Card> triplet2 = extractMultiple(cards, tripletSize);
-
-        for (Card card : triplet2) {
-            cards.remove(card);
-        }
-
-        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
-        if (triplet1.size() == tripletSize && triplet2.size() == tripletSize) {
-            CardNumber[] numbersOfTriplets = new CardNumber[] {triplet1.get(0).number(), triplet2.get(0).number()};
-            for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 2 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseTwo(List<Card> cards) {
-        int tripletSize = 3;
-        int sequenceSize = 4;
-
-        // Mindestens 7 Karten benötigt
-        if (cards.size() < tripletSize + sequenceSize) {
-            return false;
-        }
-
-        // Drilling suchen
-        List<Card> triplet = extractMultiple(cards, tripletSize);
-
-        // Alle Karten außer dem Drilling betrachten
-        for (Card card : triplet) {
-            cards.remove(card);
-        }
-
-        List<Card> sequence = extractSequence(cards, sequenceSize);
-
-        // Restliche Karten müssen Wert des Drillings haben
-        for (Card card : sequence) {
-            cards.remove(card);
-        }
-
-        CardNumber tripletNumber = triplet.get(0).number();
-
-        if (triplet.size() == tripletSize && sequence.size() == sequenceSize) {
-            for (Card card : cards) {
-                if (!card.number().equals(tripletNumber)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return true;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 3 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseThree(List<Card> cards) {
-        int quadrupleSize = 4;
-        int sequenceSize = 4;
-
-        // Mindestens 8 Karten benötigt
-        if (cards.size() < quadrupleSize + sequenceSize) {
-            return false;
-        }
-
-        // Vierling suchen
-        List<Card> quadruple = extractMultiple(cards, quadrupleSize);
-
-        // Alle Karten außer dem Drilling betrachten
-        for (Card card : quadruple) {
-            cards.remove(card);
-        }
-
-        List<Card> sequence = extractSequence(cards, sequenceSize);
-
-        // Restliche Karten müssen Wert des Drillings haben
-        for (Card card : sequence) {
-            cards.remove(card);
-        }
-
-        CardNumber quadrupleNumber = quadruple.get(0).number();
-
-        if (quadruple.size() == quadrupleSize && sequence.size() == sequenceSize) {
-            for (Card card : cards) {
-                if (!card.number().equals(quadrupleNumber)) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 4 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseFour(List<Card> cards) {
-        int sequenceSize = 7;
-
-        // Mindestens 7 Karten benötigt
-        if (cards.size() < sequenceSize) {
-            return false;
-        }
-
-        List<Card> sequence = extractSequence(cards, sequenceSize);
-
-        return sequence.size() >= sequenceSize;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 5 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseFive(List<Card> cards) {
-        int sequenceSize = 8;
-
-        // Mindestens 8 Karten benötigt
-        if (cards.size() < sequenceSize) {
-            return false;
-        }
-
-        List<Card> sequence = extractSequence(cards, sequenceSize);
-
-        return sequence.size() >= sequenceSize;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 6 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseSix(List<Card> cards) {
-        int sequenceSize = 9;
-
-        // Mindestens 9 Karten benötigt
-        if (cards.size() < sequenceSize) {
-            return false;
-        }
-
-        List<Card> sequence = extractSequence(cards, sequenceSize);
-
-        return sequence.size() >= sequenceSize;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 7 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseSeven(List<Card> cards) {
-        int quadrupleSize = 4;
-
-        // Mindestens 8 Karten werden benötigt
-        if (cards.size() < quadrupleSize + quadrupleSize) {
-            return false;
-        }
-
-        // Ersten Vierling aus den Karten entfernen
-        List<Card> quadruple1 = extractMultiple(cards, quadrupleSize);
-
-        for (Card card : quadruple1) {
-            cards.remove(card);
-        }
-
-        // Zweiten Vierling aus den Karten entfernen
-        List<Card> quadruple2 = extractMultiple(cards, quadrupleSize);
-
-        for (Card card : quadruple2) {
-            cards.remove(card);
-        }
-
-        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
-        if (quadruple1.size() == quadrupleSize && quadruple2.size() == quadrupleSize) {
-            CardNumber[] numbersOfQuadruples = new CardNumber[] {quadruple1.get(0).number(), quadruple2.get(0).number()};
-            for (Card card : cards) {
-                if (!Arrays.asList(numbersOfQuadruples).contains(card.number())) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 8 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseEight(List<Card> cards) {
-        int colorsSize = 7;
-
-        // Mindestens 7 Karten werden benötigt
-        if (cards.size() < colorsSize) {
-            return false;
-        }
-
-        return checkSameColor(cards);
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 9 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseNine(List<Card> cards) {
-        int tupleSize = 2;
-        int quintupleSize = 5;
-
-        // Mindestens 7 Karten werden benötigt
-        if (cards.size() < tupleSize + quintupleSize) {
-            return false;
-        }
-
-        // Zwilling aus den Karten entfernen
-        List<Card> tuple = extractMultiple(cards, tupleSize);
-
-        for (Card card : tuple) {
-            cards.remove(card);
-        }
-
-        // Fünfling aus den Karten entfernen
-        List<Card> quintuple = extractMultiple(cards, quintupleSize);
-
-        for (Card card : quintuple) {
-            cards.remove(card);
-        }
-
-        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
-        if (tuple.size() == tupleSize && quintuple.size() == quintupleSize) {
-            CardNumber[] numbersOfTriplets = new CardNumber[] {tuple.get(0).number(), quintuple.get(0).number()};
-            for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Überprüft, ob die Karten Phase 10 erfüllen
-     * @param cards die Karten, welche überprüft werden sollen
-     * @return True, falls die Karten der Phase entsprechen
-     */
-    private boolean checkPhaseTen(List<Card> cards) {
-        int tripletSize = 3;
-        int quintupleSize = 5;
-
-        // Mindestens 7 Karten werden benötigt
-        if (cards.size() < tripletSize + quintupleSize) {
-            return false;
-        }
-
-        // Drilling aus den Karten entfernen
-        List<Card> triplet = extractMultiple(cards, tripletSize);
-
-        for (Card card : triplet) {
-            cards.remove(card);
-        }
-
-        // Fünfling aus den Karten entfernen
-        List<Card> quintuple = extractMultiple(cards, quintupleSize);
-
-        for (Card card : quintuple) {
-            cards.remove(card);
-        }
-
-        // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
-        if (triplet.size() == tripletSize && quintuple.size() == quintupleSize) {
-            CardNumber[] numbersOfTriplets = new CardNumber[] {triplet.get(0).number(), quintuple.get(0).number()};
-            for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Extrahiert einen Vielling aus einer Liste von Karten
-     * @param cards Die Liste an Karten
-     * @param multiple Die Zahl, aus wie vielen Karten der Vielling besteht
-     * @return den extrahierten Vielling
-     */
-    private List<Card> extractMultiple(List<Card> cards, int multiple) {
-        for (CardNumber n : CardNumber.values()) {
-            List<Card> cardsWithSameNumber = cards.stream().filter(card -> card.number().equals(n)).toList();
-
-            if (cardsWithSameNumber.size() >= multiple) {
-                return cardsWithSameNumber.subList(0, multiple);
+    private void setGameRoomForBots() {
+        for (Player gameRoomPlayer : players) {
+            if (gameRoomPlayer.isBot) {
+                Bot bot = (Bot) gameRoomPlayer;
+                bot.setGameRoom(this);
             }
         }
-        return new ArrayList<>();
-    }
-
-    /**
-     * Extrahiert eine Folge aus einer Liste von Karten
-     * @param cards Die Liste an Karten
-     * @param lengthOfSequence Die Länge der Folge
-     * @return die extrahierte Folge
-     */
-    private List<Card> extractSequence(List<Card> cards, int lengthOfSequence) {
-        Card smallest = new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWELVE);
-
-        for (Card card : cards) {
-            if (card.number().isLess(smallest.number())) {
-                smallest = card;
-            }
-        }
-
-        // Folge ermitteln
-        List<Card> sequence = new ArrayList<>();
-        sequence.add(smallest);
-
-        for (int i = 0; i < cards.size(); i++) {
-            for (Card card : cards) {
-                if (smallest.number().isPrevTo(card.number())) {
-                    smallest = card;
-                    sequence.add(card);
-                    break;
-                }
-            }
-        }
-
-        if (sequence.size() >= lengthOfSequence) {
-            return sequence;
-        }
-
-        return new ArrayList<>();
-    }
-
-    /**
-     * Überprüft, ob alle Karten dieselbe Farbe haben
-     * @param cards Die Liste an Karten
-     * @return True, falls alle Karten dieselbe Farbe haben
-     */
-    private boolean checkSameColor(List<Card> cards) {
-        CardColor color = cards.get(0).color();
-
-        for (Card card : cards) {
-            if (card.color().equals(color)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -769,25 +398,46 @@ public class ServerGameRoom {
         }
     }
 
+    private void nextPlayer() {
+        currentPlayer = (currentPlayer + 1) % players.size();
+        if (players.get(currentPlayer).getOwnTurn() == Turn.SKIPPED) {
+            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
+            nextPlayer();
+        } else {
+            players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+        }
+    }
+
     /**
      * Wird ausgeführt, wenn eine Runde zu Ende ist.
      * Überprüft, ob das Spiel zu Ende ist und fügt die Punkte hinzu falls nicht.
      * Außerdem werden die Karten neu ausgeteilt.
      */
     private void roundOver() {
+        boolean gameOver = false;
+
         for (Player gameRoomPlayer : players) {
+            List<Card> hand = gameRoomPlayer.getHand();
+            int points = 0;
+
+            for (Card card : hand) {
+                points += card.getValue();
+            }
+
+            gameRoomPlayer.addPoints(points);
+
             if (gameRoomPlayer.getCurrentPhase() == Phase.TEN) {
-                updateStats(gameRoomPlayer.username);
-                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
-                return;
+                gameOver = true;
             }
         }
 
-        // TODO: Punkte der Handkarten zu Spielerkonto hinzufügen
-        // 1-9 = 5
-        // 10-12 = 10
-        // Skip = 15
-        // Joker = 20
+        if (gameOver) {
+            for (Player gameRoomPlayer : players) {
+                updateStats(gameRoomPlayer.username);
+            }
+
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+        }
 
         resetGame();
     }
@@ -800,6 +450,42 @@ public class ServerGameRoom {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.isBot) {
                 manager.updateStats(gameRoomPlayer.username, gameRoomPlayer.username.equals(winner), (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
+            }
+        }
+    }
+
+    private void checkForSkip(Card card, String userToSkip) {
+        if (card.type() == CardType.SKIP) {
+            Player playerToSkip = null;
+
+            for (Player p : players) {
+                if (p.username.equals(userToSkip)) {
+                    playerToSkip = p;
+                }
+
+                if (playerToSkip != null) {
+                    playerToSkip.updateOwnTurn(Turn.SKIPPED);
+                }
+            }
+        } else {
+            discardPile.push(card);
+        }
+    }
+
+    private void checkForRoundOver(Player player) {
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
+
+            nextPlayer();
+
+            sendNewGameState();
+
+            if (players.get(currentPlayer).isBot) {
+                Bot bot = (Bot) players.get(currentPlayer);
+
+                bot.doTurn();
             }
         }
     }

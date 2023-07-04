@@ -1,6 +1,8 @@
 package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
+import de.sep.gruppe04.objects.Bot;
+import de.sep.gruppe04.objects.Player;
 import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.*;
@@ -22,7 +24,7 @@ import java.util.logging.Level;
 
 public class Server {
     private static List<Lobby> lobbies = new ArrayList<>();
-    private static List<ServerGameRoom> gameRooms = new ArrayList<>();
+    private static final List<ServerGameRoom> gameRooms = new ArrayList<>();
 
     @ExcludeFromCoverage
     public static void main(String[] args) {
@@ -188,13 +190,33 @@ public class Server {
     }
 
     /**
-     * Setzt die Liste der offenen Lobbies zurück
-     * Aktuell nur für Testzwecke
+     * Setzt die Liste der offenen Lobbies zurück.
+     * Aktuell nur für Testzwecke.
      */
     public static void resetLobbies() {
         lobbies = new ArrayList<>();
     }
 
+    /**
+     * Erstellt einen neuen Spielraum anhand einer gegebenen Lobby
+     * @param lobby Die Lobby die zu einem Spielraum konvertiert werden soll
+     */
+    public static void createGameRoomFromLobby(Lobby lobby) {
+        String methodSource = "Server - createGameRoomFromLobby";
+
+        ServerGameRoom gameRoom = new ServerGameRoom(lobby.host, convertLobbyPlayersToGameRoomPlayers(lobby.getPlayer()));
+
+        gameRooms.add(gameRoom);
+        removeLobby(lobby.host);
+
+        Logger.log(Level.INFO, methodSource, "GameRoom von \"" + gameRoom.host + "\" hinzugefügt");
+    }
+
+    /**
+     * Gibt einen Spielraum für einen Host aus
+     * @param host Der Name des Hosts dem der Spielraum gehört
+     * @return Der Spielraum des Hosts (null, falls Host keinen Spielraum hat)
+     */
     public static ServerGameRoom getGameRoom(String host) {
         String methodSource = "Server - getGameRoom";
 
@@ -206,5 +228,24 @@ public class Server {
 
         Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" konnte nicht gefunden werden");
         return null;
+    }
+
+    /**
+     * Konvertiert eine Liste von Spielern einer Lobby zu einer Liste von Spielern eines Spielraums
+     * @param lobbyPlayers Die Liste der Lobby-Spieler
+     * @return Eine Liste mit Spielraum-Spielern
+     */
+    private static List<Player> convertLobbyPlayersToGameRoomPlayers(List<LobbyPlayer> lobbyPlayers) {
+        List<Player> players = new ArrayList<>();
+
+        for (LobbyPlayer lobbyPlayer : lobbyPlayers) {
+            if (lobbyPlayer.isBot()) {
+                players.add(new Bot(lobbyPlayer.username(), lobbyPlayer.isHard()));
+            } else {
+                players.add(new Player(lobbyPlayer.username(), false));
+            }
+        }
+
+        return players;
     }
 }
