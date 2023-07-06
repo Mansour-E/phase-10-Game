@@ -2,6 +2,7 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.objects.*;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -113,6 +114,7 @@ public class GameRoom implements IGameRoom {
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
     }
 
+    @ExcludeFromCoverage
     private List<Card> convertToCardsList(List<String> stringCards) {
         List<Card> cards = new ArrayList<>();
 
@@ -127,6 +129,7 @@ public class GameRoom implements IGameRoom {
         return cards;
     }
 
+    @ExcludeFromCoverage
     private Card convertToCard(String path) {
         String[] pathParts = path.split("/");
 

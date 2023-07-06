@@ -1,5 +1,8 @@
 package de.sep.gruppe04.implementations;
 
+import de.sep.gruppe04.phase10shared.objects.GameState;
+import de.sep.gruppe04.phase10shared.objects.Phase;
+import de.sep.gruppe04.phase10shared.objects.Turn;
 import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.utils.Logger;
@@ -9,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static de.sep.gruppe04.implementations.Queue.getQueueData;
@@ -131,5 +135,37 @@ class QueueTest {
         // Then
         assertEquals(newMessage, retrievedQueueData.get(username1)[1]);
         assertEquals(newMessage, retrievedQueueData.get(username2)[1]);
+    }
+
+    @Test
+    void addMessageWithGameState() {
+        // Testet, ob eine QueueMessage in queueData eingefügt werden kann, wenn es sich um eine Änderung eines GameStates handelt
+
+        // Given
+        String username1 = "username1";
+        String username2 = "username2";
+
+        GameState state1 = new GameState("host", "username1", "number/red/one", new ArrayList<>(), Turn.DRAW, new ArrayList<>(), new ArrayList<>(), Phase.ONE, 0);
+        GameState state2 = new GameState("host", "username2", "number/red/one", new ArrayList<>(), Turn.WAIT_FOR_TURN, new ArrayList<>(), new ArrayList<>(), Phase.ONE, 0);
+        GameState state3 = new GameState("host", "username1", "number/red/two", new ArrayList<>(), Turn.AFTER_DRAW, new ArrayList<>(), new ArrayList<>(), Phase.ONE, 0);
+        GameState state4 = new GameState("host", "username2", "number/red/two", new ArrayList<>(), Turn.WAIT_FOR_TURN, new ArrayList<>(), new ArrayList<>(), Phase.ONE, 0);
+
+        QueueMessage<?>[] queueMessage1 = new QueueMessage<?>[]{new QueueMessage<>(GAME_ROOM, GAME_STATE_CHANGED, state1)};
+        QueueMessage<?>[] queueMessage2 = new QueueMessage<?>[]{new QueueMessage<>(GAME_ROOM, GAME_STATE_CHANGED, state2)};
+        QueueMessage<?> newMessage1 = new QueueMessage<>(GAME_ROOM, GAME_STATE_CHANGED, state3);
+        QueueMessage<?> newMessage2 = new QueueMessage<>(GAME_ROOM, GAME_STATE_CHANGED, state4);
+        HashMap<String, QueueMessage<?>[]> retrievedQueueData = getQueueData();
+
+        retrievedQueueData.put(username1, queueMessage1);
+        retrievedQueueData.put(username2, queueMessage2);
+
+
+        // When
+        Queue.addMessage(newMessage1);
+        Queue.addMessage(newMessage2);
+
+        // Then
+        assertEquals(newMessage1, retrievedQueueData.get(username1)[1]);
+        assertEquals(newMessage2, retrievedQueueData.get(username2)[1]);
     }
 }

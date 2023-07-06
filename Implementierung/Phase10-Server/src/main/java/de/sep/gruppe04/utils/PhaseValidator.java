@@ -18,6 +18,10 @@ public class PhaseValidator {
      * @return True, falls die Karten der Phase entsprechen
      */
     public static boolean validatePhase(List<Card> cards, Phase phase) {
+        if (containsSkip(cards)) {
+            return false;
+        }
+
         return switch (phase) {
             case ONE -> checkPhaseOne(cards);
             case TWO -> checkPhaseTwo(cards);
@@ -63,7 +67,7 @@ public class PhaseValidator {
         if (triplet1.size() == tripletSize && triplet2.size() == tripletSize) {
             CardNumber[] numbersOfTriplets = new CardNumber[] {triplet1.get(0).number(), triplet2.get(0).number()};
             for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                if (!Arrays.asList(numbersOfTriplets).contains(card.number()) && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -107,7 +111,7 @@ public class PhaseValidator {
 
         if (triplet.size() == tripletSize && sequence.size() == sequenceSize) {
             for (Card card : cards) {
-                if (!card.number().equals(tripletNumber)) {
+                if (!card.number().equals(tripletNumber) && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -135,14 +139,14 @@ public class PhaseValidator {
         // Vierling suchen
         List<Card> quadruple = extractMultiple(cards, quadrupleSize);
 
-        // Alle Karten außer dem Drilling betrachten
+        // Alle Karten außer dem Vierling betrachten
         for (Card card : quadruple) {
             cards.remove(card);
         }
 
         List<Card> sequence = extractSequence(cards, sequenceSize);
 
-        // Restliche Karten müssen Wert des Drillings haben
+        // Restliche Karten müssen Wert des Vierlings haben
         for (Card card : sequence) {
             cards.remove(card);
         }
@@ -151,7 +155,7 @@ public class PhaseValidator {
 
         if (quadruple.size() == quadrupleSize && sequence.size() == sequenceSize) {
             for (Card card : cards) {
-                if (!card.number().equals(quadrupleNumber)) {
+                if (!card.number().equals(quadrupleNumber) && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -247,7 +251,7 @@ public class PhaseValidator {
         if (quadruple1.size() == quadrupleSize && quadruple2.size() == quadrupleSize) {
             CardNumber[] numbersOfQuadruples = new CardNumber[] {quadruple1.get(0).number(), quadruple2.get(0).number()};
             for (Card card : cards) {
-                if (!Arrays.asList(numbersOfQuadruples).contains(card.number())) {
+                if (!Arrays.asList(numbersOfQuadruples).contains(card.number()) && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -304,9 +308,9 @@ public class PhaseValidator {
 
         // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
         if (tuple.size() == tupleSize && quintuple.size() == quintupleSize) {
-            CardNumber[] numbersOfTriplets = new CardNumber[] {tuple.get(0).number(), quintuple.get(0).number()};
+            CardNumber[] numbersOfMultiples = new CardNumber[] {tuple.get(0).number(), quintuple.get(0).number()};
             for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                if (!Arrays.asList(numbersOfMultiples).contains(card.number())  && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -347,9 +351,9 @@ public class PhaseValidator {
 
         // Überprüfen, ob alle anderen Karten einen der beiden Werte haben
         if (triplet.size() == tripletSize && quintuple.size() == quintupleSize) {
-            CardNumber[] numbersOfTriplets = new CardNumber[] {triplet.get(0).number(), quintuple.get(0).number()};
+            CardNumber[] numbersOfMultiples = new CardNumber[] {triplet.get(0).number(), quintuple.get(0).number()};
             for (Card card : cards) {
-                if (!Arrays.asList(numbersOfTriplets).contains(card.number())) {
+                if (!Arrays.asList(numbersOfMultiples).contains(card.number()) && !card.type().equals(CardType.JOKER)) {
                     return false;
                 }
             }
@@ -372,6 +376,12 @@ public class PhaseValidator {
 
             if (cardsWithSameNumber.size() >= multiple) {
                 return cardsWithSameNumber.subList(0, multiple);
+            } else {
+                List<Card> cardsWithSameNumberWithJoker = cards.stream().filter(card -> card.number().equals(n) || card.type().equals(CardType.JOKER)).toList();
+
+                if (cardsWithSameNumberWithJoker.size() >= multiple) {
+                    return cardsWithSameNumber.subList(0, multiple);
+                }
             }
         }
         return new ArrayList<>();
@@ -384,6 +394,7 @@ public class PhaseValidator {
      * @return die extrahierte Folge
      */
     private static List<Card> extractSequence(List<Card> cards, int lengthOfSequence) {
+        // TODO: JOKER einbauen
         Card smallest = new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWELVE);
 
         for (Card card : cards) {
@@ -422,11 +433,21 @@ public class PhaseValidator {
         CardColor color = cards.get(0).color();
 
         for (Card card : cards) {
-            if (card.color().equals(color)) {
+            if (!card.color().equals(color) || !card.type().equals(CardType.JOKER)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static boolean containsSkip(List<Card> cards) {
+        for (Card card : cards) {
+            if (card.type().equals(CardType.SKIP)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

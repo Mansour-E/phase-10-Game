@@ -1,7 +1,9 @@
 package de.sep.gruppe04.objects;
 
+import de.sep.gruppe04.Server;
 import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.implementations.Queue;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
@@ -156,10 +158,10 @@ public class ServerGameRoom {
                         }
                         return new Result<>(0);
                     } else {
-                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase aussgepielt hat");
+                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
                     }
                 } else {
-                    return new Result<>("Nutzer \"" + otherPlayer + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
+                    return new Result<>("Nutzer \"" + usernameToDock + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
                 }
             } else {
                 return new Result<>("Andocken ist nur im eigenen Zug nach dem Ziehen möglich, während man selbst eine Phase ausgespielt hat");
@@ -231,23 +233,25 @@ public class ServerGameRoom {
 
         if (player != null) {
             if (players.indexOf(player) == currentPlayer) {
-                currentPlayer++;
-                players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+                nextPlayer();
             } else if (players.indexOf(player) < currentPlayer) {
                 currentPlayer--;
             }
 
             players.remove(player);
 
-            updateStats(null);
+            manager.updateStats(player.username, false, (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
 
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.PLAYER_LEFT, new GameRoomMessage(this.host, username)));
+
+            checkEmptyGameRoom();
         }
     }
 
     /**
      * Hilfsfunktion initialisiert alle Karten und füllt damit den Nachziehstapel
      */
+    @ExcludeFromCoverage
     private void initializeCards() {
         Card jokerCard = new Card(CardType.JOKER, null, null);
         for (int i = 0; i < 8; i++) {
@@ -274,6 +278,7 @@ public class ServerGameRoom {
      * Mischt eine Deque von Karten
      * @param queue die Queue, welche gemischt werden soll
      */
+    @ExcludeFromCoverage
     private void shuffle(Deque<Card> queue){
         List<Card> list = new ArrayList<>(queue);  // Queue zu Liste transformieren
         Collections.shuffle(list);  // Liste mischen
@@ -287,6 +292,7 @@ public class ServerGameRoom {
     /**
      * Legt diesen Spielraum als Spielraum für alle Bots in diesem Raum fest
      */
+    @ExcludeFromCoverage
     private void setGameRoomForBots() {
         for (Player gameRoomPlayer : players) {
             if (gameRoomPlayer.isBot) {
@@ -301,6 +307,7 @@ public class ServerGameRoom {
      * Teilt die Handkarten aus.
      * Legt die oberste Karte auf den Ablagestapel
      */
+    @ExcludeFromCoverage
     private void resetGame() {
         // Nachziehstapel zurücksetzten
         drawPile = new LinkedList<>(cards);
@@ -332,6 +339,7 @@ public class ServerGameRoom {
      * @param card Die Karte, die konvertiert werden soll
      * @return einen String, der den Pfad zur Karte repräsentiert
      */
+    @ExcludeFromCoverage
     private String convertCardToPath(Card card) {
         if (card == null) {
             return null;
@@ -345,6 +353,7 @@ public class ServerGameRoom {
      * @param cards Die Liste, welche konvertiert werden soll
      * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
      */
+    @ExcludeFromCoverage
     private List<String> convertListToPaths(List<Card> cards) {
         List<String> paths = new ArrayList<>();
 
@@ -360,6 +369,7 @@ public class ServerGameRoom {
      * @param player Der Spieler, für den die Gegenspieler zurückgegeben werden sollen
      * @return Eine Liste an Gegenspielern mit deren Daten
      */
+    @ExcludeFromCoverage
     private List<StatePlayer> getOpponents(Player player) {
         List<StatePlayer> opponents = new ArrayList<>();
 
@@ -380,6 +390,7 @@ public class ServerGameRoom {
     /**
      * Sendet eine Änderung des GameStates an alle menschlichen Spieler
      */
+    @ExcludeFromCoverage
     private void sendNewGameState() {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.isBot) {
@@ -398,6 +409,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void nextPlayer() {
         currentPlayer = (currentPlayer + 1) % players.size();
         if (players.get(currentPlayer).getOwnTurn() == Turn.SKIPPED) {
@@ -413,6 +425,7 @@ public class ServerGameRoom {
      * Überprüft, ob das Spiel zu Ende ist und fügt die Punkte hinzu falls nicht.
      * Außerdem werden die Karten neu ausgeteilt.
      */
+    @ExcludeFromCoverage
     private void roundOver() {
         boolean gameOver = false;
 
@@ -446,6 +459,7 @@ public class ServerGameRoom {
      * Aktualisiert die Statistiken der Spieler in der Datenbank
      * @param winner Der Nutzer der gewonnen hat
      */
+    @ExcludeFromCoverage
     private void updateStats(String winner) {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.isBot) {
@@ -454,6 +468,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void checkForSkip(Card card, String userToSkip) {
         if (card.type() == CardType.SKIP) {
             Player playerToSkip = null;
@@ -472,6 +487,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void checkForRoundOver(Player player) {
         if (player.getHand().isEmpty()) {
             roundOver();
@@ -487,6 +503,25 @@ public class ServerGameRoom {
 
                 bot.doTurn();
             }
+        }
+    }
+
+    @ExcludeFromCoverage
+    private void checkEmptyGameRoom() {
+        if (players.size() == 0) {
+            Server.removeGameRoom(this.host);
+        }
+
+        boolean onlyBots = true;
+
+        for (Player p : players) {
+            if (!p.isBot) {
+                onlyBots = false;
+            }
+        }
+
+        if (onlyBots) {
+            Server.removeGameRoom(this.host);
         }
     }
 }

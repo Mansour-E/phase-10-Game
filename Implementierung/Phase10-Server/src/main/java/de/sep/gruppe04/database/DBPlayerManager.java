@@ -1,5 +1,6 @@
 package de.sep.gruppe04.database;
 
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Stat;
 import de.sep.gruppe04.utils.Hashing;
