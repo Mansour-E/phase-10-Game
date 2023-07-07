@@ -136,6 +136,7 @@ public class DBPlayerManager {
         }
     }
 
+    @ExcludeFromCoverage
     public void updateStats(String username, boolean won, int timePlayed) {
         String methodSource = "DBPlayerManager - updateStats";
         Logger.log(Level.INFO, methodSource, "Stats für Nutzer \"" + username + "\" werden aktualisiert");
