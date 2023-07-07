@@ -1,6 +1,5 @@
 package de.sep.gruppe04.objects;
 
-public class Bot extends Player{
 import de.sep.gruppe04.phase10shared.objects.Phase;
 
 import java.util.ArrayList;
