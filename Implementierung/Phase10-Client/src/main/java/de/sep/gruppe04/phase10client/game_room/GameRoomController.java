@@ -13,8 +13,11 @@ import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -28,11 +31,94 @@ public class GameRoomController {
     public TextArea chatArea;
     @FXML
     public Label ownNameLabel;
+
+    //Spieler1
+    public Button player1Phase1DockUp;
+    public Button player1Phase1DockDown;
+    public Button player1Phase2DockUp;
+    public Button player1Phase2DockDown;
+    public Button player1Phase1;
+    public Button player1Phase2;
+    public Label player1HandCards;
+
+    //Spieler2
+
+    public Button player2Phase1DockUp;
+    public Button player2Phase1DockDown;
+    public Button player2Phase2DockUp;
+    public Button player2Phase2DockDown;
+    public Button player2Phase1;
+    public Button player2Phase2;
+    public Label player2HandCards;
+
+
+    //Spieler3
+
+    public Button player3Phase1DockUp;
+    public Button player3Phase1DockDown;
+    public Button player3Phase2DockUp;
+    public Button player3Phase2DockDown;
+    public Button player3Phase1;
+    public Button player3Phase2;
+    public Label player3HandCards;
+
+
+    //Spieler4
+
+    public Button player4Phase1DockUp;
+    public Button player4Phase1DockDown;
+    public Button player4Phase2DockUp;
+    public Button player4Phase2DockDown;
+    public Button player4Phase1;
+    public Button player4Phase2;
+    public Label player4HandCards;
+
+
+    //Spieler5
+
+    public Button player5Phase1DockUp;
+    public Button player5Phase1DockDown;
+    public Button player5Phase2DockUp;
+    public Button player5Phase2DockDown;
+
+    public Button player5Phase1;
+    public Button player5Phase2;
+    public Label player5HandCards;
+
+    //Handkarten und Host
+
+    public HBox hostPhase1;
+    public HBox hostPhase2;
+
+    public ImageView card0;
+    public ImageView card1;
+    public ImageView card2;
+    public ImageView card3;
+    public ImageView card4;
+    public ImageView card5;
+    public ImageView card6;
+    public ImageView card7;
+    public ImageView card8;
+    public ImageView card9;
+    public ImageView card10;
+
+
+    //drawPile
+
+    public Button drawPileDraw;
+
+    //discardPile
+
+    public Button discardPileToImage;
+
+    public Button discardPileDraw;
+
+
     Turn ownTurn = Turn.WAIT_FOR_TURN;
 
     @FXML
     protected void initialize() {
-        // Titel-Text setzten
+        // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
         // Name setzten
@@ -52,7 +138,6 @@ public class GameRoomController {
 
     /**
      * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
-     *
      * @param newGameState Der neue Zustand des Spiels
      */
     @ExcludeFromCoverage
@@ -68,8 +153,7 @@ public class GameRoomController {
     }
 
     /**
-     * Ein Spieler aht das Spiel verlassen und muss lokal entfernt werden
-     *
+     * Ein Spieler hat das Spiel verlassen und muss lokal entfernt werden
      * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
      */
     @ExcludeFromCoverage
@@ -83,7 +167,6 @@ public class GameRoomController {
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
-     *
      * @param message Nachricht, welche Host und Gewinner enthält
      */
     @ExcludeFromCoverage
@@ -97,7 +180,6 @@ public class GameRoomController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
-     *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
     @ExcludeFromCoverage
