@@ -574,4 +574,13 @@ public class ServerGameRoom {
             Server.removeGameRoom(this.host);
         }
     }
+
+    public Card getTopCardFromDiscardPile() {
+        return discardPile.peek();
+    }
+
+    public List<Player> getPlayers() {
+        return players;
+    }
+
 }

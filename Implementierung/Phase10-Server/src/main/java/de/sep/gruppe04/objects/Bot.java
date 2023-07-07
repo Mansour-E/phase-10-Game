@@ -1,13 +1,9 @@
 package de.sep.gruppe04.objects;
 
-import de.sep.gruppe04.implementations.GameRoom;
-import de.sep.gruppe04.phase10shared.objects.GameState;
 import de.sep.gruppe04.phase10shared.objects.Phase;
-import de.sep.gruppe04.phase10shared.objects.StatePlayer;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CancellationException;
 
 import static de.sep.gruppe04.objects.CardColor.*;
 
@@ -39,60 +35,48 @@ public class Bot extends Player {
      */
     public void doTurn() {
 
-        List<Card> hand = Player.getHand(username);
-        List<Card> ownPhase = Player.getPhase(username);
-        Phase currentPhase = Player.getCurrentPhase(username);
+        List<Card> hand = this.getHand();
+        List ownPhase = this.getPhase();
+        Phase currentPhase = this.getCurrentPhase();
 
         // falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
         if (!ownPhase.isEmpty()) {
-            ServerGameRoom.drawCard(username, false);
+            gameRoom.drawCard(username, false);
             tryToDock();
-            ServerGameRoom.discardCard(username, hand.get(0));
+            gameRoom.discardCard(username, hand.get(0), null);
         }
         // sonst betrachte auch Ablagestapel und versuche, Phase auszuspielen
         else {
             switch (currentPhase) {
-                case ONE -> doTurnONE(hand);
-                case TWO -> doTurnTWO(hand);
-                case THREE -> doTurnTHREE(hand);
-                case FOUR -> doTurnFOUR(hand);
-                case FIVE -> doTurnFIVE(hand);
-                case SIX -> doTurnSIX(hand);
-                case SEVEN -> doTurnSEVEN(hand);
-                case EIGHT -> doTurnEIGHT(hand);
-                case NINE -> doTurnNINE(hand);
-                case TEN -> doTurnTEN(hand);
+                case ONE -> doTurnMultipleMultiple(hand, 3, 3);
+                case TWO -> doTurnMultipleSequence(hand, 3, 4);
+                case THREE -> doTurnMultipleSequence(hand, 4, 4);
+                case FOUR -> doTurnSequence(hand, 7);
+                case FIVE -> doTurnSequence(hand, 8);
+                case SIX -> doTurnSequence(hand, 9);
+                case SEVEN -> doTurnMultipleMultiple(hand, 4, 4);
+                case EIGHT -> doTurnSameColor(hand, 7);
+                case NINE -> doTurnMultipleMultiple(hand, 5, 2);
+                case TEN -> doTurnMultipleMultiple(hand, 5, 3);
             }
         }
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phase 1 aus (zwei Drillinge)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnONE(List<Card> hand) {
-        // wie TEN
-    }
-
-    /**
-     * Fuehrt einen Zug angepasst auf Phase 2 aus (1 Drilling + 1 Viererfolge)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnTWO(List<Card> hand) {
-        // wie THREE
-    }
-
-    /**
      * Fuehrt einen Zug angepasst auf Phase 3 aus (1 Vierling + 1 Viererfolge)
      * @param hand Die Handkarten des Bots
+     * @param multipleCount Die geforderte Anzahl des ersten Viellings
+     * @param sequenceLength Die geforderte Laenge der Folge
      */
-    private void doTurnTHREE(List<Card> hand) {
+    private void doTurnMultipleSequence(List<Card> hand, int multipleCount, int sequenceLength) {
 
         List<Card> multiple = null;
         List<Card> sequence = null;
 
+        List<List<Card>> phase = null;
+
         // Viellinge finden
-        for (int i = 4; i > 0; i--) {
+        for (int i = multipleCount; i > 0; i--) {
             if (!extractMultiple(hand, i).isEmpty()) {
                 multiple = extractMultiple(hand, i);
             }
@@ -102,32 +86,33 @@ public class Bot extends Player {
             hand.remove(card);
         }
 
-        for (int i = 4; i > 0; i--) {
+        for (int i = sequenceLength; i > 0; i--) {
             if (!extractSequence(hand, i).isEmpty()) {
                 sequence = extractSequence(hand, i);
             }
         }
 
         // Ausspielen, falls Phase bereits vollstaendig
-        if (multiple.size() == 4 && sequence.size() == 4) {
-            ServerGameRoom.drawCard(username, false);
-            ServerGameRoom.playPhase(username, multiple);
-            ServerGameRoom.playPhase(username, sequence); // ggf Liste anhaengen falls erforderlich
+        if (multiple.size() == multipleCount && sequence.size() == sequenceLength) {
+            gameRoom.drawCard(username, false);
+            phase.add(multiple);
+            phase.add(sequence);
+            gameRoom.playPhase(username, phase);
             tryToDock();
-            ServerGameRoom.discardCard(username, hand.get(0));
+            discard();
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-            if ((multiple.size() < 4 && multiple.get(0).number() == discardPile.number())
-                || ((sequence.size() < 4 && (sequence.get(0).number().isSuccTo(discardPile.number()) ||
-                    sequence.get(sequence.size()-1).number().isPrevTo(discardPile.number()))))) {
-                ServerGameRoom.drawCard(username, true);
+            if ((multiple.size() < 4 && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
+                || ((sequence.size() < 4 && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
+                    sequence.get(sequence.size()-1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number()))))) {
+                gameRoom.drawCard(username, true);
             } else {
-                ServerGameRoom.drawCard(username, false);
+                gameRoom.drawCard(username, false);
             }
 
             // Handkarten aktualisieren
-            hand = Player.updateHand();
+            hand = this.getHand();
 
             // Viellinge finden
             for (int i = 4; i > 0; i--) {
@@ -148,10 +133,11 @@ public class Bot extends Player {
 
             // falls passende Karte gezogen, Phase ausspielen
             if (multiple.size() == 4 && sequence.size() == 4) {
-                ServerGameRoom.playPhase(username, multiple);
-                ServerGameRoom.playPhase(username, sequence); // ggf Liste anhaengen falls erforderlich
+                phase.add(multiple);
+                phase.add(sequence);
+                gameRoom.playPhase(username, phase);
                 tryToDock();
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
             // sonst Karte abwerfen
             else {
@@ -159,7 +145,7 @@ public class Bot extends Player {
                     hand.remove(card);
                 }
                 // kein Anlegen, da Phase noch nicht ausgespielt
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
         }
 
@@ -168,58 +154,48 @@ public class Bot extends Player {
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phase 4 aus (1 Siebenerfolge)
+     * Fuehrt einen Zug angepasst auf Phasen mit einer Zahlenfolge durch
      * @param hand Die Handkarten des Bots
+     * @param sequenceLength Die geforderte Laenge der Folge
      */
-    private void doTurnFOUR(List<Card> hand) {
-        // wie SIX
-    }
+    private void doTurnSequence(List<Card> hand, int sequenceLength) {
 
-    /**
-     * Fuehrt einen Zug angepasst auf Phase 5 aus (1 Achterfolge)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnFIVE(List<Card> hand) {
-        // wie SIX
-    }
+        List<Card> longestSequence;
 
-    /**
-     * Fuehrt einen Zug angepasst auf Phase 6 aus (1 Neunerfolge)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnSIX(List<Card> hand) {
-
-            List<Card> longestSequence;
+        List<List<Card>> phase = null;
 
             // Karte ziehen:
             // bestimme laengste Sequenz, falls Leange der Phase entspricht, lege sie aus
             // falls oberste Karte auf Ablagestapel an die unvollstaendige Sequenz passt, ziehe diese
             // sonst ziehe vom Aufnahmestapel
-            for (int i = 9; i > 0; i--) {
+            for (int i = sequenceLength; i > 0; i--) {
                 longestSequence = extractSequence(hand, i);
                 if (!longestSequence.isEmpty()) {
-                    if (longestSequence.size() == 9) {
-                        ServerGameRoom.drawCard(username, false);
-                        ServerGameRoom.playPhase(username, longestSequence);
+                    if (longestSequence.size() == sequenceLength) {
+                        gameRoom.drawCard(username, false);
+                        phase.add(longestSequence);
+                        gameRoom.playPhase(username, phase);
                         tryToDock();
-                        ServerGameRoom.discardCard(username, hand.get(0));
+                        discard();
                         break;
                     } else {
-                        if (longestSequence.get(0).number().isSuccTo(discardPile.number()) || longestSequence.get(longestSequence.size() - 1).number().isPrevTo(discardPile.number())) {
-                            ServerGameRoom.drawCard(username, true);
+                        if (longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
+                                longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())) {
+                            gameRoom.drawCard(username, true);
                         } else {
-                            ServerGameRoom.drawCard(username, false); // warten?
+                            gameRoom.drawCard(username, false); // warten?
                         }
 
                         // Handkarten aktualisieren
-                        hand = Player.updateHand();
+                        hand = this.getHand();
 
                         // falls aufgenommene Karte die Folge vervollstaendigt, spiele sie aus
-                        longestSequence = extractSequence(hand, 9);
+                        longestSequence = extractSequence(hand, sequenceLength);
                         if (!longestSequence.isEmpty()) {
-                            ServerGameRoom.playPhase(username, longestSequence);
+                            phase.add(longestSequence);
+                            gameRoom.playPhase(username, phase);
                             tryToDock();
-                            ServerGameRoom.discardCard(username, hand.get(0));
+                            discard();
                             break;
                         }
                         // sonst Karte abwerfen
@@ -229,57 +205,54 @@ public class Bot extends Player {
                                 hand.remove(card);
                             }
                             // kein Anlegen, da Phase noch nicht ausgespielt
-                            ServerGameRoom.discardCard(username, hand.get(0));
+                            discard();
                             break;
                         }
                     }
                 }
-                hand = Player.getHand(username);
+                hand = this.getHand();
             }
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phase 7 aus (2 Vierlinge)
+     * Fuehrt einen Zug angepasst auf Phasen mit Karten einer Farbe durch
      * @param hand Die Handkarten des Bots
+     * @param colorCount Die geforderte Anzahl der Karten einer Farbe
      */
-    private void doTurnSEVEN(List<Card> hand) {
-        // wie TEN
-    }
-
-    /**
-     * Fuehrt einen Zug angepasst auf Phase 8 aus (7 Karten einer Farbe)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnEIGHT(List<Card> hand) {
+    private void doTurnSameColor(List<Card> hand, int colorCount) {
 
         // ermittle die meisten Karten einer Farbe auf der Hand
         List<Card> mostCardsOfSameColor = extractColor(hand);
 
+        List<List<Card>> phase = null;
+
         // Ausspielen, falls Phase bereits vollstaendig
-        if (mostCardsOfSameColor.size() >= 7) {
-            ServerGameRoom.drawCard(username, false);
-            ServerGameRoom.playPhase(username, mostCardsOfSameColor.subList(0, 6));
+        if (mostCardsOfSameColor.size() >= colorCount) {
+            gameRoom.drawCard(username, false);
+            phase.add(mostCardsOfSameColor.subList(0, colorCount - 1));
+            gameRoom.playPhase(username, phase);
             tryToDock();
-            ServerGameRoom.discardCard(username, hand.get(0));
+            discard();
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
-            if (mostCardsOfSameColor.get(0).color() == discardPile.color()) {
-                ServerGameRoom.drawCard(username, true);
+            if (mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color()) {
+                gameRoom.drawCard(username, true);
             }
             else {
-                ServerGameRoom.drawCard(username, false);
+                gameRoom.drawCard(username, false);
             }
 
             // Handkarten aktualisieren
-            hand = Player.updateHand();
+            hand = this.getHand();
             mostCardsOfSameColor = extractColor(hand);
 
             // falls passende Karte gezogen, Phase ausspielen
-            if (mostCardsOfSameColor.size() >= 7) {
-                ServerGameRoom.playPhase(username, mostCardsOfSameColor.subList(0, 6));
+            if (mostCardsOfSameColor.size() >= colorCount) {
+                phase.add(mostCardsOfSameColor.subList(0, colorCount - 1));
+                gameRoom.playPhase(username, phase);
                 tryToDock();
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
             // sonst Karte abwerfen
             else {
@@ -288,30 +261,26 @@ public class Bot extends Player {
                     hand.remove(card);
                 }
                 // kein Anlegen, da Phase noch nicht ausgespielt
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
         }
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phase 9 aus (1 Fuenfling + 1 Zwilling)
+     * Fuehrt einen Zug angepasst auf Phasen mit zwei Viellingen durch (1, 9, 10)
      * @param hand Die Handkarten des Bots
+     * @param multiple1 Die geforderte Anzahl des ersten Viellings
+     * @param multiple2 Die geforderte Anzahl des zweiten Viellings
      */
-    private void doTurnNINE(List<Card> hand) {
-        // wie TEN
-    }
-
-    /**
-     * Fuehrt einen Zug angepasst auf Phase 10 aus (1 Fuenfling + 1 Drilling)
-     * @param hand Die Handkarten des Bots
-     */
-    private void doTurnTEN(List<Card> hand) {
+    private void doTurnMultipleMultiple(List<Card> hand, int multiple1, int multiple2) {
 
         List<Card> bigMultiple = null;
         List<Card> smallMultiple = null;
 
+        List<List<Card>> phase = null;
+
         // Viellinge finden
-        for (int i = 5; i > 0; i--) {
+        for (int i = multiple1; i > 0; i--) {
             if (!extractMultiple(hand, i).isEmpty()) {
                 bigMultiple = extractMultiple(hand, i);
             }
@@ -321,34 +290,35 @@ public class Bot extends Player {
             hand.remove(card);
         }
 
-        for (int i = 3; i > 0; i--) {
+        for (int i = multiple2; i > 0; i--) {
             if (!extractMultiple(hand, i).isEmpty()) {
                 smallMultiple = extractMultiple(hand, i);
             }
         }
 
         // Ausspielen, falls Phase bereits vollstaendig
-        if (bigMultiple.size() == 5 && smallMultiple.size() == 3) {
-            ServerGameRoom.drawCard(username, false);
-            ServerGameRoom.playPhase(username, bigMultiple);
-            ServerGameRoom.playPhase(username, smallMultiple); // ggf Liste anhaengen falls erforderlich
+        if (bigMultiple.size() == multiple1 && smallMultiple.size() == multiple2) {
+            gameRoom.drawCard(username, false);
+            phase.add(bigMultiple);
+            phase.add(smallMultiple);
+            gameRoom.playPhase(username, phase);
             tryToDock();
-            ServerGameRoom.discardCard(username, hand.get(0));
+            discard();
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-            if ((bigMultiple.size() < 5 && bigMultiple.get(0).number() == discardPile.number()) ||
-                    (smallMultiple.size() < 3 && smallMultiple.get(0).number() == discardPile.number())) {
-                ServerGameRoom.drawCard(username, true);
+            if ((bigMultiple.size() < 5 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()) ||
+                    (smallMultiple.size() < 3 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())) {
+                gameRoom.drawCard(username, true);
             } else {
-                ServerGameRoom.drawCard(username, false);
+                gameRoom.drawCard(username, false);
             }
 
             // Handkarten aktualisieren
-            hand = Player.updateHand();
+            hand = this.getHand();
 
             // Viellinge finden
-            for (int i = 5; i > 0; i--) {
+            for (int i = multiple1; i > 0; i--) {
                 if (!extractMultiple(hand, i).isEmpty()) {
                     bigMultiple = extractMultiple(hand, i);
                 }
@@ -358,7 +328,7 @@ public class Bot extends Player {
                 hand.remove(card);
             }
 
-            for (int i = 3; i > 0; i--) {
+            for (int i = multiple2; i > 0; i--) {
                 if (!extractMultiple(hand, i).isEmpty()) {
                     smallMultiple = extractMultiple(hand, i);
                 }
@@ -366,10 +336,11 @@ public class Bot extends Player {
 
             // falls passende Karte gezogen, Phase ausspielen
             if (bigMultiple.size() == 5 && smallMultiple.size() == 3) {
-                ServerGameRoom.playPhase(username, bigMultiple);
-                ServerGameRoom.playPhase(username, smallMultiple); // ggf Liste anhaengen falls erforderlich
+                phase.add(bigMultiple);
+                phase.add(smallMultiple);
+                gameRoom.playPhase(username, phase);
                 tryToDock();
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
             // sonst Karte abwerfen
             else {
@@ -377,7 +348,7 @@ public class Bot extends Player {
                     hand.remove(card);
                 }
                 // kein Anlegen, da Phase noch nicht ausgespielt
-                ServerGameRoom.discardCard(username, hand.get(0));
+                discard();
             }
         }
 
@@ -460,23 +431,58 @@ public class Bot extends Player {
     }
 
     /**
+     * Wirft die Karte mit Index 0 ab und waehlt ggf. einen Spieler aus, falls es sich um eine "Aussetzen"-Karte handelt
+     */
+    private void discard() {
+        List<Player> players = gameRoom.getPlayers();
+
+        if (this.getHand().get(0).type() == CardType.SKIP) {
+            // falls ein SPieler bereits eine Phase ausgelegt hat, waehle diesen als Ziel
+            for (Player p : players) {
+                if (p.getPhase() != null && p.username != this.username) {
+                    gameRoom.discardCard(username, this.getHand().get(0), p.username);
+                }
+            }
+            // sonst waehle zufaelligen Spieler als Ziel aus
+            boolean running = true;
+            while (running) {
+                int random = (int) Math.random() * players.size();
+                if (players.get(random).username != this.username) {
+                    running = false;
+                    gameRoom.discardCard(username, this.getHand().get(0), players.get(random).username);
+                }
+            }
+        }
+        else {
+            gameRoom.discardCard(username, this.getHand().get(0), null);
+        }
+    }
+
+
+    /**
      * Versucht, verbliebene Handkarten an bereits ausgelegte Phasen anzulegen
      * Laueft ggf. solange, bis nur noch eine Karte auf der Hand verbleibt
      */
     private void tryToDock() {
-        List<Card> hand = Player.getHand(username);
+        List<Card> hand = this.getHand();
 
         for (Card c : hand) {
             if (hand.size() == 1) {
                 break;
             }
-            // versuchen, an eigene Phase anzulegen
-            if (ServerGameRoom.dockCard(username, c, username)) {
-                continue;
-            }
-            // versuchen, an die Phasen der anderen Spieler anzulegen
-            for (Player p : ServerGameRoom.getPlayerList()) {
-                if (ServerGameRoom.dockCard(username, c, p)) {
+
+            // versuchen, an die Phasen aller Spieler anzulegen
+            for (Player p : gameRoom.getPlayers()) {
+                if (gameRoom.dockCard(username, c, p.username, true, true).isSuccess()) {
+                    break;
+                }
+                else if (gameRoom.dockCard(username, c, p.username, true, false).isSuccess()) {
+                    break;
+                }
+                else if (gameRoom.dockCard(username, c, p.username, false, true).isSuccess()) {
+                    break;
+                }
+                else if (gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
                     break;
                 }
             }
