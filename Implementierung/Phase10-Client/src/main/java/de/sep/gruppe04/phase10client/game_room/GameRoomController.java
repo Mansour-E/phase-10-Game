@@ -16,6 +16,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -83,6 +85,23 @@ public class GameRoomController {
     public Button player5Phase2;
     public Label player5HandCards;
 
+    //Handkarten und Host
+
+    public HBox hostPhase1;
+    public HBox hostPhase2;
+
+    public ImageView card0;
+    public ImageView card1;
+    public ImageView card2;
+    public ImageView card3;
+    public ImageView card4;
+    public ImageView card5;
+    public ImageView card6;
+    public ImageView card7;
+    public ImageView card8;
+    public ImageView card9;
+    public ImageView card10;
+
 
     //drawPile
 
@@ -101,7 +120,7 @@ public class GameRoomController {
 
     @FXML
     protected void initialize() {
-        // Titel-Text setzten
+        // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
         // Name setzten
