@@ -1,35 +1,36 @@
 package de.sep.gruppe04.objects;
 
+import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.implementations.Queue;
+import de.sep.gruppe04.phase10shared.objects.Phase;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Turn;
-import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
-import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 import de.sep.gruppe04.utils.PhaseValidator;
 import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import static de.sep.gruppe04.objects.AppendType.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.times;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 public class ServerGameRoomTest {
     // TODO: QueueMessages überprüfen
 
+    private static DBPlayerManager dbPlayerManagerMocked;
     private static MockedStatic<Logger> loggerMockedStatic;
     private static MockedStatic<PhaseValidator> phaseValidatorMockedStatic;
     private static MockedStatic<Queue> queueMockedStatic;
 
     @BeforeAll
     public static void setup() {
+        dbPlayerManagerMocked = mock(DBPlayerManager.class);
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
@@ -50,16 +51,76 @@ public class ServerGameRoomTest {
         queueMockedStatic.close();
     }
 
-    @Test
-    void drawCardValidFromDrawPile() {
-        // Given
+    private static List<List<Card>> createPhase() {
+        List<Card> phasePart1 = new ArrayList<>();
+        List<Card> phasePart2 = new ArrayList<>();
+        phasePart1.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
+        phasePart1.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
+        phasePart1.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
+        phasePart2.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
+        phasePart2.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
+        phasePart2.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+
+        return List.of(phasePart1, phasePart2);
+    }
+
+    private static List<Card> createPhaseHand(boolean withOther) {
+        List<Card> hand = new ArrayList<>();
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
+        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+
+        if (withOther) {
+            hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
+        }
+
+        return hand;
+    }
+
+    private static Player createDrawingPlayer() {
         Player player = new Player("user", false);
         player.updateOwnTurn(Turn.DRAW);
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
+        return player;
+    }
 
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+    private static Player createPlayerAfterDraw() {
+        Player player = new Player("user", false);
+        player.updateOwnTurn(Turn.AFTER_DRAW);
+
+        return player;
+    }
+
+    private static Player createWaitingPlayer() {
+        Player player = new Player("otherUser", false);
+        player.updateOwnTurn(Turn.WAIT_FOR_TURN);
+
+        return player;
+    }
+
+    private static ServerGameRoom createGameRoom(Player... player) {
+        List<Player> players = new ArrayList<>(Arrays.asList(player));
+
+        return new ServerGameRoom("host", players, dbPlayerManagerMocked);
+    }
+
+    private static void checkDock(Player player, Player otherPlayer, int hand, int phase1part1, int phase1part2, int phase2part1, int phase2part2) {
+        assertEquals(hand, player.getHand().size());
+        assertEquals(phase1part1, player.getPhase().get(0).size());
+        assertEquals(phase1part2, player.getPhase().get(1).size());
+        assertEquals(phase2part1, otherPlayer.getPhase().get(0).size());
+        assertEquals(phase2part2, otherPlayer.getPhase().get(1).size());
+    }
+
+    @Test
+    void drawCardValidFromDrawPile() {
+        // Given
+        Player player = createDrawingPlayer();
+
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> drawResult = gameRoom.drawCard("user", false);
@@ -72,13 +133,9 @@ public class ServerGameRoomTest {
     @Test
     void drawCardValidFromDiscardPile() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createDrawingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> drawResult = gameRoom.drawCard("user", true);
@@ -91,13 +148,9 @@ public class ServerGameRoomTest {
     @Test
     void drawCardNoUser() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createDrawingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> drawResult = gameRoom.drawCard("otherUser", true);
@@ -110,13 +163,9 @@ public class ServerGameRoomTest {
     @Test
     void drawCardNotCorrectTurn() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> drawResult = gameRoom.drawCard("user", true);
@@ -130,13 +179,9 @@ public class ServerGameRoomTest {
     @Test
     void discardCardValid() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> discardResult = gameRoom.discardCard("user", player.getHand().get(0), "");
@@ -149,13 +194,9 @@ public class ServerGameRoomTest {
     @Test
     void discardCardNoUser() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> discardResult = gameRoom.discardCard("otherUser", new Card(CardType.SKIP, null, null), "");
@@ -168,13 +209,9 @@ public class ServerGameRoomTest {
     @Test
     void discardCardNotCorrectTurn() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createDrawingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> discardResult = gameRoom.discardCard("user", player.getHand().get(0), "");
@@ -190,118 +227,112 @@ public class ServerGameRoomTest {
         // Given
         List<Card> hand = new ArrayList<>();
         hand.add(new Card(CardType.JOKER, null, null));
+        hand.add(new Card(CardType.JOKER, null, null));
+        hand.add(new Card(CardType.JOKER, null, null));
+        hand.add(new Card(CardType.JOKER, null, null));
+        hand.add(new Card(CardType.JOKER, null, null));
         hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
 
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        Player otherPlayer = new Player("otherUser", false);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
-
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         player.updateHand(hand);
-        player.updatePhase(phase);
-        otherPlayer.updatePhase(phase);
+        player.updatePhase(createPhase());
+        otherPlayer.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(MULTIPLE));
+        Result<Integer> dockResult1 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
-        assertTrue(dockResult.isSuccess());
-        assertEquals(1, player.getHand().size());
-        assertEquals(7, otherPlayer.getPhase().size());
+        assertTrue(dockResult1.isSuccess());
+        checkDock(player, otherPlayer, 5, 3, 3, 4, 3);
+
+        // When
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_END));
+        Result<Integer> dockResult2 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", false, true);
+
+        // Then
+        assertTrue(dockResult2.isSuccess());
+        checkDock(player, otherPlayer, 4, 3, 3, 4, 4);
+
+        // When
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(COLOR));
+        Result<Integer> dockResult3 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", false, true);
+
+        // Then
+        assertTrue(dockResult3.isSuccess());
+        checkDock(player, otherPlayer, 3, 3, 3, 4, 5);
+
+        // When
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_FIRST));
+        Result<Integer> dockResult4 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
+
+        // Then
+        assertTrue(dockResult4.isSuccess());
+        checkDock(player, otherPlayer, 2, 3, 3, 5, 5);
+
+        // When
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_FIRST));
+        Result<Integer> dockResult5 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", false, true);
+
+        // Then
+        assertTrue(dockResult5.isSuccess());
+        checkDock(player, otherPlayer, 1, 3, 3, 5, 6);
     }
 
     @Test
     void dockCardValidRoundOver() {
         // Given
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(MULTIPLE));
+
         List<Card> hand = new ArrayList<>();
         hand.add(new Card(CardType.JOKER, null, null));
 
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        Player otherPlayer = new Player("otherUser", false);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
-
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         player.updateHand(hand);
-        player.updatePhase(phase);
-        otherPlayer.updatePhase(phase);
+        player.updatePhase(createPhase());
+        otherPlayer.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertTrue(dockResult.isSuccess());
-        assertEquals(10, player.getHand().size());
-        assertEquals(0, player.getPhase().size());
-        assertEquals(0, otherPlayer.getPhase().size());
+        checkDock(player, otherPlayer, 10, 0, 0, 0, 0);
     }
 
     @Test
     void dockCardInvalidCard() {
         // Given
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>("Validierungsfehler"));
+
         List<Card> hand = new ArrayList<>();
         hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.SEVEN));
         hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TEN));
 
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        Player otherPlayer = new Player("otherUser", false);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
-
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         player.updateHand(hand);
-        player.updatePhase(phase);
-        otherPlayer.updatePhase(phase);
+        player.updatePhase(createPhase());
+        otherPlayer.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
-        assertEquals("Diese Karte kann nicht an diese Phase angedockt werden", dockResult.getError());
-        assertEquals(2, player.getHand().size());
-        assertEquals(6, player.getPhase().size());
-        assertEquals(6, otherPlayer.getPhase().size());
+        assertEquals("Validierungsfehler", dockResult.getError());
+        checkDock(player, otherPlayer, 2, 3, 3, 3, 3);
     }
 
     @Test
@@ -310,36 +341,23 @@ public class ServerGameRoomTest {
         List<Card> hand = new ArrayList<>();
         hand.add(new Card(CardType.JOKER, null, null));
 
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        Player otherPlayer = new Player("otherUser", false);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
-
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         player.updateHand(hand);
-        player.updatePhase(phase);
+        player.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
         assertEquals("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat", dockResult.getError());
         assertEquals(1, player.getHand().size());
-        assertEquals(0, otherPlayer.getPhase().size());
+        assertEquals(0, otherPlayer.getPhase().get(0).size());
+        assertEquals(0, otherPlayer.getPhase().get(1).size());
     }
 
     @Test
@@ -348,27 +366,15 @@ public class ServerGameRoomTest {
         List<Card> hand = new ArrayList<>();
         hand.add(new Card(CardType.JOKER, null, null));
 
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         player.updateHand(hand);
-        player.updatePhase(phase);
+        player.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -379,16 +385,12 @@ public class ServerGameRoomTest {
     @Test
     void dockCardNoOwnPhase() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -398,16 +400,12 @@ public class ServerGameRoomTest {
     @Test
     void dockCardNotCorrectTurn() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createDrawingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -417,16 +415,12 @@ public class ServerGameRoomTest {
     @Test
     void dockCardNoUser() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "otherUser");
+        Result<Integer> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -436,26 +430,15 @@ public class ServerGameRoomTest {
     @Test
     void playPhaseValid() {
         // Given
-        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(any(), any())).thenReturn(true);
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(anyList(), anyList(), any(Phase.class))).thenReturn(true);
 
-        List<Card> hand = new ArrayList<>();
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
+        List<Card> hand = createPhaseHand(true);
 
-        List<Card> phase = hand.subList(0, 6);
+        List<List<Card>> phase = List.of(hand.subList(0, 3), hand.subList(3, 6));
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         player.updateHand(hand);
 
@@ -465,31 +448,22 @@ public class ServerGameRoomTest {
         // Then
         assertTrue(phaseResult.isSuccess());
         assertEquals(1, player.getHand().size());
-        assertEquals(6, player.getPhase().size());
+        assertEquals(3, player.getPhase().get(0).size());
+        assertEquals(3, player.getPhase().get(1).size());
     }
 
     @Test
     void playPhaseValidRoundOver() {
         // Given
-        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(any(), any())).thenReturn(true);
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(anyList(), anyList(), any(Phase.class))).thenReturn(true);
 
-        List<Card> hand = new ArrayList<>();
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        hand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        List<Card> hand = createPhaseHand(false);
 
-        List<Card> phase = hand.subList(0, 6);
+        List<List<Card>> phase = List.of(hand.subList(0, 3), hand.subList(3, 6));
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         player.updateHand(hand);
 
@@ -499,51 +473,37 @@ public class ServerGameRoomTest {
         // Then
         assertTrue(phaseResult.isSuccess());
         assertEquals(10, player.getHand().size());
-        assertEquals(0, player.getPhase().size());
+        assertEquals(0, player.getPhase().get(0).size());
+        assertEquals(0, player.getPhase().get(1).size());
     }
 
     @Test
     void playPhaseInvalid() {
         // Given
-        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(any(), any())).thenReturn(false);
+        phaseValidatorMockedStatic.when(() -> PhaseValidator.validatePhase(anyList(), anyList(), any(Phase.class))).thenReturn(false);
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
+        Result<Integer> phaseResult = gameRoom.playPhase("user", List.of(new ArrayList<>(), new ArrayList<>()));
 
         // Then
         assertFalse(phaseResult.isSuccess());
         assertEquals("Die Phase war nicht valide", phaseResult.getError());
-        assertEquals(0, player.getPhase().size());
+        assertEquals(0, player.getPhase().get(0).size());
+        assertEquals(0, player.getPhase().get(1).size());
     }
 
     @Test
     void playPhaseAlreadyPhasePlayed() {
         //Given
-        List<Card> phase = new ArrayList<>();
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.THREE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.FIVE));
-        phase.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
+        Player player = createPlayerAfterDraw();
 
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
-
-        player.updatePhase(phase);
+        player.updatePhase(createPhase());
 
         // When
         Result<Integer> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
@@ -551,19 +511,16 @@ public class ServerGameRoomTest {
         // Then
         assertFalse(phaseResult.isSuccess());
         assertEquals("Phase ausspielen nur im eigenen Zug möglich, wenn man noch keine Phase ausgespielt hat", phaseResult.getError());
-        assertEquals(6, player.getPhase().size());
+        assertEquals(3, player.getPhase().get(0).size());
+        assertEquals(3, player.getPhase().get(1).size());
     }
 
     @Test
     void playPhaseNotCorrectTurn() {
         //Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.DRAW);
+        Player player = createDrawingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
@@ -571,19 +528,16 @@ public class ServerGameRoomTest {
         // Then
         assertFalse(phaseResult.isSuccess());
         assertEquals("Phase ausspielen nur im eigenen Zug möglich, wenn man noch keine Phase ausgespielt hat", phaseResult.getError());
-        assertEquals(0, player.getPhase().size());
+        assertEquals(0, player.getPhase().get(0).size());
+        assertEquals(0, player.getPhase().get(1).size());
     }
 
     @Test
     void playPhaseNoUser() {
         //Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         Result<Integer> phaseResult = gameRoom.playPhase("otherUser", new ArrayList<>());
@@ -591,19 +545,16 @@ public class ServerGameRoomTest {
         // Then
         assertFalse(phaseResult.isSuccess());
         assertEquals("Nutzer \"otherUser\" nicht in GameRoom von \"host\" gefunden", phaseResult.getError());
-        assertEquals(0, player.getPhase().size());
+        assertEquals(0, player.getPhase().get(0).size());
+        assertEquals(0, player.getPhase().get(1).size());
     }
 
     @Test
     void playerLeft() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         gameRoom.playerLeft("user");
@@ -615,13 +566,9 @@ public class ServerGameRoomTest {
     @Test
     void playerLeftNotInLobby() {
         // Given
-        Player player = new Player("user", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
+        Player player = createPlayerAfterDraw();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
         gameRoom.playerLeft("otherUser");
@@ -633,16 +580,10 @@ public class ServerGameRoomTest {
     @Test
     void firstPlayerLeftWhenOtherPlayersTurn() {
         // Given
-        Player player = new Player("user", false);
-        Player otherPlayer = new Player("otherUser", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         gameRoom.discardCard("user", player.getHand().get(0), "");
 
@@ -656,16 +597,10 @@ public class ServerGameRoomTest {
     @Test
     void laterPlayerLeft() {
         // Given
-        Player player = new Player("user", false);
-        Player otherPlayer = new Player("otherUser", false);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-        otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
+        Player player = createPlayerAfterDraw();
+        Player otherPlayer = createWaitingPlayer();
 
-        List<Player> players = new ArrayList<>();
-        players.add(player);
-        players.add(otherPlayer);
-
-        ServerGameRoom gameRoom = new ServerGameRoom("host", players);
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         // When
         gameRoom.playerLeft("otherUser");

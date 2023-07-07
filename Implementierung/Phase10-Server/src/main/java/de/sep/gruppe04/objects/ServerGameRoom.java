@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+import static de.sep.gruppe04.utils.PhaseValidator.appendToPhase;
 import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
 
 public class ServerGameRoom {
@@ -25,10 +26,24 @@ public class ServerGameRoom {
     private Deque<Card> discardPile = new LinkedList<>();
     private final List<Player> players;
 
-    private final DBPlayerManager manager = new DBPlayerManager();
+    DBPlayerManager manager = new DBPlayerManager();
+
+    /**
+     * Konstruktor zum Testen.
+     * Erstellt einen neuen Spielraum mit Spielern
+     * @param host Der Ersteller des Spielraums
+     * @param players Eine Liste der Spieler, die sich im Raum befinden
+     * @param manager Gemockter Manager
+     */
+    public ServerGameRoom(String host, List<Player> players, DBPlayerManager manager) {
+        this(host, players);
+
+        this.manager = manager;
+    }
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
+     * @param host Der Ersteller des Spielraums
      * @param players Eine Liste der Spieler, die sich im Raum befinden
      */
     public ServerGameRoom(String host, List<Player> players) {
@@ -123,7 +138,7 @@ public class ServerGameRoom {
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
      * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
-    public Result<Integer> dockCard(String username, Card card, String usernameToDock) {
+    public Result<Integer> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
         Player player = null;
         Player otherPlayer = null;
 
@@ -138,18 +153,27 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().isEmpty()) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().get(0).isEmpty()) {
                 if (otherPlayer != null) {
-                    if (!otherPlayer.getPhase().isEmpty()) {
-                        // TODO: Check ob Karte angedockt werden kann (Wahrscheinlich einfach andocken und neu validieren
+                    if (!otherPlayer.getPhase().get(0).isEmpty()) {
+                        Result<AppendType> result = appendToPhase(otherPlayer.getPhase().get(0), otherPlayer.getPhase().get(1), otherPlayer.getCurrentPhase(), card, appendToPart1, appendToFront);
 
-                        List<Card> hand = player.getHand();
-                        hand.remove(card);
-                        player.updateHand(hand);
+                        if (result.isSuccess()) {
+                            List<Card> hand = player.getHand();
+                            hand.remove(card);
+                            player.updateHand(hand);
 
-                        List<Card> phase = otherPlayer.getPhase();
-                        phase.add(card);
-                        otherPlayer.updatePhase(phase);
+                            List<List<Card>> phase = otherPlayer.getPhase();
+
+                            switch (result.getValue()) {
+                                case MULTIPLE, SEQUENCE_END, COLOR -> phase.get(appendToPart1 ? 0 : 1).add(card);
+                                case SEQUENCE_FIRST -> phase.get(appendToPart1 ? 0 : 1).add(0, card);
+                            }
+
+                            otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
+                        } else {
+                            return new Result<>(result.getError());
+                        }
 
                         if (player.getHand().isEmpty()) {
                             roundOver();
@@ -177,7 +201,7 @@ public class ServerGameRoom {
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
      */
-    public Result<Integer> playPhase(String username, List<Card> phaseToPlay) {
+    public Result<Integer> playPhase(String username, List<List<Card>> phaseToPlay) {
         Player player = null;
 
         for (Player p : players) {
@@ -187,14 +211,19 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().isEmpty()) {
-                if (validatePhase(cards, player.getCurrentPhase())) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().get(0).isEmpty()) {
+                if (validatePhase(phaseToPlay.get(0), phaseToPlay.get(1), player.getCurrentPhase())) {
                     List<Card> hand = player.getHand();
-                    List<Card> phase = new ArrayList<>();
+                    List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
 
-                    for (Card card : phaseToPlay) {
+                    for (Card card : phaseToPlay.get(0)) {
                         hand.remove(card);
-                        phase.add(card);
+                        phase.get(0).add(card);
+                    }
+
+                    for (Card card : phaseToPlay.get(1)) {
+                        hand.remove(card);
+                        phase.get(1).add(card);
                     }
 
                     player.updateHand(hand);
@@ -315,11 +344,11 @@ public class ServerGameRoom {
 
         // Karten austeilen
         for (Player gameRoomPlayer : players) {
-            if (!gameRoomPlayer.getPhase().isEmpty()) {
+            if (!gameRoomPlayer.getPhase().get(0).isEmpty()) {
                 gameRoomPlayer.advancePhase();
             }
 
-            gameRoomPlayer.updatePhase(new ArrayList<>());
+            gameRoomPlayer.updatePhase(List.of(new ArrayList<>(), new ArrayList<>()));
 
             List<Card> hand = new ArrayList<>();
 
@@ -354,7 +383,27 @@ public class ServerGameRoom {
      * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
      */
     @ExcludeFromCoverage
-    private List<String> convertListToPaths(List<Card> cards) {
+    private List<List<String>> convertPhaseToPaths(List<List<Card>> cards) {
+        List<List<String>> paths = List.of(new ArrayList<>(), new ArrayList<>());
+
+        for (Card card : cards.get(0)) {
+            paths.get(0).add(convertCardToPath(card));
+        }
+
+        for (Card card : cards.get(1)) {
+            paths.get(1).add(convertCardToPath(card));
+        }
+
+        return paths;
+    }
+
+    /**
+     * Konvertiert eine Liste von Karte in Pfad-Strings zum Versenden
+     * @param cards Die Liste, welche konvertiert werden soll
+     * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
+     */
+    @ExcludeFromCoverage
+    private List<String> convertHandToPaths(List<Card> cards) {
         List<String> paths = new ArrayList<>();
 
         for (Card card : cards) {
@@ -377,7 +426,7 @@ public class ServerGameRoom {
             if (!gameRoomPlayer.username.equals(player.username)) {
                 opponents.add(new StatePlayer(
                         gameRoomPlayer.getHand().size(),
-                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
                         gameRoomPlayer.getPoints()
                 ));
@@ -400,8 +449,8 @@ public class ServerGameRoom {
                         convertCardToPath(this.discardPile.peek()),
                         getOpponents(gameRoomPlayer),
                         gameRoomPlayer.getOwnTurn(),
-                        convertListToPaths(gameRoomPlayer.getHand()),
-                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        convertHandToPaths(gameRoomPlayer.getHand()),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
                         gameRoomPlayer.getPoints()
                 )));
@@ -517,6 +566,7 @@ public class ServerGameRoom {
         for (Player p : players) {
             if (!p.isBot) {
                 onlyBots = false;
+                break;
             }
         }
 
