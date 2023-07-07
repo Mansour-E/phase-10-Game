@@ -13,6 +13,7 @@ import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 
@@ -28,6 +29,71 @@ public class GameRoomController {
     public TextArea chatArea;
     @FXML
     public Label ownNameLabel;
+
+    //Spieler1
+    public Button player1Phase1DockUp;
+    public Button player1Phase1DockDown;
+    public Button player1Phase2DockUp;
+    public Button player1Phase2DockDown;
+    public Button player1Phase1;
+    public Button player1Phase2;
+    public Label player1HandCards;
+
+    //Spieler2
+
+    public Button player2Phase1DockUp;
+    public Button player2Phase1DockDown;
+    public Button player2Phase2DockUp;
+    public Button player2Phase2DockDown;
+    public Button player2Phase1;
+    public Button player2Phase2;
+    public Label player2HandCards;
+
+
+    //Spieler3
+
+    public Button player3Phase1DockUp;
+    public Button player3Phase1DockDown;
+    public Button player3Phase2DockUp;
+    public Button player3Phase2DockDown;
+    public Button player3Phase1;
+    public Button player3Phase2;
+    public Label player3HandCards;
+
+
+    //Spieler4
+
+    public Button player4Phase1DockUp;
+    public Button player4Phase1DockDown;
+    public Button player4Phase2DockUp;
+    public Button player4Phase2DockDown;
+    public Button player4Phase1;
+    public Button player4Phase2;
+    public Label player4HandCards;
+
+
+    //Spieler5
+
+    public Button player5Phase1DockUp;
+    public Button player5Phase1DockDown;
+    public Button player5Phase2DockUp;
+    public Button player5Phase2DockDown;
+
+    public Button player5Phase1;
+    public Button player5Phase2;
+    public Label player5HandCards;
+
+
+    //drawPile
+
+    public Button drawPileDraw;
+
+    //discardPile
+
+    public Button discardPileToImage;
+
+    public Button discardPileDraw;
+
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
 
@@ -70,7 +136,7 @@ public class GameRoomController {
     }
 
     /**
-     * Ein Spieler aht das Spiel verlassen und muss lokal entfernt werden
+     * Ein Spieler hat das Spiel verlassen und muss lokal entfernt werden
      * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
      */
     @ExcludeFromCoverage
