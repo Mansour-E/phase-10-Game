@@ -39,8 +39,8 @@ public class GameRoomController {
     public Button player1Phase1DockDown;
     public Button player1Phase2DockUp;
     public Button player1Phase2DockDown;
-    public Button player1Phase1;
-    public Button player1Phase2;
+    public HBox player1Phase1;
+    public HBox player1Phase2;
     public Label player1HandCards;
 
     //Spieler2
@@ -49,8 +49,8 @@ public class GameRoomController {
     public Button player2Phase1DockDown;
     public Button player2Phase2DockUp;
     public Button player2Phase2DockDown;
-    public Button player2Phase1;
-    public Button player2Phase2;
+    public HBox player2Phase1;
+    public HBox player2Phase2;
     public Label player2HandCards;
 
 
@@ -60,8 +60,8 @@ public class GameRoomController {
     public Button player3Phase1DockDown;
     public Button player3Phase2DockUp;
     public Button player3Phase2DockDown;
-    public Button player3Phase1;
-    public Button player3Phase2;
+    public HBox player3Phase1;
+    public HBox player3Phase2;
     public Label player3HandCards;
 
 
@@ -71,8 +71,8 @@ public class GameRoomController {
     public Button player4Phase1DockDown;
     public Button player4Phase2DockUp;
     public Button player4Phase2DockDown;
-    public Button player4Phase1;
-    public Button player4Phase2;
+    public HBox player4Phase1;
+    public HBox player4Phase2;
     public Label player4HandCards;
 
 
@@ -83,8 +83,8 @@ public class GameRoomController {
     public Button player5Phase2DockUp;
     public Button player5Phase2DockDown;
 
-    public Button player5Phase1;
-    public Button player5Phase2;
+    public HBox player5Phase1;
+    public HBox player5Phase2;
     public Label player5HandCards;
 
     //Handkarten und Host
@@ -111,7 +111,7 @@ public class GameRoomController {
 
     //discardPile
 
-    public Button discardPileToImage;
+    public ImageView discardPileToImage;
 
     public Button discardPileDraw;
 
@@ -204,5 +204,4 @@ public class GameRoomController {
     private void updateOwnTurn() {
         // TODO: eigene Karten oder Zieh-Stapel aktivieren
     }
-
 }
