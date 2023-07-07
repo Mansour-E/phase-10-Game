@@ -11,17 +11,6 @@ public enum CardNumber {
         this.path = path;
     }
 
-    public boolean isLess(CardNumber other) {
-        return this.value < other.value;
-    }
-
-    public boolean isPrevTo(CardNumber other) {
-        return other.value - this.value == 1;
-    }
-    public boolean isSuccTo(CardNumber other) {
-        return this.value - other.value == 1;
-    }
-
     public static CardNumber fromPath(String path) {
         for (CardNumber cardPath : CardNumber.values()) {
             if (cardPath.path.equals(path)) {
@@ -30,6 +19,18 @@ public enum CardNumber {
         }
 
         return null;
+    }
+
+    public boolean isLess(CardNumber other) {
+        return this.value < other.value;
+    }
+
+    public boolean isPrevTo(CardNumber other) {
+        return other.value - this.value == 1;
+    }
+
+    public boolean isSuccTo(CardNumber other) {
+        return this.value - other.value == 1;
     }
 
     public int getValue() {
