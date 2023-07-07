@@ -10,6 +10,7 @@ import static de.sep.gruppe04.objects.CardColor.*;
 public class Bot extends Player {
     private final boolean isHard;
     private ServerGameRoom gameRoom;
+    private int botStupidChance;
 
     /**
      * Erstellt einen neuen Bot
@@ -20,6 +21,7 @@ public class Bot extends Player {
         super(username, true);
 
         this.isHard = isHard;
+        this.botStupidChance = 50; // Wahrscheinlichkeit in %, dass der leichte Bot nur eine Karte aufnimmt und abwirft
     }
 
     /**
@@ -33,7 +35,30 @@ public class Bot extends Player {
     /**
      * Lässt den Bot seinen Zug durchführen
      */
+
     public void doTurn() {
+        int random = (int) (Math.random() * 100);
+
+        if (isHard || random >= botStupidChance) {
+            doTurnHard();
+        }
+        else {
+            doTurnEasy();
+        }
+    }
+
+    /**
+     * Zieht eine Karte vom Aufnahmestapel und wirft eine zufaellige Karte ab (leichter Bot)
+     */
+    void doTurnEasy() {
+        gameRoom.drawCard(username, false);
+        discard();
+    }
+
+    /**
+     * Betrachtet Ablagestapel zum Aufnehmen und spielt ggf. Phasen aus (schwerer Bot)
+     */
+    public void doTurnHard() {
 
         List<Card> hand = this.getHand();
         List<List<Card>> ownPhase = this.getPhase();
@@ -438,7 +463,6 @@ public class Bot extends Player {
         }
     }
 
-
     /**
      * Versucht, verbliebene Handkarten an bereits ausgelegte Phasen anzulegen
      * Laueft ggf. solange, bis nur noch eine Karte auf der Hand verbleibt
@@ -468,5 +492,4 @@ public class Bot extends Player {
             }
         }
     }
-
 }
