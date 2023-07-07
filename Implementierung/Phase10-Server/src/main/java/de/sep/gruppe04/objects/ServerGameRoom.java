@@ -65,8 +65,6 @@ public class ServerGameRoom {
      * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
      */
     public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
-        // TODO: Überprüfen, ob der Ablage-Stapel leer ist
-
         Player player = null;
 
         for (Player p : players) {
@@ -80,6 +78,10 @@ public class ServerGameRoom {
                 List<Card> hand = player.getHand();
 
                 if (fromDiscardPile) {
+                    if (discardPile.isEmpty()) {
+                        return new Result<>("Der Ablagestapel ist leer");
+                    }
+
                     hand.add(discardPile.pop());
                 } else {
                     hand.add(drawPile.pop());
