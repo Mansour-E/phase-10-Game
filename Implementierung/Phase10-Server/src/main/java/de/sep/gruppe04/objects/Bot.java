@@ -22,7 +22,7 @@ public class Bot extends Player {
      * @param isHard Schwierigkeitslevel
      */
     public Bot(String username, boolean isHard) {
-        super(username, true);
+        super(username);
 
         this.isHard = isHard;
         this.botStupidChance = 50; // Wahrscheinlichkeit in %, dass der leichte Bot nur eine Karte aufnimmt und abwirft
