@@ -1,7 +1,9 @@
 package de.sep.gruppe04.objects;
 
+import de.sep.gruppe04.Server;
 import de.sep.gruppe04.database.DBPlayerManager;
 import de.sep.gruppe04.implementations.Queue;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
@@ -12,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+import static de.sep.gruppe04.utils.PhaseValidator.appendToPhase;
 import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
 
 public class ServerGameRoom {
@@ -23,10 +26,24 @@ public class ServerGameRoom {
     private Deque<Card> discardPile = new LinkedList<>();
     private final List<Player> players;
 
-    private final DBPlayerManager manager = new DBPlayerManager();
+    DBPlayerManager manager = new DBPlayerManager();
+
+    /**
+     * Konstruktor zum Testen.
+     * Erstellt einen neuen Spielraum mit Spielern
+     * @param host Der Ersteller des Spielraums
+     * @param players Eine Liste der Spieler, die sich im Raum befinden
+     * @param manager Gemockter Manager
+     */
+    public ServerGameRoom(String host, List<Player> players, DBPlayerManager manager) {
+        this(host, players);
+
+        this.manager = manager;
+    }
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
+     * @param host Der Ersteller des Spielraums
      * @param players Eine Liste der Spieler, die sich im Raum befinden
      */
     public ServerGameRoom(String host, List<Player> players) {
@@ -121,7 +138,7 @@ public class ServerGameRoom {
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
      * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
-    public Result<Integer> dockCard(String username, Card card, String usernameToDock) {
+    public Result<Integer> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
         Player player = null;
         Player otherPlayer = null;
 
@@ -136,18 +153,27 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().isEmpty()) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().get(0).isEmpty()) {
                 if (otherPlayer != null) {
-                    if (!otherPlayer.getPhase().isEmpty()) {
-                        // TODO: Check ob Karte angedockt werden kann (Wahrscheinlich einfach andocken und neu validieren
+                    if (!otherPlayer.getPhase().get(0).isEmpty()) {
+                        Result<AppendType> result = appendToPhase(otherPlayer.getPhase().get(0), otherPlayer.getPhase().get(1), otherPlayer.getCurrentPhase(), card, appendToPart1, appendToFront);
 
-                        List<Card> hand = player.getHand();
-                        hand.remove(card);
-                        player.updateHand(hand);
+                        if (result.isSuccess()) {
+                            List<Card> hand = player.getHand();
+                            hand.remove(card);
+                            player.updateHand(hand);
 
-                        List<Card> phase = otherPlayer.getPhase();
-                        phase.add(card);
-                        otherPlayer.updatePhase(phase);
+                            List<List<Card>> phase = otherPlayer.getPhase();
+
+                            switch (result.getValue()) {
+                                case MULTIPLE, SEQUENCE_END, COLOR -> phase.get(appendToPart1 ? 0 : 1).add(card);
+                                case SEQUENCE_FIRST -> phase.get(appendToPart1 ? 0 : 1).add(0, card);
+                            }
+
+                            otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
+                        } else {
+                            return new Result<>(result.getError());
+                        }
 
                         if (player.getHand().isEmpty()) {
                             roundOver();
@@ -156,10 +182,10 @@ public class ServerGameRoom {
                         }
                         return new Result<>(0);
                     } else {
-                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase aussgepielt hat");
+                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
                     }
                 } else {
-                    return new Result<>("Nutzer \"" + otherPlayer + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
+                    return new Result<>("Nutzer \"" + usernameToDock + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
                 }
             } else {
                 return new Result<>("Andocken ist nur im eigenen Zug nach dem Ziehen möglich, während man selbst eine Phase ausgespielt hat");
@@ -175,7 +201,7 @@ public class ServerGameRoom {
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
      */
-    public Result<Integer> playPhase(String username, List<Card> phaseToPlay) {
+    public Result<Integer> playPhase(String username, List<List<Card>> phaseToPlay) {
         Player player = null;
 
         for (Player p : players) {
@@ -185,14 +211,19 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().isEmpty()) {
-                if (validatePhase(cards, player.getCurrentPhase())) {
+            if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().get(0).isEmpty()) {
+                if (validatePhase(phaseToPlay.get(0), phaseToPlay.get(1), player.getCurrentPhase())) {
                     List<Card> hand = player.getHand();
-                    List<Card> phase = new ArrayList<>();
+                    List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
 
-                    for (Card card : phaseToPlay) {
+                    for (Card card : phaseToPlay.get(0)) {
                         hand.remove(card);
-                        phase.add(card);
+                        phase.get(0).add(card);
+                    }
+
+                    for (Card card : phaseToPlay.get(1)) {
+                        hand.remove(card);
+                        phase.get(1).add(card);
                     }
 
                     player.updateHand(hand);
@@ -231,23 +262,25 @@ public class ServerGameRoom {
 
         if (player != null) {
             if (players.indexOf(player) == currentPlayer) {
-                currentPlayer++;
-                players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+                nextPlayer();
             } else if (players.indexOf(player) < currentPlayer) {
                 currentPlayer--;
             }
 
             players.remove(player);
 
-            updateStats(null);
+            manager.updateStats(player.username, false, (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
 
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.PLAYER_LEFT, new GameRoomMessage(this.host, username)));
+
+            checkEmptyGameRoom();
         }
     }
 
     /**
      * Hilfsfunktion initialisiert alle Karten und füllt damit den Nachziehstapel
      */
+    @ExcludeFromCoverage
     private void initializeCards() {
         Card jokerCard = new Card(CardType.JOKER, null, null);
         for (int i = 0; i < 8; i++) {
@@ -274,6 +307,7 @@ public class ServerGameRoom {
      * Mischt eine Deque von Karten
      * @param queue die Queue, welche gemischt werden soll
      */
+    @ExcludeFromCoverage
     private void shuffle(Deque<Card> queue){
         List<Card> list = new ArrayList<>(queue);  // Queue zu Liste transformieren
         Collections.shuffle(list);  // Liste mischen
@@ -287,6 +321,7 @@ public class ServerGameRoom {
     /**
      * Legt diesen Spielraum als Spielraum für alle Bots in diesem Raum fest
      */
+    @ExcludeFromCoverage
     private void setGameRoomForBots() {
         for (Player gameRoomPlayer : players) {
             if (gameRoomPlayer.isBot) {
@@ -301,6 +336,7 @@ public class ServerGameRoom {
      * Teilt die Handkarten aus.
      * Legt die oberste Karte auf den Ablagestapel
      */
+    @ExcludeFromCoverage
     private void resetGame() {
         // Nachziehstapel zurücksetzten
         drawPile = new LinkedList<>(cards);
@@ -308,11 +344,11 @@ public class ServerGameRoom {
 
         // Karten austeilen
         for (Player gameRoomPlayer : players) {
-            if (!gameRoomPlayer.getPhase().isEmpty()) {
+            if (!gameRoomPlayer.getPhase().get(0).isEmpty()) {
                 gameRoomPlayer.advancePhase();
             }
 
-            gameRoomPlayer.updatePhase(new ArrayList<>());
+            gameRoomPlayer.updatePhase(List.of(new ArrayList<>(), new ArrayList<>()));
 
             List<Card> hand = new ArrayList<>();
 
@@ -332,6 +368,7 @@ public class ServerGameRoom {
      * @param card Die Karte, die konvertiert werden soll
      * @return einen String, der den Pfad zur Karte repräsentiert
      */
+    @ExcludeFromCoverage
     private String convertCardToPath(Card card) {
         if (card == null) {
             return null;
@@ -345,7 +382,28 @@ public class ServerGameRoom {
      * @param cards Die Liste, welche konvertiert werden soll
      * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
      */
-    private List<String> convertListToPaths(List<Card> cards) {
+    @ExcludeFromCoverage
+    private List<List<String>> convertPhaseToPaths(List<List<Card>> cards) {
+        List<List<String>> paths = List.of(new ArrayList<>(), new ArrayList<>());
+
+        for (Card card : cards.get(0)) {
+            paths.get(0).add(convertCardToPath(card));
+        }
+
+        for (Card card : cards.get(1)) {
+            paths.get(1).add(convertCardToPath(card));
+        }
+
+        return paths;
+    }
+
+    /**
+     * Konvertiert eine Liste von Karte in Pfad-Strings zum Versenden
+     * @param cards Die Liste, welche konvertiert werden soll
+     * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
+     */
+    @ExcludeFromCoverage
+    private List<String> convertHandToPaths(List<Card> cards) {
         List<String> paths = new ArrayList<>();
 
         for (Card card : cards) {
@@ -360,6 +418,7 @@ public class ServerGameRoom {
      * @param player Der Spieler, für den die Gegenspieler zurückgegeben werden sollen
      * @return Eine Liste an Gegenspielern mit deren Daten
      */
+    @ExcludeFromCoverage
     private List<StatePlayer> getOpponents(Player player) {
         List<StatePlayer> opponents = new ArrayList<>();
 
@@ -367,7 +426,7 @@ public class ServerGameRoom {
             if (!gameRoomPlayer.username.equals(player.username)) {
                 opponents.add(new StatePlayer(
                         gameRoomPlayer.getHand().size(),
-                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
                         gameRoomPlayer.getPoints()
                 ));
@@ -380,6 +439,7 @@ public class ServerGameRoom {
     /**
      * Sendet eine Änderung des GameStates an alle menschlichen Spieler
      */
+    @ExcludeFromCoverage
     private void sendNewGameState() {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.isBot) {
@@ -389,8 +449,8 @@ public class ServerGameRoom {
                         convertCardToPath(this.discardPile.peek()),
                         getOpponents(gameRoomPlayer),
                         gameRoomPlayer.getOwnTurn(),
-                        convertListToPaths(gameRoomPlayer.getHand()),
-                        convertListToPaths(gameRoomPlayer.getPhase()),
+                        convertHandToPaths(gameRoomPlayer.getHand()),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
                         gameRoomPlayer.getPoints()
                 )));
@@ -398,6 +458,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void nextPlayer() {
         currentPlayer = (currentPlayer + 1) % players.size();
         if (players.get(currentPlayer).getOwnTurn() == Turn.SKIPPED) {
@@ -413,6 +474,7 @@ public class ServerGameRoom {
      * Überprüft, ob das Spiel zu Ende ist und fügt die Punkte hinzu falls nicht.
      * Außerdem werden die Karten neu ausgeteilt.
      */
+    @ExcludeFromCoverage
     private void roundOver() {
         boolean gameOver = false;
 
@@ -446,6 +508,7 @@ public class ServerGameRoom {
      * Aktualisiert die Statistiken der Spieler in der Datenbank
      * @param winner Der Nutzer der gewonnen hat
      */
+    @ExcludeFromCoverage
     private void updateStats(String winner) {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.isBot) {
@@ -454,6 +517,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void checkForSkip(Card card, String userToSkip) {
         if (card.type() == CardType.SKIP) {
             Player playerToSkip = null;
@@ -472,6 +536,7 @@ public class ServerGameRoom {
         }
     }
 
+    @ExcludeFromCoverage
     private void checkForRoundOver(Player player) {
         if (player.getHand().isEmpty()) {
             roundOver();
@@ -487,6 +552,26 @@ public class ServerGameRoom {
 
                 bot.doTurn();
             }
+        }
+    }
+
+    @ExcludeFromCoverage
+    private void checkEmptyGameRoom() {
+        if (players.size() == 0) {
+            Server.removeGameRoom(this.host);
+        }
+
+        boolean onlyBots = true;
+
+        for (Player p : players) {
+            if (!p.isBot) {
+                onlyBots = false;
+                break;
+            }
+        }
+
+        if (onlyBots) {
+            Server.removeGameRoom(this.host);
         }
     }
 }

@@ -1,6 +1,7 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
+import de.sep.gruppe04.objects.Card;
 import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -87,7 +89,7 @@ class GameRoomTest {
         when(mockedServerGameRoom.playPhase(eq("username"), any())).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> playResult = gameRoom.playPhase("host", "username", new ArrayList<>());
+        Result<Integer> playResult = gameRoom.playPhase("host", "username", List.of(new ArrayList<>(), new ArrayList<>()));
 
         // Then
         assertTrue(playResult.isSuccess());
@@ -101,7 +103,7 @@ class GameRoomTest {
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> playResult = gameRoom.playPhase("host", "username", new ArrayList<>());
+        Result<Integer> playResult = gameRoom.playPhase("host", "username", List.of(new ArrayList<>(), new ArrayList<>()));
 
         // Then
         assertFalse(playResult.isSuccess());
@@ -115,10 +117,10 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.dockCard(eq("username"), any(), eq("otherUsername"))).thenReturn(new Result<>(0));
+        when(mockedServerGameRoom.dockCard(eq("username"), any(Card.class), eq("otherUsername"), anyBoolean(), anyBoolean())).thenReturn(new Result<>(0));
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername");
+        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername", true, true);
 
         // Then
         assertTrue(dockResult.isSuccess());
@@ -132,7 +134,7 @@ class GameRoomTest {
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(null);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername");
+        Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());

@@ -248,4 +248,18 @@ public class Server {
 
         return players;
     }
+
+    public static void removeGameRoom(String host) {
+        String methodSource = "Server - removeLobby";
+
+        for (ServerGameRoom gameRoom: gameRooms) {
+            if (gameRoom.host.equals(host)) {
+                gameRooms.remove(gameRoom);
+                Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" entfernt");
+                break;
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" konnte nicht gefunden werden");
+    }
 }

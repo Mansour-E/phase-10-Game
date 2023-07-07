@@ -10,9 +10,9 @@ import java.util.List;
 public interface IGameRoom extends Remote {
     Result<Integer> drawCard(String host, String username, boolean fromDiscardPile) throws RemoteException;
 
-    Result<Integer> playPhase(String host, String username, List<String> cards) throws RemoteException;
+    Result<Integer> playPhase(String host, String username, List<List<String>> cards) throws RemoteException;
 
-    Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock) throws RemoteException;
+    Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock, boolean appendToPart1, boolean appendToFront) throws RemoteException;
 
     Result<Integer> discardCard(String host, String username, String cardString, String userToSkip) throws RemoteException;
 
