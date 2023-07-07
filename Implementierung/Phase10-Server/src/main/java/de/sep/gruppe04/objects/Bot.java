@@ -36,7 +36,7 @@ public class Bot extends Player {
     public void doTurn() {
 
         List<Card> hand = this.getHand();
-        List ownPhase = this.getPhase();
+        List<List<Card>> ownPhase = this.getPhase();
         Phase currentPhase = this.getCurrentPhase();
 
         // falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
@@ -103,13 +103,9 @@ public class Bot extends Player {
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-            if ((multiple.size() < 4 && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
-                || ((sequence.size() < 4 && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
-                    sequence.get(sequence.size()-1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number()))))) {
-                gameRoom.drawCard(username, true);
-            } else {
-                gameRoom.drawCard(username, false);
-            }
+            gameRoom.drawCard(username, (multiple.size() < 4 && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
+                    || ((sequence.size() < 4 && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
+                    sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())))));
 
             // Handkarten aktualisieren
             hand = this.getHand();
@@ -164,54 +160,47 @@ public class Bot extends Player {
 
         List<List<Card>> phase = null;
 
-            // Karte ziehen:
-            // bestimme laengste Sequenz, falls Leange der Phase entspricht, lege sie aus
-            // falls oberste Karte auf Ablagestapel an die unvollstaendige Sequenz passt, ziehe diese
-            // sonst ziehe vom Aufnahmestapel
-            for (int i = sequenceLength; i > 0; i--) {
-                longestSequence = extractSequence(hand, i);
-                if (!longestSequence.isEmpty()) {
+        // Karte ziehen:
+        // bestimme laengste Sequenz, falls Leange der Phase entspricht, lege sie aus
+        // falls oberste Karte auf Ablagestapel an die unvollstaendige Sequenz passt, ziehe diese
+        // sonst ziehe vom Aufnahmestapel
+        for (int i = sequenceLength; i > 0; i--) {
+            longestSequence = extractSequence(hand, i);
+            if (!longestSequence.isEmpty()) {
+                if (longestSequence.size() == sequenceLength) {
+                    gameRoom.drawCard(username, false);
+                    phase.add(longestSequence);
+                    gameRoom.playPhase(username, phase);
+                    tryToDock();
+                } else {
+                    // warten?
+                    gameRoom.drawCard(username, longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
+                            longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number()));
+
+                    // Handkarten aktualisieren
+                    hand = this.getHand();
+
+                    // falls aufgenommene Karte die Folge vervollstaendigt, spiele sie aus
+                    longestSequence = extractSequence(hand, sequenceLength);
                     if (longestSequence.size() == sequenceLength) {
-                        gameRoom.drawCard(username, false);
                         phase.add(longestSequence);
                         gameRoom.playPhase(username, phase);
                         tryToDock();
-                        discard();
-                        break;
-                    } else {
-                        if (longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) ||
-                                longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())) {
-                            gameRoom.drawCard(username, true);
-                        } else {
-                            gameRoom.drawCard(username, false); // warten?
+                    }
+                    // sonst Karte abwerfen
+                    else {
+                        // laengste Folge entfernen, uebrig bleiben "nutzlose" Karten
+                        for (Card card: longestSequence) {
+                            hand.remove(card);
                         }
-
-                        // Handkarten aktualisieren
-                        hand = this.getHand();
-
-                        // falls aufgenommene Karte die Folge vervollstaendigt, spiele sie aus
-                        longestSequence = extractSequence(hand, sequenceLength);
-                        if (!longestSequence.isEmpty()) {
-                            phase.add(longestSequence);
-                            gameRoom.playPhase(username, phase);
-                            tryToDock();
-                            discard();
-                            break;
-                        }
-                        // sonst Karte abwerfen
-                        else {
-                            // laengste Folge entfernen, uebrig bleiben "nutzlose" Karten
-                            for (Card card: longestSequence) {
-                                hand.remove(card);
-                            }
-                            // kein Anlegen, da Phase noch nicht ausgespielt
-                            discard();
-                            break;
-                        }
+                        // kein Anlegen, da Phase noch nicht ausgespielt
                     }
                 }
-                hand = this.getHand();
+                discard();
+                break;
             }
+            hand = this.getHand();
+        }
     }
 
     /**
@@ -236,12 +225,7 @@ public class Bot extends Player {
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
-            if (mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color()) {
-                gameRoom.drawCard(username, true);
-            }
-            else {
-                gameRoom.drawCard(username, false);
-            }
+            gameRoom.drawCard(username, mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color());
 
             // Handkarten aktualisieren
             hand = this.getHand();
@@ -307,12 +291,8 @@ public class Bot extends Player {
         }
         else {
             // falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-            if ((bigMultiple.size() < 5 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()) ||
-                    (smallMultiple.size() < 3 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())) {
-                gameRoom.drawCard(username, true);
-            } else {
-                gameRoom.drawCard(username, false);
-            }
+            gameRoom.drawCard(username, (bigMultiple.size() < 5 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()) ||
+                    (smallMultiple.size() < 3 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()));
 
             // Handkarten aktualisieren
             hand = this.getHand();
@@ -439,15 +419,15 @@ public class Bot extends Player {
         if (this.getHand().get(0).type() == CardType.SKIP) {
             // falls ein SPieler bereits eine Phase ausgelegt hat, waehle diesen als Ziel
             for (Player p : players) {
-                if (p.getPhase() != null && p.username != this.username) {
+                if (p.getPhase() != null && !p.username.equals(this.username)) {
                     gameRoom.discardCard(username, this.getHand().get(0), p.username);
                 }
             }
             // sonst waehle zufaelligen Spieler als Ziel aus
             boolean running = true;
             while (running) {
-                int random = (int) Math.random() * players.size();
-                if (players.get(random).username != this.username) {
+                int random = (int) (Math.random() * players.size());
+                if (!players.get(random).username.equals(this.username)) {
                     running = false;
                     gameRoom.discardCard(username, this.getHand().get(0), players.get(random).username);
                 }
