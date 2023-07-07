@@ -81,21 +81,21 @@ public class ServerGameRoomTest {
     }
 
     private static Player createDrawingPlayer() {
-        Player player = new Player("user", false);
+        Player player = new HumanPlayer("user");
         player.updateOwnTurn(Turn.DRAW);
 
         return player;
     }
 
     private static Player createPlayerAfterDraw() {
-        Player player = new Player("user", false);
+        Player player = new HumanPlayer("user");
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         return player;
     }
 
     private static Player createWaitingPlayer() {
-        Player player = new Player("otherUser", false);
+        Player player = new HumanPlayer("otherUser");
         player.updateOwnTurn(Turn.WAIT_FOR_TURN);
 
         return player;

@@ -2,6 +2,7 @@ package de.sep.gruppe04;
 
 import de.sep.gruppe04.implementations.*;
 import de.sep.gruppe04.objects.Bot;
+import de.sep.gruppe04.objects.HumanPlayer;
 import de.sep.gruppe04.objects.Player;
 import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
@@ -242,7 +243,7 @@ public class Server {
             if (lobbyPlayer.isBot()) {
                 players.add(new Bot(lobbyPlayer.username(), lobbyPlayer.isHard()));
             } else {
-                players.add(new Player(lobbyPlayer.username(), false));
+                players.add(new HumanPlayer(lobbyPlayer.username()));
             }
         }
 

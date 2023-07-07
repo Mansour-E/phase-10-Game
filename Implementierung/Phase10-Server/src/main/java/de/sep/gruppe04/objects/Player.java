@@ -17,7 +17,6 @@ import java.util.List;
  */
 public class Player {
     public final String username;
-    public final boolean isBot;
     private Turn ownTurn;
     private List<Card> hand;
     private List<List<Card>> phase;
@@ -27,11 +26,9 @@ public class Player {
     /**
      * Erstellt ein neues Spieler-Objekt, für einen Spielraum
      * @param username Name des Spielers
-     * @param isBot Gibt an, ob der Spieler ein Bot ist
      */
-    public Player (String username, boolean isBot) {
+    public Player (String username) {
         this.username = username;
-        this.isBot = isBot;
         this.ownTurn = Turn.WAIT_FOR_TURN;
         this.hand = new ArrayList<>();
         this.phase = List.of(new ArrayList<>(), new ArrayList<>());
