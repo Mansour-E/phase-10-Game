@@ -1,5 +1,10 @@
 package de.sep.gruppe04.objects;
 
+/**
+ * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10
+ * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf der aktuellen Spielzustands treffen
+ * Bot erbt von Class "Player"
+ */
 public class Bot extends Player{
     private final boolean isHard;
     private final ServerGameRoom gameRoom;

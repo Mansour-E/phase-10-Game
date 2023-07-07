@@ -6,6 +6,15 @@ import de.sep.gruppe04.phase10shared.objects.Turn;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Die Class "Player" repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler)
+ * Player enthält die Attribute: "username","isBot","ownTurn","hand","phase","currentPhase" und "points".
+ * "ownTurn".....
+ * hand bezeichnet die Karten im Besitz des Spielers
+ * phase zeigt die Karten an, die der Spieler gerade auf dem Tisch liegen hat
+ * currentPhase gibt an, in wie vielen "Phasen" sich der Spieler gerade befindet
+ * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erzielt hat
+ */
 public class Player {
     public final String username;
     public final boolean isBot;

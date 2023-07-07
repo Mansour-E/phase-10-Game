@@ -15,6 +15,11 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+/**
+ * Die Klasse ServerGameRoom repräsentiert einen Spielraum auf dem Server, in dem ein Spiel gespielt wird.
+ * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Ortszeit, aktuelle Anzahl der Spieler
+ * Stapel der zu ziehenden Karten, Stapel der abgelegten Karten und Liste der Spieler
+ */
 public class ServerGameRoom {
     public final String host;
     private final List<Card> cards = new ArrayList<>();
