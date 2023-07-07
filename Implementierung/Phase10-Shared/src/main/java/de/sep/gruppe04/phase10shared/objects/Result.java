@@ -9,6 +9,7 @@ public class Result<T extends Serializable> implements Serializable {
 
     /**
      * Setzt das Result auf erfolgreich mit der entsprechenden Nachricht
+     *
      * @param value Erfolgswert
      */
     public Result(T value) {
@@ -18,6 +19,7 @@ public class Result<T extends Serializable> implements Serializable {
 
     /**
      * Setzt das Result auf fehlgeschlagen mit der entsprechenden Nachricht
+     *
      * @param error Fehlernachricht
      */
     public Result(String error) {
@@ -28,6 +30,7 @@ public class Result<T extends Serializable> implements Serializable {
 
     /**
      * Gibt an, ob das Result erfolgreich war
+     *
      * @return Erfolgsstatus
      */
     public boolean isSuccess() {
@@ -36,6 +39,7 @@ public class Result<T extends Serializable> implements Serializable {
 
     /**
      * Gibt den Erfolgswert zurück
+     *
      * @return den Erfolgswert
      */
     public T getValue() {
@@ -44,6 +48,7 @@ public class Result<T extends Serializable> implements Serializable {
 
     /**
      * Gibt die Fehlernachricht zurück
+     *
      * @return Die Fehlernachricht
      */
     public String getError() {

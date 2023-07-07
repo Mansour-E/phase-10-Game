@@ -29,7 +29,8 @@ import java.util.logging.Logger;
 
 public class LobbyController {
     private static final Logger logger = Logger.getLogger("LobbyController");
-
+    static ILobbyActions lobbyStub = null;
+    private final ObservableList<PlayerButtonListCell> listViewData = FXCollections.observableArrayList();
     @FXML
     public Label lobbyLabel;
     @FXML
@@ -44,12 +45,9 @@ public class LobbyController {
     public CheckBox hardCheckBox;
     @FXML
     public ListView<PlayerButtonListCell> playerListView;
-
-    private final ObservableList<PlayerButtonListCell> listViewData = FXCollections.observableArrayList();
-
+    @FXML
+    public Label errorLabel;
     private boolean isHost = false;
-
-    static ILobbyActions lobbyStub = null;
 
     @FXML
     protected void initialize() {
@@ -133,7 +131,7 @@ public class LobbyController {
             Result<Integer> startGameResult = lobbyStub.startGame(App.getCurrentUser());
 
             if (!startGameResult.isSuccess()) {
-                // TODO: Fehler anzeigen (Label muss erstellt werden)
+                errorLabel.setText(startGameResult.getError());
             }
         } catch (RemoteException exception) {
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
@@ -190,6 +188,7 @@ public class LobbyController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby betreten hat.
+     *
      * @param message Nachricht, welche alle Daten über den neuen Spieler beinhaltet
      */
     @ExcludeFromCoverage
@@ -216,6 +215,7 @@ public class LobbyController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby verlassen hat.
+     *
      * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
      */
     @ExcludeFromCoverage
@@ -262,6 +262,7 @@ public class LobbyController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+     *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
     @ExcludeFromCoverage
@@ -277,6 +278,7 @@ public class LobbyController {
 
     /**
      * Wechselt zum GameRoom Fenster
+     *
      * @param host host, dessen Spiel gestartet wurde
      */
     @ExcludeFromCoverage
@@ -295,6 +297,7 @@ public class LobbyController {
 
     /**
      * Entfernt einen Nutzer aus dem ListView
+     *
      * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
      */
     @ExcludeFromCoverage

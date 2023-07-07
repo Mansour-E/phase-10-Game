@@ -23,14 +23,14 @@ class ServerTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        Server.resetLobbies();
-    }
-
     @AfterAll
     public static void teardown() {
         loggerMockedStatic.close();
+    }
+
+    @BeforeEach
+    public void setupEach() {
+        Server.resetLobbies();
     }
 
     @Test

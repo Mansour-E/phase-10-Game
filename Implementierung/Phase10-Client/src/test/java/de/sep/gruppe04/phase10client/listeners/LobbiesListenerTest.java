@@ -1,7 +1,6 @@
 package de.sep.gruppe04.phase10client.listeners;
 
 import de.sep.gruppe04.phase10client.main_menu.SearchLobbiesController;
-import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import org.junit.jupiter.api.BeforeAll;
@@ -12,9 +11,8 @@ import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBI
 import static org.mockito.Mockito.*;
 
 class LobbiesListenerTest {
-    private static Lobby testLobby;
-
     static SearchLobbiesController testController;
+    private static Lobby testLobby;
 
     @BeforeAll
     public static void setup() {

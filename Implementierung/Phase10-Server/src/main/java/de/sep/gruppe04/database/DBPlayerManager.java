@@ -15,10 +15,12 @@ public class DBPlayerManager {
         this.jdbcPlayerDAO = jdbcPlayerDAO;
     }
 
-    public DBPlayerManager() {}
+    public DBPlayerManager() {
+    }
 
     /**
      * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
+     *
      * @param username Nutzername, des Nutzers, der sich anmelden möchte
      * @param password Das eingegebene Passwort
      * @return True, falls Daten korrekt waren
@@ -42,6 +44,7 @@ public class DBPlayerManager {
 
     /**
      * Legt einen neuen Nutzer in der Datenbank an, falls Nutzername nicht vergeben ist
+     *
      * @param username Nutzername, des Nutzers, der sich registrieren möchte
      * @param password Das eingegebene Passwort
      * @return Result, welches angibt, ob der Nutzer angelegt wurde
@@ -80,6 +83,7 @@ public class DBPlayerManager {
 
     /**
      * Löscht einen Nutzer aus der Datenbank
+     *
      * @param username name des Nutzers, der gelöscht werden soll
      * @return True, falls Nutzer gelöscht wurde
      */
@@ -102,6 +106,7 @@ public class DBPlayerManager {
 
     /**
      * Liest die Stats eines Nutzers aus der Datenbank aus
+     *
      * @param username Name des Nutzers, dessen Stats geladen werden sollen
      * @return Result, welches angibt, ob die Stats geladen werden konnten (Beinhaltet die Stats bei Erfolg)
      */

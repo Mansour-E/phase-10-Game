@@ -21,8 +21,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 public class ServerGameRoomTest {
-    // TODO: QueueMessages überprüfen
-
     private static DBPlayerManager dbPlayerManagerMocked;
     private static MockedStatic<Logger> loggerMockedStatic;
     private static MockedStatic<PhaseValidator> phaseValidatorMockedStatic;
@@ -34,21 +32,9 @@ public class ServerGameRoomTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
-        queueMockedStatic = mockStatic(Queue.class);
-    }
-
     @AfterAll
     public static void teardown() {
         loggerMockedStatic.close();
-    }
-
-    @AfterEach
-    public void teardownEach() {
-        phaseValidatorMockedStatic.close();
-        queueMockedStatic.close();
     }
 
     private static List<List<Card>> createPhase() {
@@ -113,6 +99,18 @@ public class ServerGameRoomTest {
         assertEquals(phase1part2, player.getPhase().get(1).size());
         assertEquals(phase2part1, otherPlayer.getPhase().get(0).size());
         assertEquals(phase2part2, otherPlayer.getPhase().get(1).size());
+    }
+
+    @BeforeEach
+    public void setupEach() {
+        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
+        queueMockedStatic = mockStatic(Queue.class);
+    }
+
+    @AfterEach
+    public void teardownEach() {
+        phaseValidatorMockedStatic.close();
+        queueMockedStatic.close();
     }
 
     @Test

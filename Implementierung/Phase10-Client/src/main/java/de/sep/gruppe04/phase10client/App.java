@@ -17,17 +17,67 @@ import java.util.prefs.Preferences;
 
 public class App extends Application {
     private static final Logger logger = Logger.getLogger("App");
-
-    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
-
     private static String currentUser = "";
     private static Lobby currentLobby = null;
-
     private static Stage stage;
+    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
 
     @ExcludeFromCoverage
     public static void main(String[] args) {
         launch();
+    }
+
+    public static String getCurrentUser() {
+        return currentUser;
+    }
+
+    public static void setCurrentUser(String newCurrentUser) {
+        currentUser = newCurrentUser;
+    }
+
+    public static Lobby getCurrentLobby() {
+        return currentLobby;
+    }
+
+    public static void setCurrentLobby(Lobby newCurrentLobby) {
+        currentLobby = newCurrentLobby;
+    }
+
+    /**
+     * Ändert die Auflösung des Programms
+     *
+     * @param resolution Die neue Auflösung
+     */
+    public static void updateResolution(String resolution) {
+        stage.setWidth(Integer.parseInt(resolution.split(" × ")[0]));
+        stage.setHeight(Integer.parseInt(resolution.split(" × ")[1]));
+    }
+
+    /**
+     * Setzt den Vollbildmodus auf an oder aus
+     *
+     * @param fullscreen Gibt an, ob der Vollbildmodus an oder aus ist
+     */
+    public static void updateFullscreen(boolean fullscreen) {
+        stage.setFullScreen(fullscreen);
+    }
+
+    /**
+     * Wechselt die Szene
+     *
+     * @param scene Pfad zur Szene, zu der gewechselt werden soll
+     */
+    @ExcludeFromCoverage
+    public static void switchScene(String scene) {
+        logger.log(Level.INFO, "Fenster wird zu \"{0}\" gewechselt", scene);
+
+        try {
+            Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(scene)), null, new JavaFXBuilderFactory());
+            stage.getScene().setRoot(page);
+        } catch (IOException exception) {
+            logger.log(Level.WARNING, "Fehler beim Wechsel des Fensters:");
+            exception.printStackTrace();
+        }
     }
 
     @Override
@@ -54,55 +104,5 @@ public class App extends Application {
         stage.setFullScreen(fullscreen);
 
         stage.show();
-    }
-
-    public static String getCurrentUser() {
-        return currentUser;
-    }
-
-    public static void setCurrentUser(String newCurrentUser) {
-        currentUser = newCurrentUser;
-    }
-
-    public static Lobby getCurrentLobby() {
-        return currentLobby;
-    }
-
-    public static void setCurrentLobby(Lobby newCurrentLobby) {
-        currentLobby = newCurrentLobby;
-    }
-
-    /**
-     * Ändert die Auflösung des Programms
-     * @param resolution Die neue Auflösung
-     */
-    public static void updateResolution(String resolution) {
-        stage.setWidth(Integer.parseInt(resolution.split(" × ")[0]));
-        stage.setHeight(Integer.parseInt(resolution.split(" × ")[1]));
-    }
-
-    /**
-     * Setzt den Vollbildmodus auf an oder aus
-     * @param fullscreen Gibt an, ob der Vollbildmodus an oder aus ist
-     */
-    public static void updateFullscreen(boolean fullscreen) {
-        stage.setFullScreen(fullscreen);
-    }
-
-    /**
-     * Wechselt die Szene
-     * @param scene Pfad zur Szene, zu der gewechselt werden soll
-     */
-    @ExcludeFromCoverage
-    public static void switchScene(String scene) {
-        logger.log(Level.INFO, "Fenster wird zu \"{0}\" gewechselt", scene);
-
-        try {
-            Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(scene)), null, new JavaFXBuilderFactory());
-            stage.getScene().setRoot(page);
-        } catch (IOException exception) {
-            logger.log(Level.WARNING, "Fehler beim Wechsel des Fensters:");
-            exception.printStackTrace();
-        }
     }
 }

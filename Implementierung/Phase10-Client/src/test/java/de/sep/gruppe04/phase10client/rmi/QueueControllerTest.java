@@ -39,6 +39,12 @@ class QueueControllerTest {
         App.setCurrentUser("TestUser");
     }
 
+    @AfterAll
+    public static void teardown() {
+        mockLobby.close();
+        mockLobbies.close();
+    }
+
     @BeforeEach
     public void setupEach() {
         mockQueue = mock(IQueue.class);
@@ -46,12 +52,6 @@ class QueueControllerTest {
         mockConnection = mockStatic(RMIConnection.class);
 
         mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
-    }
-
-    @AfterAll
-    public static void teardown() {
-        mockLobby.close();
-        mockLobbies.close();
     }
 
     @AfterEach

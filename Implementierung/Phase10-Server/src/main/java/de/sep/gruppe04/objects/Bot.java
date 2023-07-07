@@ -6,8 +6,9 @@ public class Bot extends Player {
 
     /**
      * Erstellt einen neuen Bot
+     *
      * @param username Name des Bots
-     * @param isHard Schwierigkeitslevel
+     * @param isHard   Schwierigkeitslevel
      */
     public Bot(String username, boolean isHard) {
         super(username, true);
@@ -17,6 +18,7 @@ public class Bot extends Player {
 
     /**
      * Legt den Spielraum, in dem sich dieser Bot befindet fest
+     *
      * @param gameRoom Der Spielraum des Bots
      */
     public void setGameRoom(ServerGameRoom gameRoom) {

@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.logging.Level;
 
 public class Server {
-    private static List<Lobby> lobbies = new ArrayList<>();
     private static final List<ServerGameRoom> gameRooms = new ArrayList<>();
+    private static List<Lobby> lobbies = new ArrayList<>();
 
     @ExcludeFromCoverage
     public static void main(String[] args) {
@@ -62,8 +62,7 @@ public class Server {
 
         Logger.log(Level.INFO, methodSource, "RMI Server wird gestartet");
 
-        try
-        {
+        try {
             // Erstelle Stubs
             IQueue queueStub = (IQueue) UnicastRemoteObject.exportObject(new Queue(), 0);
             IAccount accountStub = (IAccount) UnicastRemoteObject.exportObject(new Account(), 0);
@@ -95,6 +94,7 @@ public class Server {
 
     /**
      * Fügt eine neue Lobby hinzu
+     *
      * @param lobby Lobby, die hinzugefügt wird
      */
     public static void addLobby(Lobby lobby) {
@@ -106,12 +106,13 @@ public class Server {
 
     /**
      * Entfernt eine Lobby
+     *
      * @param host Name des Host der Lobby, die entfernt werden soll
      */
     public static Result<Integer> removeLobby(String host) {
         String methodSource = "Server - removeLobby";
 
-        for (Lobby lobbyElement: lobbies) {
+        for (Lobby lobbyElement : lobbies) {
             if (lobbyElement.host.equals(host)) {
                 lobbies.remove(lobbyElement);
                 Logger.log(Level.INFO, methodSource, "Lobby von \"" + host + "\" entfernt");
@@ -125,13 +126,14 @@ public class Server {
 
     /**
      * Fügt einen Spieler einer Lobby hinzu
-     * @param host Host der Lobby, der der Spieler hinzugefügt werden soll
+     *
+     * @param host   Host der Lobby, der der Spieler hinzugefügt werden soll
      * @param player Spieler, der hinzugefügt werden soll
      */
     public static Result<Integer> addPlayer(String host, LobbyPlayer player) {
         String methodSource = "Server - addPlayer";
 
-        for (Lobby lobby: lobbies) {
+        for (Lobby lobby : lobbies) {
             if (lobby.host.equals(host)) {
                 lobby.addPlayer(player.username(), player.isBot(), player.isHard());
                 Logger.log(Level.INFO, methodSource, "Spieler \"" + player.username() + "\" zur Lobby von \"" + host + "\" hinzugefügt");
@@ -145,13 +147,14 @@ public class Server {
 
     /**
      * Entfernt einen Spieler aus einer Lobby
-     * @param host Host der Lobby, aus der der Spieler entfernt werden soll
+     *
+     * @param host     Host der Lobby, aus der der Spieler entfernt werden soll
      * @param username Name des Nutzers, der entfernt werden soll
      */
     public static Result<Integer> removePlayer(String host, String username) {
         String methodSource = "Server - removePlayer";
 
-        for (Lobby lobby: lobbies) {
+        for (Lobby lobby : lobbies) {
             if (lobby.host.equals(host)) {
                 lobby.removePlayer(username);
                 Logger.log(Level.INFO, methodSource, "Spieler \"" + username + "\" aus der Lobby von \"" + host + "\" entfernt");
@@ -165,21 +168,23 @@ public class Server {
 
     /**
      * Gibt alle offenen Lobbies aus
+     *
      * @return Alle offenen Lobbies als Liste
      */
-    public static List<Lobby> getLobbies () {
+    public static List<Lobby> getLobbies() {
         return lobbies;
     }
 
     /**
      * Gibt eine Lobby für einen Host aus
+     *
      * @param host Der Name des Hosts dem die Lobby gehört
      * @return Die Lobby des Hosts (null, falls Host keine Lobby hat)
      */
     public static Lobby getLobby(String host) {
         String methodSource = "Server - getLobby";
 
-        for (Lobby lobbyElement: lobbies) {
+        for (Lobby lobbyElement : lobbies) {
             if (lobbyElement.host.equals(host)) {
                 return lobbyElement;
             }
@@ -199,6 +204,7 @@ public class Server {
 
     /**
      * Erstellt einen neuen Spielraum anhand einer gegebenen Lobby
+     *
      * @param lobby Die Lobby die zu einem Spielraum konvertiert werden soll
      */
     public static void createGameRoomFromLobby(Lobby lobby) {
@@ -214,13 +220,14 @@ public class Server {
 
     /**
      * Gibt einen Spielraum für einen Host aus
+     *
      * @param host Der Name des Hosts dem der Spielraum gehört
      * @return Der Spielraum des Hosts (null, falls Host keinen Spielraum hat)
      */
     public static ServerGameRoom getGameRoom(String host) {
         String methodSource = "Server - getGameRoom";
 
-        for (ServerGameRoom gameRoom: gameRooms) {
+        for (ServerGameRoom gameRoom : gameRooms) {
             if (gameRoom.host.equals(host)) {
                 return gameRoom;
             }
@@ -232,6 +239,7 @@ public class Server {
 
     /**
      * Konvertiert eine Liste von Spielern einer Lobby zu einer Liste von Spielern eines Spielraums
+     *
      * @param lobbyPlayers Die Liste der Lobby-Spieler
      * @return Eine Liste mit Spielraum-Spielern
      */
@@ -252,7 +260,7 @@ public class Server {
     public static void removeGameRoom(String host) {
         String methodSource = "Server - removeLobby";
 
-        for (ServerGameRoom gameRoom: gameRooms) {
+        for (ServerGameRoom gameRoom : gameRooms) {
             if (gameRoom.host.equals(host)) {
                 gameRooms.remove(gameRoom);
                 Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" entfernt");

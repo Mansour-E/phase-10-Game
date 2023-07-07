@@ -14,7 +14,8 @@ import java.util.logging.Level;
 public class Lobbies implements ILobbies {
     /**
      * Lässt einen Nutzer einer Lobby beitreten
-     * @param host Der Host der Lobby, der beigetreten werden soll
+     *
+     * @param host     Der Host der Lobby, der beigetreten werden soll
      * @param username Der Name, des Nutzers, der beitreten will
      * @return Ein Result, welches angibt, ob das Beitreten erfolgreich war
      */
@@ -43,6 +44,7 @@ public class Lobbies implements ILobbies {
 
     /**
      * Erstellt eine neue Lobby
+     *
      * @param username Nutzer, der die Lobby erstellt
      * @return Ein Result, welches angibt, ob die Lobby erstellt wurde
      */
@@ -66,6 +68,7 @@ public class Lobbies implements ILobbies {
 
     /**
      * Ruft alle offenen Lobbies ab
+     *
      * @return Ein Result mit den Lobbies
      */
     @Override

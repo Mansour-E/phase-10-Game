@@ -1,7 +1,6 @@
 package de.sep.gruppe04.utils;
 
 import de.sep.gruppe04.objects.Card;
-import de.sep.gruppe04.objects.CardNumber;
 
 import java.util.Comparator;
 

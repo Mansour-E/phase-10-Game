@@ -7,8 +7,6 @@ import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.MockedStatic;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,7 +20,7 @@ class LoginTest {
     private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
-    public static void setup(){
+    public static void setup() {
         dbPlayerManagerMocked = mock(DBPlayerManager.class);
         hashingMockedStatic = mockStatic(Hashing.class);
         loggerMockedStatic = mockStatic(Logger.class);
@@ -52,6 +50,7 @@ class LoginTest {
         assertTrue(loginResult.isSuccess());
         assertEquals(0, loginResult.getValue());
     }
+
     @Test
     void loginNoPassword() {
         // Richtiger Name und falsches Passwort -> Result.isSuccess() == false

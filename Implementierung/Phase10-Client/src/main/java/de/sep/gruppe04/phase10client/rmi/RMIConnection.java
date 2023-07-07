@@ -16,6 +16,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des Queue-Interfaces wird geladen
+     *
      * @return Implementierung des Queue-Interfaces
      */
     public static IQueue connectToQueue() {
@@ -35,6 +36,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des Login-Interfaces wird geladen
+     *
      * @return Implementierung des Login-Interfaces
      */
     public static ILogin connectToLogin() {
@@ -54,6 +56,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des Lobbies-Interfaces wird geladen
+     *
      * @return Implementierung des Lobbies-Interfaces
      */
     public static ILobbies connectToLobbies() {
@@ -73,6 +76,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des Account-Interfaces wird geladen
+     *
      * @return Implementierung des Account-Interfaces
      */
     public static IAccount connectToAccount() {
@@ -92,6 +96,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des Lobby-Interfaces wird geladen
+     *
      * @return Implementierung des Lobby-Interfaces
      */
     public static ILobbyActions connectToLobby() {
@@ -111,6 +116,7 @@ public class RMIConnection {
 
     /**
      * Implementierung des GameRoom-Interfaces wird geladen
+     *
      * @return Implementierung des GameRoom-Interfaces
      */
     public static IGameRoom connectToGameRoom() {

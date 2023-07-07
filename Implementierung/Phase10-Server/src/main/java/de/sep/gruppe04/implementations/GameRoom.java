@@ -18,7 +18,8 @@ import java.util.logging.Level;
 public class GameRoom implements IGameRoom {
     /**
      * Lässt einen Nutzer eine Karte ziehen
-     * @param username Nutzername, des Nutzers, der zieht
+     *
+     * @param username        Nutzername, des Nutzers, der zieht
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wird
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
@@ -35,6 +36,7 @@ public class GameRoom implements IGameRoom {
 
     /**
      * Lässt einen Nutzer eine Phase ausspielen
+     *
      * @param username Nutzername, des Nutzers, der eine Phase spielt
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
@@ -53,7 +55,8 @@ public class GameRoom implements IGameRoom {
 
     /**
      * Lässt einen Nutzer eine Karte an eine Phase anlegen
-     * @param username Nutzername, des Nutzers, der eine Karte an eine Phase anlegen will
+     *
+     * @param username       Nutzername, des Nutzers, der eine Karte an eine Phase anlegen will
      * @param usernameToDock Nutzername, des Nutzers, an wessen Phase die Karte angelegt werden soll
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
@@ -72,6 +75,7 @@ public class GameRoom implements IGameRoom {
 
     /**
      * Lässt einen Nutzer eine Karte ablegen
+     *
      * @param username Nutzername, des Nutzers, der eine Karte ablegt
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
@@ -103,6 +107,7 @@ public class GameRoom implements IGameRoom {
 
     /**
      * Lässt einen Nutzer eine Nachricht versenden
+     *
      * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override

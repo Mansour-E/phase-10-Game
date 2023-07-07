@@ -41,8 +41,9 @@ public class Logger {
 
     /**
      * Loggt eine Nachricht
-     * @param level Level der Nachricht (INFO, WARNING, ...)
-     * @param source Ort, an dem die Nachricht versendet wurde
+     *
+     * @param level   Level der Nachricht (INFO, WARNING, ...)
+     * @param source  Ort, an dem die Nachricht versendet wurde
      * @param message Die Nachricht, die geloggt werden soll
      */
     public static void log(Level level, String source, String message) {
@@ -53,8 +54,9 @@ public class Logger {
 
     /**
      * Schreibt eine Log-Nachricht in die Log-File
-     * @param level Level der Nachricht (INFO, WARNING, ...)
-     * @param source Ort, an dem die Nachricht versendet wurde
+     *
+     * @param level   Level der Nachricht (INFO, WARNING, ...)
+     * @param source  Ort, an dem die Nachricht versendet wurde
      * @param message Die Nachricht, die geloggt werden soll
      */
     private static void writeLogIntoFile(Level level, String source, String message) {

@@ -17,7 +17,7 @@ import java.util.logging.Logger;
 
 public class RegisterController {
     private static final Logger logger = Logger.getLogger("LoginController");
-
+    static ILogin loginStub = null;
     @FXML
     private TextField usernameField;
     @FXML
@@ -26,8 +26,6 @@ public class RegisterController {
     private PasswordField pwRepeatField;
     @FXML
     private Label errorLabel;
-
-    static ILogin loginStub = null;
 
     @FXML
     public void initialize() {
@@ -55,7 +53,7 @@ public class RegisterController {
         try {
             Result<Integer> registerResult = loginStub.registerUser(usernameField.getText(), pwField.getText());
 
-            if(registerResult.isSuccess()) {
+            if (registerResult.isSuccess()) {
                 logger.log(Level.INFO, "Registrierung erfolgreich");
                 App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
                 QueueController.create(); // Startet die Queue für diesen Nutzer

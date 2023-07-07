@@ -21,6 +21,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Fügt der Lobby einen Bot hinzu
+     *
      * @param hard Gibt an, ob der Bot schwer oder leicht ist
      * @return Ein Result, welches angibt, ob das Hinzufügen erfolgreich war
      */
@@ -46,6 +47,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Kickt einen Spieler aus der Lobby
+     *
      * @param username Name des Nutzers, der gekickt werden soll
      * @return Ein Result, welches angibt, ob das Kicken erfolgreich war
      */
@@ -101,6 +103,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Lässt einen Nutzer, das Spiel verlassen
+     *
      * @param username Name des Nutzers, der das Spiel verlassen will
      */
     @Override
@@ -134,6 +137,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Lässt einen Nutzer eine Nachricht versenden
+     *
      * @param message Nachricht bestehend aus dem Host der Lobby, der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override
@@ -146,6 +150,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Wählt einen zufälligen, aber freien Namen für einen Bot
+     *
      * @param host Der Host der Lobby, in die der Bot hinzugefügt werden soll
      * @return Den Namen des Bots
      */

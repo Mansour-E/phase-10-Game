@@ -17,8 +17,9 @@ class PhaseValidatorTest {
         List<Card> part1 = List.of((new Card(CardType.SKIP, null, null)));
         List<Card> part2 = new ArrayList<>();
 
-        List<Card> part1Alt = new ArrayList<>();;
-        List<Card> part2Alt =  List.of((new Card(CardType.SKIP, null, null)));
+        List<Card> part1Alt = new ArrayList<>();
+        ;
+        List<Card> part2Alt = List.of((new Card(CardType.SKIP, null, null)));
 
         // When
         boolean result1 = PhaseValidator.validatePhase(part1, part2, Phase.ONE);
@@ -747,10 +748,10 @@ class PhaseValidatorTest {
         List<Card> run1part2 = new ArrayList<>();
 
         List<Card> run2part1 = new ArrayList<>();
-        List<Card> run2part2 =  List.of(new Card(CardType.SKIP, null, null));
+        List<Card> run2part2 = List.of(new Card(CardType.SKIP, null, null));
 
         List<Card> run3part1 = new ArrayList<>();
-        List<Card> run3part2 =  List.of(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.ONE));
+        List<Card> run3part2 = List.of(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.ONE));
 
         // When
         Result<AppendType> result1 = PhaseValidator.appendToPhase(run1part1, run1part2, Phase.ONE, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TEN), false, false);
@@ -780,7 +781,7 @@ class PhaseValidatorTest {
         run1part2.add(new Card(CardType.JOKER, null, null));
 
         List<Card> run2part1 = new ArrayList<>();
-        List<Card> run2part2 =  new ArrayList<>();
+        List<Card> run2part2 = new ArrayList<>();
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWO));
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWO));
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.TWO));
@@ -860,7 +861,7 @@ class PhaseValidatorTest {
         run1part1.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.EIGHT));
 
         List<Card> run2part1 = new ArrayList<>();
-        List<Card> run2part2 =  new ArrayList<>();
+        List<Card> run2part2 = new ArrayList<>();
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWO));
         run2part1.add(new Card(CardType.JOKER, null, null));
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FOUR));
@@ -969,7 +970,7 @@ class PhaseValidatorTest {
         run1part2.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.EIGHT));
 
         List<Card> run2part1 = new ArrayList<>();
-        List<Card> run2part2 =  new ArrayList<>();
+        List<Card> run2part2 = new ArrayList<>();
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.TWO));
         run2part1.add(new Card(CardType.JOKER, null, null));
         run2part1.add(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.TWO));

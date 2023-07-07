@@ -17,10 +17,11 @@ public class Player {
 
     /**
      * Erstellt ein neues Spieler-Objekt, für einen Spielraum
+     *
      * @param username Name des Spielers
-     * @param isBot Gibt an, ob der Spieler ein Bot ist
+     * @param isBot    Gibt an, ob der Spieler ein Bot ist
      */
-    public Player (String username, boolean isBot) {
+    public Player(String username, boolean isBot) {
         this.username = username;
         this.isBot = isBot;
         this.ownTurn = Turn.WAIT_FOR_TURN;
@@ -36,6 +37,7 @@ public class Player {
 
     /**
      * Führt eine Änderung der Handkarten durch
+     *
      * @param newHand Die neue Hand
      */
     public void updateHand(List<Card> newHand) {
@@ -44,6 +46,7 @@ public class Player {
 
     /**
      * Führt eine Änderung der ausgelegten Phase durch
+     *
      * @param newPhase Die neue Phase
      */
     public void updatePhase(List<List<Card>> newPhase) {
@@ -63,6 +66,7 @@ public class Player {
 
     /**
      * Fügt dem Spieler Punkte hinzu
+     *
      * @param pointsToAdd Punkte, die hinzugefügt werden sollen
      */
     public void addPoints(int pointsToAdd) {
@@ -75,6 +79,7 @@ public class Player {
 
     /**
      * Gibt die aktuelle Hand des Spielers aus
+     *
      * @return Aktuelle Hand
      */
     public List<Card> getHand() {
@@ -83,6 +88,7 @@ public class Player {
 
     /**
      * Gibt die aktuelle Phase des Spielers aus
+     *
      * @return Aktuelle Phase (Liste)
      */
     public List<List<Card>> getPhase() {
@@ -91,6 +97,7 @@ public class Player {
 
     /**
      * Gibt an in welcher Phase, sich der Spieler befindet
+     *
      * @return Aktuelle Phase (Zahl)
      */
     public Phase getCurrentPhase() {
@@ -99,6 +106,7 @@ public class Player {
 
     /**
      * Gibt die aktuellen Punkte des Spielers aus
+     *
      * @return Aktuelle Punkte
      */
     public int getPoints() {

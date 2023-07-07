@@ -25,17 +25,14 @@ import java.util.logging.Logger;
 
 public class SearchLobbiesController {
     private static final Logger logger = Logger.getLogger("SearchLobbiesController");
-
+    static ILobbies lobbiesStub = null;
+    private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
     @FXML
     public Label errorLabel;
     @FXML
     public TextField searchField;
     @FXML
     public ListView<LobbyButtonListCell> lobbiesListView;
-    private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
-
-    static ILobbies lobbiesStub = null;
-
     boolean searching = false;
 
     @FXML
@@ -85,6 +82,7 @@ public class SearchLobbiesController {
 
     /**
      * Eine neue Lobby wurde geöffnet und muss angezeigt werden
+     *
      * @param lobby Die Lobby, die geöffnet wurde
      */
     @ExcludeFromCoverage
@@ -105,6 +103,7 @@ public class SearchLobbiesController {
     /**
      * Einer Lobby ist ein Nutzer beigetreten oder ein Nutzer hat eine Lobby verlassen.
      * Es hat sich also die Anzahl der Nutzer in der Lobby verändert
+     *
      * @param lobby Die Lobby, bei der sich die Nutzeranzahl geändert hat
      */
     @ExcludeFromCoverage
@@ -125,6 +124,7 @@ public class SearchLobbiesController {
 
     /**
      * In einer Lobby wurde das Spiel gestartet, oder der Host hat die Lobby verlassen
+     *
      * @param host Die Lobby, die geschlossen wurde
      */
     @ExcludeFromCoverage
@@ -146,6 +146,7 @@ public class SearchLobbiesController {
     /**
      * Filtert die offenen Lobbies nach einem eingegebenen Suchbegriff.
      * Falls der Suchbegriff leer ist, werden die Lobbies nicht gefiltert
+     *
      * @param filter Der Suchbegriff
      */
     @ExcludeFromCoverage

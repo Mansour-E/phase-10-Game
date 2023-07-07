@@ -21,17 +21,14 @@ import java.util.logging.Logger;
 
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
-
+    static IGameRoom gameRoomStub = null;
     @FXML
     public Label lobbyLabel;
     @FXML
     public TextArea chatArea;
     @FXML
     public Label ownNameLabel;
-
     Turn ownTurn = Turn.WAIT_FOR_TURN;
-
-    static IGameRoom gameRoomStub = null;
 
     @FXML
     protected void initialize() {
@@ -55,6 +52,7 @@ public class GameRoomController {
 
     /**
      * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
+     *
      * @param newGameState Der neue Zustand des Spiels
      */
     @ExcludeFromCoverage
@@ -71,6 +69,7 @@ public class GameRoomController {
 
     /**
      * Ein Spieler aht das Spiel verlassen und muss lokal entfernt werden
+     *
      * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
      */
     @ExcludeFromCoverage
@@ -84,6 +83,7 @@ public class GameRoomController {
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
+     *
      * @param message Nachricht, welche Host und Gewinner enthält
      */
     @ExcludeFromCoverage
@@ -97,6 +97,7 @@ public class GameRoomController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+     *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
     @ExcludeFromCoverage

@@ -21,17 +21,17 @@ public class ServerGameRoom {
     public final String host;
     private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
+    private final List<Player> players;
+    DBPlayerManager manager = new DBPlayerManager();
     private int currentPlayer;
     private Deque<Card> drawPile = new LinkedList<>();
     private Deque<Card> discardPile = new LinkedList<>();
-    private final List<Player> players;
-
-    DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Konstruktor zum Testen.
      * Erstellt einen neuen Spielraum mit Spielern
-     * @param host Der Ersteller des Spielraums
+     *
+     * @param host    Der Ersteller des Spielraums
      * @param players Eine Liste der Spieler, die sich im Raum befinden
      * @param manager Gemockter Manager
      */
@@ -43,7 +43,8 @@ public class ServerGameRoom {
 
     /**
      * Erstellt einen neuen Spielraum mit Spielern
-     * @param host Der Ersteller des Spielraums
+     *
+     * @param host    Der Ersteller des Spielraums
      * @param players Eine Liste der Spieler, die sich im Raum befinden
      */
     public ServerGameRoom(String host, List<Player> players) {
@@ -60,7 +61,8 @@ public class ServerGameRoom {
 
     /**
      * Lässt einen Nutzer eine Karte ziehen
-     * @param username Nutzer, der eine Karte zieht
+     *
+     * @param username        Nutzer, der eine Karte zieht
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
      * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
      */
@@ -103,8 +105,9 @@ public class ServerGameRoom {
 
     /**
      * Lässt einen Nutzer eine Karte ablegen
+     *
      * @param username Nutzer, der eine Karte ablegt
-     * @param card Gibt an, welche Karte abgelegt wird
+     * @param card     Gibt an, welche Karte abgelegt wird
      * @return Ein Result, welches angibt, ob das Ablegen erfolgreich war
      */
     public Result<Integer> discardCard(String username, Card card, String userToSkip) {
@@ -137,8 +140,9 @@ public class ServerGameRoom {
 
     /**
      * Lässt einen Nutzer eine Karte an eine Phase anlegen
-     * @param username Nutzer, der eine Karte ablegt
-     * @param card Gibt an, welche Karte angelegt wird
+     *
+     * @param username       Nutzer, der eine Karte ablegt
+     * @param card           Gibt an, welche Karte angelegt wird
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
      * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
@@ -202,7 +206,8 @@ public class ServerGameRoom {
 
     /**
      * Lässt einen Nutzer eine Phase ausspielen
-     * @param username Nutzer, der eine Phase ausspielt
+     *
+     * @param username    Nutzer, der eine Phase ausspielt
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
      */
@@ -254,6 +259,7 @@ public class ServerGameRoom {
 
     /**
      * Lässt einen Nutzer den Raum verlassen
+     *
      * @param username Nutzer, der den Raum verlässt
      */
     public void playerLeft(String username) {
@@ -310,10 +316,11 @@ public class ServerGameRoom {
 
     /**
      * Mischt eine Deque von Karten
+     *
      * @param queue die Queue, welche gemischt werden soll
      */
     @ExcludeFromCoverage
-    private void shuffle(Deque<Card> queue){
+    private void shuffle(Deque<Card> queue) {
         List<Card> list = new ArrayList<>(queue);  // Queue zu Liste transformieren
         Collections.shuffle(list);  // Liste mischen
         queue.clear();  // Queue löschen
@@ -370,6 +377,7 @@ public class ServerGameRoom {
 
     /**
      * Konvertiert eine Karte in einen Pfad-String zum Versenden
+     *
      * @param card Die Karte, die konvertiert werden soll
      * @return einen String, der den Pfad zur Karte repräsentiert
      */
@@ -384,6 +392,7 @@ public class ServerGameRoom {
 
     /**
      * Konvertiert eine Liste von Karte in Pfad-Strings zum Versenden
+     *
      * @param cards Die Liste, welche konvertiert werden soll
      * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
      */
@@ -404,6 +413,7 @@ public class ServerGameRoom {
 
     /**
      * Konvertiert eine Liste von Karte in Pfad-Strings zum Versenden
+     *
      * @param cards Die Liste, welche konvertiert werden soll
      * @return eine Liste von Strings, welche die Pfade zu den Karten repräsentieren
      */
@@ -420,6 +430,7 @@ public class ServerGameRoom {
 
     /**
      * Gibt alle Gegenspieler eines Spielers als StatePlayer aus
+     *
      * @param player Der Spieler, für den die Gegenspieler zurückgegeben werden sollen
      * @return Eine Liste an Gegenspielern mit deren Daten
      */
@@ -511,6 +522,7 @@ public class ServerGameRoom {
 
     /**
      * Aktualisiert die Statistiken der Spieler in der Datenbank
+     *
      * @param winner Der Nutzer der gewonnen hat
      */
     @ExcludeFromCoverage

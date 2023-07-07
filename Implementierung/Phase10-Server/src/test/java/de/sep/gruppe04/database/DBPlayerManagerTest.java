@@ -15,28 +15,28 @@ import static org.mockito.Mockito.*;
 
 class DBPlayerManagerTest {
     static JDBCPlayerDAO jdbcPlayerDAO;
-    static  DBPlayerManager manager;
+    static DBPlayerManager manager;
 
     private static MockedStatic<Hashing> hashingMockedStatic;
     private static MockedStatic<Logger> loggerMockedStatic;
 
 
     @BeforeAll
-    static void setup(){
+    static void setup() {
         jdbcPlayerDAO = mock(JDBCPlayerDAO.class);
         hashingMockedStatic = mockStatic(Hashing.class);
         loggerMockedStatic = mockStatic(Logger.class);
-    }
-
-    @BeforeEach
-    void setupEach() {
-        manager = new DBPlayerManager(jdbcPlayerDAO);
     }
 
     @AfterAll
     public static void teardown() {
         hashingMockedStatic.close();
         loggerMockedStatic.close();
+    }
+
+    @BeforeEach
+    void setupEach() {
+        manager = new DBPlayerManager(jdbcPlayerDAO);
     }
 
     @Test
@@ -97,7 +97,7 @@ class DBPlayerManagerTest {
         // Nutzer mit freiem Namen wird registriert
 
         // Given
-        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, new DBPlayer("newUsername", "newPassword", 0, 0,0));
+        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, new DBPlayer("newUsername", "newPassword", 0, 0, 0));
 
         // When
         Result<Integer> userRegistered = manager.registerNewUser("newUsername", "newPassword");
@@ -165,7 +165,7 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStatsExists(){
+    void getStatsExists() {
         // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
         // Given
@@ -181,7 +181,7 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStatsExistsNoGamesPlayed(){
+    void getStatsExistsNoGamesPlayed() {
         // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
         // Given

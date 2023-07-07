@@ -14,7 +14,7 @@ import java.util.logging.Logger;
 
 public class StatsController {
     private static final Logger logger = Logger.getLogger("StatsController");
-
+    static IAccount accountStub = null;
     @FXML
     public Label playedGamesLabel;
     @FXML
@@ -25,8 +25,6 @@ public class StatsController {
     public Label winRateLabel;
     @FXML
     public Label timePlayedLabel;
-
-    static IAccount accountStub = null;
 
     @FXML
     public void initialize() {
