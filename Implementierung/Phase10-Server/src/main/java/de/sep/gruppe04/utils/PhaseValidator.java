@@ -36,8 +36,8 @@ public class PhaseValidator {
     }
 
     public static Result<AppendType> appendToPhase(List<Card> phasePart1, List<Card> phasePart2, Phase phase, Card cardToAppend, boolean appendToPart1, boolean appendToFront) {
-        if (containsSkip(phasePart1) || containsSkip(phasePart2)) {
-            return new Result<>("Contains skip");
+        if (containsSkip(phasePart1) || containsSkip(phasePart2) || cardToAppend.type().equals(CardType.SKIP)) {
+            return new Result<>("Die Phase enthält eine Aussetzen-Karte");
         }
 
         List<Card> phaseToAppendTo = appendToPart1 ? new ArrayList<>(phasePart1) : new ArrayList<>(phasePart2);
