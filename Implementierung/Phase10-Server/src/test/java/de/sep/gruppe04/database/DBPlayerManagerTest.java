@@ -6,6 +6,7 @@ import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -23,11 +24,13 @@ class DBPlayerManagerTest {
     @BeforeAll
     static void setup(){
         jdbcPlayerDAO = mock(JDBCPlayerDAO.class);
-
-        manager = new DBPlayerManager(jdbcPlayerDAO);
-
         hashingMockedStatic = mockStatic(Hashing.class);
         loggerMockedStatic = mockStatic(Logger.class);
+    }
+
+    @BeforeEach
+    void setupEach() {
+        manager = new DBPlayerManager(jdbcPlayerDAO);
     }
 
     @AfterAll

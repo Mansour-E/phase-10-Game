@@ -20,7 +20,7 @@ public class Player {
     public final boolean isBot;
     private Turn ownTurn;
     private List<Card> hand;
-    private List<Card> phase;
+    private List<List<Card>> phase;
     private Phase currentPhase;
     private int points;
 
@@ -34,7 +34,7 @@ public class Player {
         this.isBot = isBot;
         this.ownTurn = Turn.WAIT_FOR_TURN;
         this.hand = new ArrayList<>();
-        this.phase = new ArrayList<>();
+        this.phase = List.of(new ArrayList<>(), new ArrayList<>());
         this.currentPhase = Phase.ONE;
         this.points = 0;
     }
@@ -48,15 +48,15 @@ public class Player {
      * @param newHand Die neue Hand
      */
     public void updateHand(List<Card> newHand) {
-        this.hand = newHand;
+        this.hand = new ArrayList<>(newHand);
     }
 
     /**
      * Führt eine Änderung der ausgelegten Phase durch
      * @param newPhase Die neue Phase
      */
-    public void updatePhase(List<Card> newPhase) {
-        this.phase = newPhase;
+    public void updatePhase(List<List<Card>> newPhase) {
+        this.phase = new ArrayList<>(newPhase);
     }
 
     /**
@@ -94,8 +94,8 @@ public class Player {
      * Gibt die aktuelle Phase des Spielers aus
      * @return Aktuelle Phase (Liste)
      */
-    public List<Card> getPhase() {
-        return new ArrayList<>(phase);
+    public List<List<Card>> getPhase() {
+        return List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1)));
     }
 
     /**

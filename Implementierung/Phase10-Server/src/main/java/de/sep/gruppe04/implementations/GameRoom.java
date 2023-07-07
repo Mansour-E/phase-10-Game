@@ -2,6 +2,7 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.objects.*;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -10,7 +11,6 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -30,9 +30,7 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.drawCard(username, fromDiscardPile);
-
-        return new Result<>(0);
+        return gameRoom.drawCard(username, fromDiscardPile);
     }
 
     /**
@@ -41,14 +39,14 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> playPhase(String host, String username, List<String> cards) {
+    public Result<Integer> playPhase(String host, String username, List<List<String>> cards) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.playPhase(username, convertToCardsList(cards));
+        gameRoom.playPhase(username, convertPhaseToCardsList(cards));
 
         return new Result<>(0);
     }
@@ -60,14 +58,14 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock) {
+    public Result<Integer> dockCard(String host, String username, String cardString, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.dockCard(username, convertToCard(cardString), usernameToDock);
+        gameRoom.dockCard(username, convertToCard(cardString), usernameToDock, appendToPart1, appendToFront);
 
         return new Result<>(0);
     }
@@ -78,20 +76,20 @@ public class GameRoom implements IGameRoom {
      * @return Ein Result, welches angibt, ob der Zug erfolgreich war
      */
     @Override
-    public Result<Integer> discardCard(String host, String username, String cardString) {
+    public Result<Integer> discardCard(String host, String username, String cardString, String userToSkip) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.discardCard(username, convertToCard(cardString));
+        gameRoom.discardCard(username, convertToCard(cardString), userToSkip);
 
         return new Result<>(0);
     }
 
     @Override
-    public Result<Integer> leave(String host, String username) throws RemoteException {
+    public Result<Integer> leave(String host, String username) {
         ServerGameRoom gameRoom = Server.getGameRoom(host);
 
         if (gameRoom == null) {
@@ -108,27 +106,37 @@ public class GameRoom implements IGameRoom {
      * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override
-    public void sendMessage(String host, Message message) {
+    public void sendMessage(Message message) {
         String methodSource = "LobbyActions - sendMessage";
 
         Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message));
         Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + message.sender() + "\" hat eine Nachricht in die Lobby von \"" + message.host() + "\" gesendet");
     }
 
-    private List<Card> convertToCardsList(List<String> stringCards) {
-        List<Card> cards = new ArrayList<>();
+    @ExcludeFromCoverage
+    private List<List<Card>> convertPhaseToCardsList(List<List<String>> stringCards) {
+        List<List<Card>> cards = List.of(new ArrayList<>(), new ArrayList<>());
 
-        for (String path : stringCards) {
+        for (String path : stringCards.get(0)) {
             Card card = convertToCard(path);
 
             if (card != null) {
-                cards.add(card);
+                cards.get(0).add(card);
+            }
+        }
+
+        for (String path : stringCards.get(1)) {
+            Card card = convertToCard(path);
+
+            if (card != null) {
+                cards.get(1).add(card);
             }
         }
 
         return cards;
     }
 
+    @ExcludeFromCoverage
     private Card convertToCard(String path) {
         String[] pathParts = path.split("/");
 
