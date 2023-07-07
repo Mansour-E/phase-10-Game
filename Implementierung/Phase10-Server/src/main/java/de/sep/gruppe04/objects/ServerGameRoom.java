@@ -65,6 +65,8 @@ public class ServerGameRoom {
      * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
      */
     public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
+        // TODO: Überprüfen, ob der Ablage-Stapel leer ist
+
         Player player = null;
 
         for (Player p : players) {
@@ -165,9 +167,10 @@ public class ServerGameRoom {
 
                             List<List<Card>> phase = otherPlayer.getPhase();
 
-                            switch (result.getValue()) {
-                                case MULTIPLE, SEQUENCE_END, COLOR -> phase.get(appendToPart1 ? 0 : 1).add(card);
-                                case SEQUENCE_FIRST -> phase.get(appendToPart1 ? 0 : 1).add(0, card);
+                            if (appendToFront) {
+                                phase.get(appendToPart1 ? 0 : 1).add(0, card);
+                            } else {
+                                phase.get(appendToPart1 ? 0 : 1).add(card);
                             }
 
                             otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
@@ -557,7 +560,7 @@ public class ServerGameRoom {
 
     @ExcludeFromCoverage
     private void checkEmptyGameRoom() {
-        if (players.size() == 0) {
+        if (players.isEmpty()) {
             Server.removeGameRoom(this.host);
         }
 
