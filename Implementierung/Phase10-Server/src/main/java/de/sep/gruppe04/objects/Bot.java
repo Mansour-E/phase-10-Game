@@ -14,8 +14,8 @@ import static de.sep.gruppe04.objects.CardColor.*;
  */
 public class Bot extends Player {
     private final boolean isHard;
-    private ServerGameRoom gameRoom;
     private final int botStupidChance;
+    private ServerGameRoom gameRoom;
 
     /**
      * Erstellt einen neuen Bot
@@ -28,15 +28,6 @@ public class Bot extends Player {
 
         this.isHard = isHard;
         this.botStupidChance = 50; // Wahrscheinlichkeit in %, dass der leichte Bot nur eine Karte aufnimmt und abwirft
-    }
-
-    /**
-     * Legt den Spielraum, in dem sich dieser Bot befindet fest
-     *
-     * @param gameRoom Der Spielraum des Bots
-     */
-    public void setGameRoom(ServerGameRoom gameRoom) {
-        this.gameRoom = gameRoom;
     }
 
     /**
@@ -79,6 +70,15 @@ public class Bot extends Player {
             }
         }
         return result;
+    }
+
+    /**
+     * Legt den Spielraum, in dem sich dieser Bot befindet fest
+     *
+     * @param gameRoom Der Spielraum des Bots
+     */
+    public void setGameRoom(ServerGameRoom gameRoom) {
+        this.gameRoom = gameRoom;
     }
 
     /**
@@ -137,8 +137,8 @@ public class Bot extends Player {
     /**
      * Führt einen Zug angepasst auf Phase 3 aus (1 Vierling + 1 Viererfolge)
      *
-     * @param hand           Die Handkarten des Bots
-     * @param multipleCount  Die geforderte Anzahl des ersten Viellings
+     * @param hand          Die Handkarten des Bots
+     * @param multipleCount Die geforderte Anzahl des ersten Viellings
      */
     private void doTurnMultipleSequence(List<Card> hand, int multipleCount) {
         List<Card> multiple = new ArrayList<>();

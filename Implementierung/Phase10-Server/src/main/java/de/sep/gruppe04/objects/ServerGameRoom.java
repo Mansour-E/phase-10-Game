@@ -82,24 +82,7 @@ public class ServerGameRoom {
 
         if (player != null) {
             if (player.getOwnTurn() == Turn.DRAW) {
-                List<Card> hand = player.getHand();
-
-                if (fromDiscardPile) {
-                    if (discardPile.isEmpty()) {
-                        return new Result<>("Der Ablagestapel ist leer");
-                    }
-
-                    hand.add(discardPile.pop());
-                } else {
-                    hand.add(drawPile.pop());
-                }
-
-                player.updateHand(hand);
-                player.updateOwnTurn(Turn.AFTER_DRAW);
-
-                sendNewGameState();
-
-                return new Result<>(0);
+                return handleDraw(fromDiscardPile, player);
             } else {
                 return new Result<>("Ziehen ist nur am Anfang des eigenen Zugs möglich");
             }
@@ -149,52 +132,20 @@ public class ServerGameRoom {
      * @param username       Nutzer, der eine Karte ablegt
      * @param card           Gibt an, welche Karte angelegt wird
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
+     * @param appendToPart1  Gibt an, ob die Karte an den ersten Teil der Phase angelegt werden soll
+     * @param appendToFront  Gibt an, ob die Karte vorne an die Phase angedockt werden soll
      * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
     public Result<Integer> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
-        Player player = null;
-        Player otherPlayer = null;
+        Player[] player = extractDockPlayers(username, usernameToDock);
 
-        for (Player p : players) {
-            if (p.username.equals(username)) {
-                player = p;
-            }
+        if (player[0] != null) {
+            if (player[0].getOwnTurn() == Turn.AFTER_DRAW && !player[0].getPhase().get(0).isEmpty()) {
+                if (player[1] != null) {
+                    if (!player[1].getPhase().get(0).isEmpty()) {
+                        Result<AppendType> result = appendToPhase(player[1].getPhase().get(0), player[1].getPhase().get(1), player[1].getCurrentPhase(), card, appendToPart1, appendToFront);
 
-            if (p.username.equals(usernameToDock)) {
-                otherPlayer = p;
-            }
-        }
-
-        if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW && !player.getPhase().get(0).isEmpty()) {
-                if (otherPlayer != null) {
-                    if (!otherPlayer.getPhase().get(0).isEmpty()) {
-                        Result<AppendType> result = appendToPhase(otherPlayer.getPhase().get(0), otherPlayer.getPhase().get(1), otherPlayer.getCurrentPhase(), card, appendToPart1, appendToFront);
-
-                        if (result.isSuccess()) {
-                            List<Card> hand = player.getHand();
-                            hand.remove(card);
-                            player.updateHand(hand);
-
-                            List<List<Card>> phase = otherPlayer.getPhase();
-
-                            if (appendToFront) {
-                                phase.get(appendToPart1 ? 0 : 1).add(0, card);
-                            } else {
-                                phase.get(appendToPart1 ? 0 : 1).add(card);
-                            }
-
-                            otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
-                        } else {
-                            return new Result<>(result.getError());
-                        }
-
-                        if (player.getHand().isEmpty()) {
-                            roundOver();
-                        } else {
-                            sendNewGameState();
-                        }
-                        return new Result<>(0);
+                        return handleDock(result, player[0], player[1], card, appendToPart1, appendToFront);
                     } else {
                         return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
                     }
@@ -228,29 +179,7 @@ public class ServerGameRoom {
         if (player != null) {
             if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().get(0).isEmpty()) {
                 if (validatePhase(phaseToPlay.get(0), phaseToPlay.get(1), player.getCurrentPhase())) {
-                    List<Card> hand = player.getHand();
-                    List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
-
-                    for (Card card : phaseToPlay.get(0)) {
-                        hand.remove(card);
-                        phase.get(0).add(card);
-                    }
-
-                    for (Card card : phaseToPlay.get(1)) {
-                        hand.remove(card);
-                        phase.get(1).add(card);
-                    }
-
-                    player.updateHand(hand);
-                    player.updatePhase(phase);
-
-                    if (player.getHand().isEmpty()) {
-                        roundOver();
-                    } else {
-                        sendNewGameState();
-                    }
-
-                    return new Result<>(0);
+                    return handePlayPhase(player, phaseToPlay);
                 } else {
                     return new Result<>("Die Phase war nicht valide");
                 }
@@ -341,8 +270,7 @@ public class ServerGameRoom {
     @ExcludeFromCoverage
     private void setGameRoomForBots() {
         for (Player gameRoomPlayer : players) {
-            if (gameRoomPlayer instanceof Bot) {
-                Bot bot = (Bot) gameRoomPlayer;
+            if (gameRoomPlayer instanceof Bot bot) {
                 bot.setGameRoom(this);
             }
         }
@@ -378,6 +306,312 @@ public class ServerGameRoom {
 
         // Oberste Karte auf den Nachziehstapel legen
         discardPile = new LinkedList<>(Collections.singletonList(drawPile.pop()));
+    }
+
+    /**
+     * Führt das Zeihen einer Karte durch
+     *
+     * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
+     * @param player          Nutzer, der eine Karte zieht
+     * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
+     */
+    @ExcludeFromCoverage
+    private Result<Integer> handleDraw(boolean fromDiscardPile, Player player) {
+        List<Card> hand = player.getHand();
+
+        if (fromDiscardPile) {
+            if (discardPile.isEmpty()) {
+                return new Result<>("Der Ablagestapel ist leer");
+            }
+
+            hand.add(discardPile.pop());
+        } else {
+            hand.add(drawPile.pop());
+        }
+
+        player.updateHand(hand);
+        player.updateOwnTurn(Turn.AFTER_DRAW);
+
+        sendNewGameState();
+
+        return new Result<>(0);
+    }
+
+    /**
+     * Lässt einen Nutzer eine Karte an eine Phase anlegen
+     *
+     * @param result        Das Ergebnis des Anlegens an die Phase
+     * @param player        Der Spieler, der eine Karte anlegt
+     * @param otherPlayer   Der Spieler, an dessen Phase die Karte angelegt wird
+     * @param card          Gibt an, welche Karte angelegt wird
+     * @param appendToPart1 Gibt an, ob die Karte an den ersten Teil der Phase angelegt werden soll
+     * @param appendToFront Gibt an, ob die Karte vorne an die Phase angedockt werden soll
+     * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
+     */
+    @ExcludeFromCoverage
+    private Result<Integer> handleDock(Result<AppendType> result, Player player, Player otherPlayer, Card card, boolean appendToPart1, boolean appendToFront) {
+        if (result.isSuccess()) {
+            List<Card> hand = player.getHand();
+            hand.remove(card);
+            player.updateHand(hand);
+
+            List<List<Card>> phase = otherPlayer.getPhase();
+
+            if (appendToFront) {
+                phase.get(appendToPart1 ? 0 : 1).add(0, card);
+            } else {
+                phase.get(appendToPart1 ? 0 : 1).add(card);
+            }
+
+            otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
+        } else {
+            return new Result<>(result.getError());
+        }
+
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            sendNewGameState();
+        }
+        return new Result<>(0);
+    }
+
+    /**
+     * Bestimmt anhand von Benutzernamen die Spieler, bei mAndocken einer Karte
+     *
+     * @param username       Nutzer, der eine Karte ablegt
+     * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
+     * @return Ein Array der beiden Spieler
+     */
+    @ExcludeFromCoverage
+    private Player[] extractDockPlayers(String username, String usernameToDock) {
+        Player[] player = new Player[2];
+
+        for (Player p : players) {
+            if (p.username.equals(username)) {
+                player[0] = p;
+            }
+
+            if (p.username.equals(usernameToDock)) {
+                player[1] = p;
+            }
+        }
+
+        return player;
+    }
+
+    /**
+     * Lässt einen Spieler eine Phase ausspielen
+     *
+     * @param player      Nutzer, der eine Phase ausspielt
+     * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
+     * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
+     */
+    @ExcludeFromCoverage
+    private Result<Integer> handePlayPhase(Player player, List<List<Card>> phaseToPlay) {
+        List<Card> hand = player.getHand();
+        List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
+
+        for (Card card : phaseToPlay.get(0)) {
+            hand.remove(card);
+            phase.get(0).add(card);
+        }
+
+        for (Card card : phaseToPlay.get(1)) {
+            hand.remove(card);
+            phase.get(1).add(card);
+        }
+
+        player.updateHand(hand);
+        player.updatePhase(phase);
+
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            sendNewGameState();
+        }
+
+        return new Result<>(0);
+    }
+
+    /**
+     * Gibt alle Gegenspieler eines Spielers als StatePlayer aus
+     *
+     * @param player Der Spieler, für den die Gegenspieler zurückgegeben werden sollen
+     * @return Eine Liste an Gegenspielern mit deren Daten
+     */
+    @ExcludeFromCoverage
+    private List<StatePlayer> getOpponents(Player player) {
+        List<StatePlayer> opponents = new ArrayList<>();
+
+        for (Player gameRoomPlayer : players) {
+            if (!gameRoomPlayer.username.equals(player.username)) {
+                opponents.add(new StatePlayer(
+                        gameRoomPlayer.getHand().size(),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
+                        gameRoomPlayer.getCurrentPhase(),
+                        gameRoomPlayer.getPoints()
+                ));
+            }
+        }
+
+        return opponents;
+    }
+
+    /**
+     * Sendet eine Änderung des GameStates an alle menschlichen Spieler
+     */
+    @ExcludeFromCoverage
+    private void sendNewGameState() {
+        for (Player gameRoomPlayer : players) {
+            if (gameRoomPlayer instanceof HumanPlayer) {
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_STATE_CHANGED, new GameState(
+                        this.host,
+                        gameRoomPlayer.username,
+                        convertCardToPath(this.discardPile.peek()),
+                        getOpponents(gameRoomPlayer),
+                        gameRoomPlayer.getOwnTurn(),
+                        convertHandToPaths(gameRoomPlayer.getHand()),
+                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
+                        gameRoomPlayer.getCurrentPhase(),
+                        gameRoomPlayer.getPoints()
+                )));
+            }
+        }
+    }
+
+    /**
+     * Setzt den nächsten Spieler
+     */
+    @ExcludeFromCoverage
+    private void nextPlayer() {
+        currentPlayer = (currentPlayer + 1) % players.size();
+        if (players.get(currentPlayer).getOwnTurn() == Turn.SKIPPED) {
+            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
+            nextPlayer();
+        } else {
+            players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+        }
+    }
+
+    /**
+     * Wird ausgeführt, wenn eine Runde zu Ende ist.
+     * Überprüft, ob das Spiel zu Ende ist und fügt die Punkte hinzu falls nicht.
+     * Außerdem werden die Karten neu ausgeteilt.
+     */
+    @ExcludeFromCoverage
+    private void roundOver() {
+        boolean gameOver = false;
+
+        for (Player gameRoomPlayer : players) {
+            List<Card> hand = gameRoomPlayer.getHand();
+            int points = 0;
+
+            for (Card card : hand) {
+                points += card.getValue();
+            }
+
+            gameRoomPlayer.addPoints(points);
+
+            if (gameRoomPlayer.getCurrentPhase() == Phase.TEN) {
+                gameOver = true;
+            }
+        }
+
+        if (gameOver) {
+            for (Player gameRoomPlayer : players) {
+                updateStats(gameRoomPlayer.username);
+            }
+
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+        }
+
+        resetGame();
+    }
+
+    /**
+     * Aktualisiert die Stats für alle Spieler
+     *
+     * @param winner Gibt an, wer das Spiel gewonnen hat
+     */
+    @ExcludeFromCoverage
+    private void updateStats(String winner) {
+        for (Player gameRoomPlayer : players) {
+            if (gameRoomPlayer instanceof HumanPlayer) {
+                manager.updateStats(gameRoomPlayer.username, gameRoomPlayer.username.equals(winner), (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
+            }
+        }
+    }
+
+    /**
+     * Überprüft, ob eine Aussetzen-Karte abgelegt wurde
+     *
+     * @param card       Die abgelegte Karte
+     * @param userToSkip Der Nutzer, der aussetzen muss
+     */
+    @ExcludeFromCoverage
+    private void checkForSkip(Card card, String userToSkip) {
+        if (card.type() == CardType.SKIP) {
+            Player playerToSkip = null;
+
+            for (Player p : players) {
+                if (p.username.equals(userToSkip)) {
+                    playerToSkip = p;
+                }
+
+                if (playerToSkip != null) {
+                    playerToSkip.updateOwnTurn(Turn.SKIPPED);
+                }
+            }
+        } else {
+            discardPile.push(card);
+        }
+    }
+
+    /**
+     * Überprüft, ob die Runde fertig ist
+     *
+     * @param player Der Spieler der zuletzt am Zug war
+     */
+    @ExcludeFromCoverage
+    private void checkForRoundOver(Player player) {
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
+
+            nextPlayer();
+
+            sendNewGameState();
+
+            Player p = players.get(currentPlayer);
+            if (p instanceof Bot bot) {
+                bot.doTurn();
+            }
+        }
+    }
+
+    /**
+     * Überprüft, ob der Der GameRoom nur noch aus Bots besteht oder leer ist
+     */
+    @ExcludeFromCoverage
+    private void checkEmptyGameRoom() {
+        if (players.isEmpty()) {
+            Server.removeGameRoom(this.host);
+        }
+
+        boolean onlyBots = true;
+
+        for (Player p : players) {
+            if (p instanceof HumanPlayer) {
+                onlyBots = false;
+                break;
+            }
+        }
+
+        if (onlyBots) {
+            Server.removeGameRoom(this.host);
+        }
     }
 
     /**
@@ -433,164 +667,7 @@ public class ServerGameRoom {
         return paths;
     }
 
-    /**
-     * Gibt alle Gegenspieler eines Spielers als StatePlayer aus
-     *
-     * @param player Der Spieler, für den die Gegenspieler zurückgegeben werden sollen
-     * @return Eine Liste an Gegenspielern mit deren Daten
-     */
-    @ExcludeFromCoverage
-    private List<StatePlayer> getOpponents(Player player) {
-        List<StatePlayer> opponents = new ArrayList<>();
-
-        for (Player gameRoomPlayer : players) {
-            if (!gameRoomPlayer.username.equals(player.username)) {
-                opponents.add(new StatePlayer(
-                        gameRoomPlayer.getHand().size(),
-                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
-                        gameRoomPlayer.getCurrentPhase(),
-                        gameRoomPlayer.getPoints()
-                ));
-            }
-        }
-
-        return opponents;
-    }
-
-    /**
-     * Sendet eine Änderung des GameStates an alle menschlichen Spieler
-     */
-    @ExcludeFromCoverage
-    private void sendNewGameState() {
-        for (Player gameRoomPlayer : players) {
-            if (gameRoomPlayer instanceof HumanPlayer) {
-                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_STATE_CHANGED, new GameState(
-                        this.host,
-                        gameRoomPlayer.username,
-                        convertCardToPath(this.discardPile.peek()),
-                        getOpponents(gameRoomPlayer),
-                        gameRoomPlayer.getOwnTurn(),
-                        convertHandToPaths(gameRoomPlayer.getHand()),
-                        convertPhaseToPaths(gameRoomPlayer.getPhase()),
-                        gameRoomPlayer.getCurrentPhase(),
-                        gameRoomPlayer.getPoints()
-                )));
-            }
-        }
-    }
-
-    @ExcludeFromCoverage
-    private void nextPlayer() {
-        currentPlayer = (currentPlayer + 1) % players.size();
-        if (players.get(currentPlayer).getOwnTurn() == Turn.SKIPPED) {
-            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
-            nextPlayer();
-        } else {
-            players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
-        }
-    }
-
-    /**
-     * Wird ausgeführt, wenn eine Runde zu Ende ist.
-     * Überprüft, ob das Spiel zu Ende ist und fügt die Punkte hinzu falls nicht.
-     * Außerdem werden die Karten neu ausgeteilt.
-     */
-    @ExcludeFromCoverage
-    private void roundOver() {
-        boolean gameOver = false;
-
-        for (Player gameRoomPlayer : players) {
-            List<Card> hand = gameRoomPlayer.getHand();
-            int points = 0;
-
-            for (Card card : hand) {
-                points += card.getValue();
-            }
-
-            gameRoomPlayer.addPoints(points);
-
-            if (gameRoomPlayer.getCurrentPhase() == Phase.TEN) {
-                gameOver = true;
-            }
-        }
-
-        if (gameOver) {
-            for (Player gameRoomPlayer : players) {
-                updateStats(gameRoomPlayer.username);
-            }
-
-            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
-        }
-
-        resetGame();
-    }
-    
-    @ExcludeFromCoverage
-    private void updateStats(String winner) {
-        for (Player gameRoomPlayer : players) {
-            if (gameRoomPlayer instanceof HumanPlayer) {
-                manager.updateStats(gameRoomPlayer.username, gameRoomPlayer.username.equals(winner), (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
-            }
-        }
-    }
-
-    @ExcludeFromCoverage
-    private void checkForSkip(Card card, String userToSkip) {
-        if (card.type() == CardType.SKIP) {
-            Player playerToSkip = null;
-
-            for (Player p : players) {
-                if (p.username.equals(userToSkip)) {
-                    playerToSkip = p;
-                }
-
-                if (playerToSkip != null) {
-                    playerToSkip.updateOwnTurn(Turn.SKIPPED);
-                }
-            }
-        } else {
-            discardPile.push(card);
-        }
-    }
-
-    @ExcludeFromCoverage
-    private void checkForRoundOver(Player player) {
-        if (player.getHand().isEmpty()) {
-            roundOver();
-        } else {
-            players.get(currentPlayer).updateOwnTurn(Turn.WAIT_FOR_TURN);
-
-            nextPlayer();
-
-            sendNewGameState();
-
-            Player p = players.get(currentPlayer);
-            if (p instanceof Bot) {
-                ((Bot) p).doTurn();
-            }
-        }
-    }
-
-    @ExcludeFromCoverage
-    private void checkEmptyGameRoom() {
-        if (players.isEmpty()) {
-            Server.removeGameRoom(this.host);
-        }
-
-        boolean onlyBots = true;
-
-        for (Player p : players) {
-            if (p instanceof HumanPlayer) {
-                onlyBots = false;
-                break;
-            }
-        }
-
-        if (onlyBots) {
-            Server.removeGameRoom(this.host);
-        }
-    }
-
+    // Getter
     public Card getTopCardFromDiscardPile() {
         return discardPile.peek();
     }
@@ -598,5 +675,4 @@ public class ServerGameRoom {
     public List<Player> getPlayers() {
         return players;
     }
-
 }

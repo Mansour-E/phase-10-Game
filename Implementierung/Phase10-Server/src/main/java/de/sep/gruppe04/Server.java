@@ -240,6 +240,7 @@ public class Server {
 
     /**
      * Entfernt einen GameRoom
+     *
      * @param host ame des Host des GameRooms, welcher entfernt werden soll
      */
     public static void removeGameRoom(String host) {
