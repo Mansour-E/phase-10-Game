@@ -6,7 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static de.sep.gruppe04.objects.CardColor.*;
-
+/**
+ * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10
+ * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf der aktuellen Spielzustands treffen
+ * Bot erbt von Class "Player"
+ */
 public class Bot extends Player {
     private final boolean isHard;
     private ServerGameRoom gameRoom;
@@ -18,7 +22,7 @@ public class Bot extends Player {
      * @param isHard Schwierigkeitslevel
      */
     public Bot(String username, boolean isHard) {
-        super(username, true);
+        super(username);
 
         this.isHard = isHard;
         this.botStupidChance = 50; // Wahrscheinlichkeit in %, dass der leichte Bot nur eine Karte aufnimmt und abwirft

@@ -16,7 +16,11 @@ import java.util.*;
 
 import static de.sep.gruppe04.utils.PhaseValidator.appendToPhase;
 import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
-
+/**
+ * Die Klasse ServerGameRoom repräsentiert einen Spielraum auf dem Server, in dem ein Spiel gespielt wird.
+ * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Ortszeit, aktuelle Anzahl der Spieler
+ * Stapel der zu ziehenden Karten, Stapel der abgelegten Karten und Liste der Spieler
+ */
 public class ServerGameRoom {
     public final String host;
     private final List<Card> cards = new ArrayList<>();
@@ -327,7 +331,7 @@ public class ServerGameRoom {
     @ExcludeFromCoverage
     private void setGameRoomForBots() {
         for (Player gameRoomPlayer : players) {
-            if (gameRoomPlayer.isBot) {
+            if (gameRoomPlayer instanceof Bot) {
                 Bot bot = (Bot) gameRoomPlayer;
                 bot.setGameRoom(this);
             }
@@ -445,7 +449,7 @@ public class ServerGameRoom {
     @ExcludeFromCoverage
     private void sendNewGameState() {
         for (Player gameRoomPlayer : players) {
-            if (!gameRoomPlayer.isBot) {
+            if (gameRoomPlayer instanceof HumanPlayer) {
                 Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_STATE_CHANGED, new GameState(
                         this.host,
                         gameRoomPlayer.username,
@@ -514,7 +518,7 @@ public class ServerGameRoom {
     @ExcludeFromCoverage
     private void updateStats(String winner) {
         for (Player gameRoomPlayer : players) {
-            if (!gameRoomPlayer.isBot) {
+            if (gameRoomPlayer instanceof HumanPlayer) {
                 manager.updateStats(gameRoomPlayer.username, gameRoomPlayer.username.equals(winner), (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
             }
         }
@@ -550,10 +554,9 @@ public class ServerGameRoom {
 
             sendNewGameState();
 
-            if (players.get(currentPlayer).isBot) {
-                Bot bot = (Bot) players.get(currentPlayer);
-
-                bot.doTurn();
+            Player p  = players.get(currentPlayer);
+            if (p instanceof Bot) {
+                ((Bot) p).doTurn();
             }
         }
     }
@@ -567,7 +570,7 @@ public class ServerGameRoom {
         boolean onlyBots = true;
 
         for (Player p : players) {
-            if (!p.isBot) {
+            if (p instanceof HumanPlayer) {
                 onlyBots = false;
                 break;
             }
