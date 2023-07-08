@@ -15,11 +15,9 @@ import java.util.logging.Logger;
 
 public class MainMenuController {
     private static final Logger logger = Logger.getLogger("MainMenuController");
-
+    static ILobbies lobbiesStub = null;
     @FXML
     public Label errorLabel;
-
-    static ILobbies lobbiesStub = null;
 
     @FXML
     public void initialize() {

@@ -1,6 +1,6 @@
 package de.sep.gruppe04.objects;
 
-public class HumanPlayer extends Player{
+public class HumanPlayer extends Player {
     /**
      * Erstellt ein neues Spieler-Objekt, für einen Spielraum
      *

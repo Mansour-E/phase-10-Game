@@ -7,13 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Class "Player" repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler)
+ * Die Klasse "Player" repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler).
  * Player enthält die Attribute: "username","isBot","ownTurn","hand","phase","currentPhase" und "points".
- * "ownTurn".....
- * hand bezeichnet die Karten im Besitz des Spielers
- * phase zeigt die Karten an, die der Spieler gerade auf dem Tisch liegen hat
- * currentPhase gibt an, in wie vielen "Phasen" sich der Spieler gerade befindet
- * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erzielt hat
+ * "hand" bezeichnet die Karten im Besitz des Spielers.
+ * "phase" repräsentiert die Karten, welche der Spieler gerade auf dem Tisch liegen hat.
+ * "currentPhase" gibt an, in welcher "Phase" sich der Spieler gerade befindet.
+ * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erhalten hat.
  */
 public class Player {
     public final String username;
@@ -25,9 +24,10 @@ public class Player {
 
     /**
      * Erstellt ein neues Spieler-Objekt, für einen Spielraum
+     *
      * @param username Name des Spielers
      */
-    public Player (String username) {
+    public Player(String username) {
         this.username = username;
         this.ownTurn = Turn.WAIT_FOR_TURN;
         this.hand = new ArrayList<>();
@@ -36,12 +36,18 @@ public class Player {
         this.points = 0;
     }
 
+    /**
+     * Führt eine Änderung des Status des Zugs durch
+     *
+     * @param ownTurn Der neue Status
+     */
     public void updateOwnTurn(Turn ownTurn) {
         this.ownTurn = ownTurn;
     }
 
     /**
      * Führt eine Änderung der Handkarten durch
+     *
      * @param newHand Die neue Hand
      */
     public void updateHand(List<Card> newHand) {
@@ -50,6 +56,7 @@ public class Player {
 
     /**
      * Führt eine Änderung der ausgelegten Phase durch
+     *
      * @param newPhase Die neue Phase
      */
     public void updatePhase(List<List<Card>> newPhase) {
@@ -69,6 +76,7 @@ public class Player {
 
     /**
      * Fügt dem Spieler Punkte hinzu
+     *
      * @param pointsToAdd Punkte, die hinzugefügt werden sollen
      */
     public void addPoints(int pointsToAdd) {
@@ -81,6 +89,7 @@ public class Player {
 
     /**
      * Gibt die aktuelle Hand des Spielers aus
+     *
      * @return Aktuelle Hand
      */
     public List<Card> getHand() {
@@ -89,6 +98,7 @@ public class Player {
 
     /**
      * Gibt die aktuelle Phase des Spielers aus
+     *
      * @return Aktuelle Phase (Liste)
      */
     public List<List<Card>> getPhase() {
@@ -97,6 +107,7 @@ public class Player {
 
     /**
      * Gibt an in welcher Phase, sich der Spieler befindet
+     *
      * @return Aktuelle Phase (Zahl)
      */
     public Phase getCurrentPhase() {
@@ -105,6 +116,7 @@ public class Player {
 
     /**
      * Gibt die aktuellen Punkte des Spielers aus
+     *
      * @return Aktuelle Punkte
      */
     public int getPoints() {

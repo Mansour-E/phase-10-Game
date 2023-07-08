@@ -10,7 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.logging.Level;
 
-public class JDBCPlayerDAO implements PlayerDAO{
+public class JDBCPlayerDAO implements PlayerDAO {
     private Connection connection = null;
 
     /**
@@ -26,7 +26,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
         try {
             Class.forName("org.mariadb.jdbc.Driver");
 
-            if(connection == null) {
+            if (connection == null) {
                 connection = DriverManager.getConnection("jdbc:mariadb://45.131.66.123/sepPhaseZehn", "phaseZehnBackend", dotenv.get("DB_PW"));
             }
         } catch (ClassNotFoundException exception) {
@@ -38,6 +38,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
 
     /**
      * Legt einen neuen Nutzer in der Datenbank an
+     *
      * @param dbPlayer Der Nutzer der angelegt werden soll
      */
     @Override
@@ -71,6 +72,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
 
     /**
      * Wählt einen Nutzer aus der Datenbank
+     *
      * @param username Name des Nutzers, der ausgewählt werden soll
      * @return Den ausgewählten Nutzer
      */
@@ -117,6 +119,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
 
     /**
      * Führt Änderungen an einem Nutzer durch
+     *
      * @param dbPlayer Der geänderte Nutzer
      */
     @Override
@@ -150,6 +153,7 @@ public class JDBCPlayerDAO implements PlayerDAO{
 
     /**
      * Löscht einen Nutzer aus der Datenbank
+     *
      * @param username Der Name des Nutzers, welcher gelöscht werden soll
      */
     @Override
@@ -199,8 +203,9 @@ public class JDBCPlayerDAO implements PlayerDAO{
 
     /**
      * Füllt ein Statement mit allen Parametern, die ein DBPlayer hat
+     *
      * @param statement Das Statement, das befüllt werden soll
-     * @param dbPlayer Der Nutzer, mit dem das Statement befüllt werden soll
+     * @param dbPlayer  Der Nutzer, mit dem das Statement befüllt werden soll
      * @throws SQLException Tritt auf, falls das Statement oder die Daten fehlerhaft sind
      */
     @ExcludeFromCoverage

@@ -10,6 +10,7 @@ public class Hashing {
 
     /**
      * Funktion, welche ein Passwort hashed
+     *
      * @param password Passwort, welches gehashed werden soll
      * @return das gehashed Passwort als String
      */
@@ -21,13 +22,14 @@ public class Hashing {
 
     /**
      * Funktion, die ein Passwort mit einem Hash vergleicht
+     *
      * @param password Passwort, welches überprüft werden soll
-     * @param hash Der Hash, der dem Passwort entsprechen soll
+     * @param hash     Der Hash, der dem Passwort entsprechen soll
      * @return True, falls Passwort dem Hash entspricht
      */
     public static boolean verifyPassword(String password, String hash) {
         Argon2 argon2 = Argon2Factory.create();
 
-        return  argon2.verify(hash, password.toCharArray());
+        return argon2.verify(hash, password.toCharArray());
     }
 }

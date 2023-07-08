@@ -61,6 +61,7 @@ class LobbyListenerTest {
         // Then
         verify(testController).hostLeft("host");
     }
+
     @Test
     void processMessageMS() {
         // Given

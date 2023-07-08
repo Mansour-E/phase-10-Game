@@ -13,6 +13,7 @@ public class Account implements IAccount {
 
     /**
      * Konstruktor zum Testen
+     *
      * @param manager Gemockter Manager
      */
     public Account(DBPlayerManager manager) {
@@ -28,6 +29,7 @@ public class Account implements IAccount {
 
     /**
      * Löscht den Account des Nutzers
+     *
      * @param username Der Nutzername des Nutzers, dessen Account gelöscht werden soll
      * @return Ein Result, welches angibt, ob das Löschen geklappt hat
      */
@@ -41,6 +43,7 @@ public class Account implements IAccount {
 
     /**
      * Liest die Stats eines Nutzers aus der Datenbank
+     *
      * @param username Der Nutzername des Nutzers, dessen Stats gelesen werden sollen
      * @return Ein Result mit den Stats
      */

@@ -24,7 +24,7 @@ import java.util.logging.Logger;
 
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
-
+    static IGameRoom gameRoomStub = null;
     @FXML
     public Label lobbyLabel;
     @FXML
@@ -37,8 +37,8 @@ public class GameRoomController {
     public Button player1Phase1DockDown;
     public Button player1Phase2DockUp;
     public Button player1Phase2DockDown;
-    public Button player1Phase1;
-    public Button player1Phase2;
+    public HBox player1Phase1;
+    public HBox player1Phase2;
     public Label player1HandCards;
 
     //Spieler2
@@ -47,8 +47,8 @@ public class GameRoomController {
     public Button player2Phase1DockDown;
     public Button player2Phase2DockUp;
     public Button player2Phase2DockDown;
-    public Button player2Phase1;
-    public Button player2Phase2;
+    public HBox player2Phase1;
+    public HBox player2Phase2;
     public Label player2HandCards;
 
 
@@ -58,8 +58,8 @@ public class GameRoomController {
     public Button player3Phase1DockDown;
     public Button player3Phase2DockUp;
     public Button player3Phase2DockDown;
-    public Button player3Phase1;
-    public Button player3Phase2;
+    public HBox player3Phase1;
+    public HBox player3Phase2;
     public Label player3HandCards;
 
 
@@ -69,8 +69,8 @@ public class GameRoomController {
     public Button player4Phase1DockDown;
     public Button player4Phase2DockUp;
     public Button player4Phase2DockDown;
-    public Button player4Phase1;
-    public Button player4Phase2;
+    public HBox player4Phase1;
+    public HBox player4Phase2;
     public Label player4HandCards;
 
 
@@ -81,8 +81,8 @@ public class GameRoomController {
     public Button player5Phase2DockUp;
     public Button player5Phase2DockDown;
 
-    public Button player5Phase1;
-    public Button player5Phase2;
+    public HBox player5Phase1;
+    public HBox player5Phase2;
     public Label player5HandCards;
 
     //Handkarten und Host
@@ -109,14 +109,12 @@ public class GameRoomController {
 
     //discardPile
 
-    public Button discardPileToImage;
+    public ImageView discardPileToImage;
 
     public Button discardPileDraw;
 
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
-
-    static IGameRoom gameRoomStub = null;
 
     @FXML
     protected void initialize() {
@@ -140,6 +138,7 @@ public class GameRoomController {
 
     /**
      * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
+     *
      * @param newGameState Der neue Zustand des Spiels
      */
     @ExcludeFromCoverage
@@ -156,6 +155,7 @@ public class GameRoomController {
 
     /**
      * Ein Spieler hat das Spiel verlassen und muss lokal entfernt werden
+     *
      * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
      */
     @ExcludeFromCoverage
@@ -169,6 +169,7 @@ public class GameRoomController {
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
+     *
      * @param message Nachricht, welche Host und Gewinner enthält
      */
     @ExcludeFromCoverage
@@ -182,6 +183,7 @@ public class GameRoomController {
 
     /**
      * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+     *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
     @ExcludeFromCoverage

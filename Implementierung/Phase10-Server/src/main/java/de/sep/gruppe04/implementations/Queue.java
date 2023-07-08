@@ -18,64 +18,8 @@ public class Queue implements IQueue {
     }
 
     /**
-     * Erzeugt eine neue Queue
-     * @param username Der Nutzername für den die Queue erstellt wird
-     */
-    @Override
-    public void create(String username) {
-        String methodSource = "Queue - create";
-
-        queueData.put(username, new QueueMessage[0]);
-        Logger.log(Level.INFO, methodSource, "Neue Queue für Nutzer \"" + username + "\" kreiert");
-    }
-
-    /**
-     * Lässt einen Client die Queue auf neue Nachrichten abfragen
-     * @param username Der Nutzername für den die Queue abgefragt werden soll
-     * @return Das Array an neuen Nachrichten
-     */
-    @Override
-    public QueueMessage<?>[] listen(String username) {
-        String methodSource = "Queue - listen";
-
-        for (String user : queueData.keySet()) {
-            QueueMessage<?>[] messages = queueData.get(user);
-
-            if (user.equals(username)) {
-                queueData.put(user, new QueueMessage[0]);
-
-                if (messages.length > 0) {
-                    Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
-                }
-
-                return messages;
-            }
-        }
-        return new QueueMessage[0];
-    }
-
-    /**
-     * Entfernt eine Queue
-     * @param username der Nutzername der Queue der entfernt wird
-     */
-    @Override
-    public void destroy(String username) {
-        String methodSource = "Queue - destroy";
-
-        String userToRemove = null;
-
-        for (String user : queueData.keySet()) {
-            if (user.equals(username)) {
-                userToRemove = user;
-            }
-        }
-
-        Logger.log(Level.INFO, methodSource, "Die Queue für den Nutzer \"" + username + "\" wurde zerstört");
-        queueData.remove(userToRemove);
-    }
-
-    /**
      * Erstellt eine neue Nachricht für die Queues
+     *
      * @param message Die Nachricht, welche versendet werden soll
      */
     public static void addMessage(QueueMessage<?> message) {
@@ -109,5 +53,65 @@ public class Queue implements IQueue {
         messagesExpanded[messages.length] = message;
 
         queueData.put(user, messagesExpanded);
+    }
+
+    /**
+     * Erzeugt eine neue Queue
+     *
+     * @param username Der Nutzername für den die Queue erstellt wird
+     */
+    @Override
+    public void create(String username) {
+        String methodSource = "Queue - create";
+
+        queueData.put(username, new QueueMessage[0]);
+        Logger.log(Level.INFO, methodSource, "Neue Queue für Nutzer \"" + username + "\" kreiert");
+    }
+
+    /**
+     * Lässt einen Client die Queue auf neue Nachrichten abfragen
+     *
+     * @param username Der Nutzername für den die Queue abgefragt werden soll
+     * @return Das Array an neuen Nachrichten
+     */
+    @Override
+    public QueueMessage<?>[] listen(String username) {
+        String methodSource = "Queue - listen";
+
+        for (String user : queueData.keySet()) {
+            QueueMessage<?>[] messages = queueData.get(user);
+
+            if (user.equals(username)) {
+                queueData.put(user, new QueueMessage[0]);
+
+                if (messages.length > 0) {
+                    Logger.log(Level.INFO, methodSource, "Der Nutzer \"" + username + "\" hat neue Nachrichten abgerufen");
+                }
+
+                return messages;
+            }
+        }
+        return new QueueMessage[0];
+    }
+
+    /**
+     * Entfernt eine Queue
+     *
+     * @param username der Nutzername der Queue der entfernt wird
+     */
+    @Override
+    public void destroy(String username) {
+        String methodSource = "Queue - destroy";
+
+        String userToRemove = null;
+
+        for (String user : queueData.keySet()) {
+            if (user.equals(username)) {
+                userToRemove = user;
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "Die Queue für den Nutzer \"" + username + "\" wurde zerstört");
+        queueData.remove(userToRemove);
     }
 }

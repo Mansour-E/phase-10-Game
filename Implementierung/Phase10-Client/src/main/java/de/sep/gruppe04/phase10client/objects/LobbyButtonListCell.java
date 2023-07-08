@@ -21,7 +21,8 @@ public class LobbyButtonListCell extends ListCell<String> {
 
     /**
      * Konstruktor für eine List-Cell, die eine Lobby mit "Beitreten" Knopf repräsentiert
-     * @param lobby Objekt der Lobby, welche repräsentiert werden soll
+     *
+     * @param lobby       Objekt der Lobby, welche repräsentiert werden soll
      * @param lobbiesStub Die Verbindung zum Server, mit der man beitreten kann
      */
     public LobbyButtonListCell(Lobby lobby, ILobbies lobbiesStub) {
@@ -33,7 +34,8 @@ public class LobbyButtonListCell extends ListCell<String> {
 
     /**
      * Setzt den Text des Labels, in welchem Host und Nutzeranzahl der Lobby stehen
-     * @param text Text, der im Label stehen soll
+     *
+     * @param text  Text, der im Label stehen soll
      * @param empty Gibt an, ob die Zelle leer ist
      */
     @Override

@@ -5,7 +5,9 @@ import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.objects.queue.*;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
@@ -28,15 +30,15 @@ class LobbyActionsTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        queueMockedStatic = mockStatic(Queue.class);
-    }
-
     @AfterAll
     public static void teardown() {
         serverMockedStatic.close();
         loggerMockedStatic.close();
+    }
+
+    @BeforeEach
+    public void setupEach() {
+        queueMockedStatic = mockStatic(Queue.class);
     }
 
     @AfterEach
