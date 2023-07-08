@@ -9,6 +9,12 @@ public enum CardColor {
         this.path = path;
     }
 
+    /**
+     * Ermittelt die Farbe anhand des Pfades
+     *
+     * @param path Der Pfad zur Farbe
+     * @return Die Farbe
+     */
     public static CardColor fromPath(String path) {
         for (CardColor cardColor : CardColor.values()) {
             if (cardColor.path.equals(path)) {

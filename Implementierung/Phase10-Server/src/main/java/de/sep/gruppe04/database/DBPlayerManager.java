@@ -141,6 +141,13 @@ public class DBPlayerManager {
         }
     }
 
+    /**
+     * Aktualisiert die Stats eines users
+     *
+     * @param username   Name des Nutzers, dessen Stats aktualisiert werden sollen
+     * @param won        Der Status, ob der Spieler gewonnen hat
+     * @param timePlayed Die Zeit, die addiert werden muss (in Sekunden)
+     */
     @ExcludeFromCoverage
     public void updateStats(String username, boolean won, int timePlayed) {
         String methodSource = "DBPlayerManager - updateStats";

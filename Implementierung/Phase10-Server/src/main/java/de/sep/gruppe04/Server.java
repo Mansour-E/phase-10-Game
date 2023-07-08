@@ -239,6 +239,24 @@ public class Server {
     }
 
     /**
+     * Entfernt einen GameRoom
+     * @param host ame des Host des GameRooms, welcher entfernt werden soll
+     */
+    public static void removeGameRoom(String host) {
+        String methodSource = "Server - removeLobby";
+
+        for (ServerGameRoom gameRoom : gameRooms) {
+            if (gameRoom.host.equals(host)) {
+                gameRooms.remove(gameRoom);
+                Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" entfernt");
+                break;
+            }
+        }
+
+        Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" konnte nicht gefunden werden");
+    }
+
+    /**
      * Konvertiert eine Liste von Spielern einer Lobby zu einer Liste von Spielern eines Spielraums
      *
      * @param lobbyPlayers Die Liste der Lobby-Spieler
@@ -256,19 +274,5 @@ public class Server {
         }
 
         return players;
-    }
-
-    public static void removeGameRoom(String host) {
-        String methodSource = "Server - removeLobby";
-
-        for (ServerGameRoom gameRoom : gameRooms) {
-            if (gameRoom.host.equals(host)) {
-                gameRooms.remove(gameRoom);
-                Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" entfernt");
-                break;
-            }
-        }
-
-        Logger.log(Level.INFO, methodSource, "GameRoom von \"" + host + "\" konnte nicht gefunden werden");
     }
 }

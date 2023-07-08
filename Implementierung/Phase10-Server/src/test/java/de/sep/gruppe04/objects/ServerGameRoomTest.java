@@ -34,21 +34,9 @@ public class ServerGameRoomTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
-        queueMockedStatic = mockStatic(Queue.class);
-    }
-
     @AfterAll
     public static void teardown() {
         loggerMockedStatic.close();
-    }
-
-    @AfterEach
-    public void teardownEach() {
-        phaseValidatorMockedStatic.close();
-        queueMockedStatic.close();
     }
 
     private static List<List<Card>> createPhase() {
@@ -81,21 +69,21 @@ public class ServerGameRoomTest {
     }
 
     private static Player createDrawingPlayer(String username) {
-        Player player = new Player(username, false);
+        Player player = new HumanPlayer(username);
         player.updateOwnTurn(Turn.DRAW);
 
         return player;
     }
 
     private static Player createPlayerAfterDraw() {
-        Player player = new Player("user", false);
+        Player player = new HumanPlayer("user");
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         return player;
     }
 
     private static Player createWaitingPlayer() {
-        Player player = new Player("otherUser", false);
+        Player player = new HumanPlayer("otherUser");
         player.updateOwnTurn(Turn.WAIT_FOR_TURN);
 
         return player;
@@ -113,6 +101,18 @@ public class ServerGameRoomTest {
         assertEquals(phase1part2, player.getPhase().get(1).size());
         assertEquals(phase2part1, otherPlayer.getPhase().get(0).size());
         assertEquals(phase2part2, otherPlayer.getPhase().get(1).size());
+    }
+
+    @BeforeEach
+    public void setupEach() {
+        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
+        queueMockedStatic = mockStatic(Queue.class);
+    }
+
+    @AfterEach
+    public void teardownEach() {
+        phaseValidatorMockedStatic.close();
+        queueMockedStatic.close();
     }
 
     @Test

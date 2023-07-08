@@ -7,13 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Class "Player" repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler)
+ * Die Klasse "Player" repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler).
  * Player enthält die Attribute: "username","isBot","ownTurn","hand","phase","currentPhase" und "points".
- * "ownTurn".....
- * hand bezeichnet die Karten im Besitz des Spielers
- * phase zeigt die Karten an, die der Spieler gerade auf dem Tisch liegen hat
- * currentPhase gibt an, in wie vielen "Phasen" sich der Spieler gerade befindet
- * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erzielt hat
+ * "hand" bezeichnet die Karten im Besitz des Spielers.
+ * "phase" repräsentiert die Karten, welche der Spieler gerade auf dem Tisch liegen hat.
+ * "currentPhase" gibt an, in welcher "Phase" sich der Spieler gerade befindet.
+ * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erhalten hat.
  */
 public class Player {
     public final String username;
@@ -28,7 +27,7 @@ public class Player {
      *
      * @param username Name des Spielers
      */
-    public Player (String username) {
+    public Player(String username) {
         this.username = username;
         this.ownTurn = Turn.WAIT_FOR_TURN;
         this.hand = new ArrayList<>();
@@ -37,6 +36,11 @@ public class Player {
         this.points = 0;
     }
 
+    /**
+     * Führt eine Änderung des Status des Zugs durch
+     *
+     * @param ownTurn Der neue Status
+     */
     public void updateOwnTurn(Turn ownTurn) {
         this.ownTurn = ownTurn;
     }

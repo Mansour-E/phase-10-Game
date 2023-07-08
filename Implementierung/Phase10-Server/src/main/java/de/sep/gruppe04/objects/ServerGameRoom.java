@@ -16,9 +16,10 @@ import java.util.*;
 
 import static de.sep.gruppe04.utils.PhaseValidator.appendToPhase;
 import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
+
 /**
  * Die Klasse ServerGameRoom repräsentiert einen Spielraum auf dem Server, in dem ein Spiel gespielt wird.
- * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Ortszeit, aktuelle Anzahl der Spieler
+ * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Startzeit, aktuelle Anzahl der Spieler,
  * Stapel der zu ziehenden Karten, Stapel der abgelegten Karten und Liste der Spieler
  */
 public class ServerGameRoom {
@@ -523,12 +524,7 @@ public class ServerGameRoom {
 
         resetGame();
     }
-
-    /**
-     * Aktualisiert die Statistiken der Spieler in der Datenbank
-     *
-     * @param winner Der Nutzer der gewonnen hat
-     */
+    
     @ExcludeFromCoverage
     private void updateStats(String winner) {
         for (Player gameRoomPlayer : players) {
@@ -568,7 +564,7 @@ public class ServerGameRoom {
 
             sendNewGameState();
 
-            Player p  = players.get(currentPlayer);
+            Player p = players.get(currentPlayer);
             if (p instanceof Bot) {
                 ((Bot) p).doTurn();
             }
