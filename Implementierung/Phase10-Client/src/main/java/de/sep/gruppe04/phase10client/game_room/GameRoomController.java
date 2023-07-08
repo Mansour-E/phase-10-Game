@@ -12,15 +12,15 @@ import de.sep.gruppe04.phase10shared.objects.Turn;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -120,8 +120,31 @@ public class GameRoomController {
 
     static IGameRoom gameRoomStub = null;
 
+    private List<ImageView> imageViewCardLists;
+
+
+    public void initImageViewCardLists() {
+        imageViewCardLists = new ArrayList<>();
+
+        imageViewCardLists.add(card0);
+        imageViewCardLists.add(card1);
+        imageViewCardLists.add(card2);
+        imageViewCardLists.add(card3);
+        imageViewCardLists.add(card4);
+        imageViewCardLists.add(card5);
+        imageViewCardLists.add(card6);
+        imageViewCardLists.add(card7);
+        imageViewCardLists.add(card8);
+        imageViewCardLists.add(card9);
+        imageViewCardLists.add(card10);
+    }
+
     @FXML
     protected void initialize() {
+        //liste aller karten ImageViews
+        initImageViewCardLists();
+        //mouseactionhandler fuers kartendeck
+        initializeCards();
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
@@ -203,5 +226,25 @@ public class GameRoomController {
 
     private void updateOwnTurn() {
         // TODO: eigene Karten oder Zieh-Stapel aktivieren
+    }
+
+    public void initializeCards() {
+        // ... set event handlers for card1,...10
+
+        for (ImageView card: imageViewCardLists
+             ) { card.setOnMouseClicked(event -> highlightCard(card));
+            
+        }
+
+    }
+
+    public void highlightCard(ImageView image) {
+        for (ImageView card : imageViewCardLists
+        ) {
+            card.setStyle("-fx-border-color: transparent;");
+
+        }
+        image.setStyle("-fx-border-color: red;");
+        logger.log(Level.INFO, "Karte wurde angeklickt");
     }
 }
