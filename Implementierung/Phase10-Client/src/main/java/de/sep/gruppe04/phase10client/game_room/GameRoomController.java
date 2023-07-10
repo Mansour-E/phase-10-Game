@@ -16,6 +16,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.effect.Effect;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 
@@ -115,36 +117,39 @@ public class GameRoomController {
 
     public Button discardPileDraw;
 
+    //TextField
+
+    @FXML
+    public TextField messageField;
+
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
 
     static IGameRoom gameRoomStub = null;
 
-    private List<ImageView> imageViewCardLists;
-
 
     public void initImageViewCardLists() {
-        imageViewCardLists = new ArrayList<>();
+        List<ImageView> imageViewCardList = new ArrayList<>();
 
-        imageViewCardLists.add(card0);
-        imageViewCardLists.add(card1);
-        imageViewCardLists.add(card2);
-        imageViewCardLists.add(card3);
-        imageViewCardLists.add(card4);
-        imageViewCardLists.add(card5);
-        imageViewCardLists.add(card6);
-        imageViewCardLists.add(card7);
-        imageViewCardLists.add(card8);
-        imageViewCardLists.add(card9);
-        imageViewCardLists.add(card10);
+        imageViewCardList.add(card0);
+        imageViewCardList.add(card1);
+        imageViewCardList.add(card2);
+        imageViewCardList.add(card3);
+        imageViewCardList.add(card4);
+        imageViewCardList.add(card5);
+        imageViewCardList.add(card6);
+        imageViewCardList.add(card7);
+        imageViewCardList.add(card8);
+        imageViewCardList.add(card9);
+        imageViewCardList.add(card10);
     }
+
+
 
     @FXML
     protected void initialize() {
-        //liste aller karten ImageViews
+        //Erstelle Liste mit allen Handkarten
         initImageViewCardLists();
-        //mouseactionhandler fuers kartendeck
-        initializeCards();
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
@@ -228,23 +233,5 @@ public class GameRoomController {
         // TODO: eigene Karten oder Zieh-Stapel aktivieren
     }
 
-    public void initializeCards() {
-        // ... set event handlers for card1,...10
 
-        for (ImageView card: imageViewCardLists
-             ) { card.setOnMouseClicked(event -> highlightCard(card));
-            
-        }
-
-    }
-
-    public void highlightCard(ImageView image) {
-        for (ImageView card : imageViewCardLists
-        ) {
-            card.setStyle("-fx-border-color: transparent;");
-
-        }
-        image.setStyle("-fx-border-color: red;");
-        logger.log(Level.INFO, "Karte wurde angeklickt");
-    }
 }
