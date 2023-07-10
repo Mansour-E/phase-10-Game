@@ -16,9 +16,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static de.sep.gruppe04.implementations.Queue.getQueueData;
-import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.*;
+import static de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType.GAME_OVER;
+import static de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType.GAME_STATE_CHANGED;
+import static de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType.PLAYER_JOINED;
 import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.*;
-import static de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mockStatic;
 
@@ -28,7 +29,7 @@ class QueueTest {
     private static MockedStatic<Logger> mockedLogger;
 
     @BeforeAll
-    static void setup(){
+    static void setup() {
         queue = new Queue();
     }
 
@@ -70,7 +71,7 @@ class QueueTest {
         retrievedQueueData.put(username, queueMessage);
 
         // When
-        QueueMessage<?>[] receivedMessagesFirst =  queue.listen(username);
+        QueueMessage<?>[] receivedMessagesFirst = queue.listen(username);
         QueueMessage<?>[] receivedMessagesSecond = queue.listen(username);
 
         // Then
@@ -88,7 +89,7 @@ class QueueTest {
         retrievedQueueData.put("username", queueMessage);
 
         // When
-        QueueMessage<?>[] receivedMessages =  queue.listen("noUsername");
+        QueueMessage<?>[] receivedMessages = queue.listen("noUsername");
 
         // Then
         assertEquals(0, receivedMessages.length);

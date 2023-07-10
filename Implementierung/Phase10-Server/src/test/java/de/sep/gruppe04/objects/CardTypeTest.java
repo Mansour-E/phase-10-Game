@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class CardTypeTest {
+class CardTypeTest {
     @Test
     void getPath() {
         assertEquals("joker.png", CardType.JOKER.getPath());

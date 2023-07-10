@@ -46,6 +46,7 @@ public class QueueController implements Runnable {
 
     /**
      * Updated welche Art von Nachrichten gerade vom Client verarbeitet werden
+     *
      * @param type Der neue Typ, der angibt, welche Art von Nachrichten bearbeitet werden
      */
     public static void updateQueueType(QueueMessageType type) {
@@ -63,6 +64,10 @@ public class QueueController implements Runnable {
         } catch (RemoteException e) {
             logger.log(Level.WARNING, "Client(Queue): Stub ist nicht geladen");
         }
+    }
+
+    public static QueueMessageType getCurrentType() {
+        return currentType;
     }
 
     /**
@@ -97,9 +102,5 @@ public class QueueController implements Runnable {
                 exception.printStackTrace();
             }
         }
-    }
-
-    public static QueueMessageType getCurrentType() {
-        return currentType;
     }
 }

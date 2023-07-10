@@ -11,6 +11,7 @@ public class Lobby implements Serializable {
 
     /**
      * Erstellt eine neue Lobby
+     *
      * @param host Nutzer, der die Lobby geöffnet hat
      */
     public Lobby(String host) {
@@ -22,6 +23,7 @@ public class Lobby implements Serializable {
 
     /**
      * Fügt einen Spieler der Lobby hinzu
+     *
      * @param username Nutzer, der beigetreten ist
      */
     public void addPlayer(String username, boolean isBot, boolean isHard) {
@@ -30,6 +32,7 @@ public class Lobby implements Serializable {
 
     /**
      * Entfernt einen Spieler, aus der Lobby
+     *
      * @param username Nutzer, der die Lobby verlassen hat
      */
     public void removePlayer(String username) {
@@ -49,6 +52,7 @@ public class Lobby implements Serializable {
 
     /**
      * Gibt die Spieler in der Lobby aus
+     *
      * @return Die Spieler in der Lobby
      */
     public List<LobbyPlayer> getPlayer() {

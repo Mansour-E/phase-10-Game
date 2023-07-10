@@ -19,7 +19,7 @@ class AccountTest {
     private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
-    public static void setup(){
+    public static void setup() {
         dbPlayerManagerMocked = mock(DBPlayerManager.class);
         loggerMockedStatic = mockStatic(Logger.class);
 
@@ -64,7 +64,7 @@ class AccountTest {
         // Nutzername ist in der Datenbank und Stats werden abgefragt -> true
 
         // Given
-        Stat stat = new Stat(1,2,3,0.5,"15s");
+        Stat stat = new Stat(1, 2, 3, 0.5, "15s");
         Result<Stat> resultStats = new Result<>(stat);
         when(dbPlayerManagerMocked.getStats("username")).thenReturn(resultStats);
 

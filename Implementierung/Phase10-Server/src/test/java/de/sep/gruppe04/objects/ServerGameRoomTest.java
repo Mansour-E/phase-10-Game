@@ -34,21 +34,9 @@ public class ServerGameRoomTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
-        queueMockedStatic = mockStatic(Queue.class);
-    }
-
     @AfterAll
     public static void teardown() {
         loggerMockedStatic.close();
-    }
-
-    @AfterEach
-    public void teardownEach() {
-        phaseValidatorMockedStatic.close();
-        queueMockedStatic.close();
     }
 
     private static List<List<Card>> createPhase() {
@@ -80,8 +68,8 @@ public class ServerGameRoomTest {
         return hand;
     }
 
-    private static Player createDrawingPlayer() {
-        Player player = new HumanPlayer("user");
+    private static Player createDrawingPlayer(String username) {
+        Player player = new HumanPlayer(username);
         player.updateOwnTurn(Turn.DRAW);
 
         return player;
@@ -115,10 +103,22 @@ public class ServerGameRoomTest {
         assertEquals(phase2part2, otherPlayer.getPhase().get(1).size());
     }
 
+    @BeforeEach
+    public void setupEach() {
+        phaseValidatorMockedStatic = mockStatic(PhaseValidator.class);
+        queueMockedStatic = mockStatic(Queue.class);
+    }
+
+    @AfterEach
+    public void teardownEach() {
+        phaseValidatorMockedStatic.close();
+        queueMockedStatic.close();
+    }
+
     @Test
     void drawCardValidFromDrawPile() {
         // Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 
@@ -133,7 +133,7 @@ public class ServerGameRoomTest {
     @Test
     void drawCardValidFromDiscardPile() {
         // Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 
@@ -146,9 +146,27 @@ public class ServerGameRoomTest {
     }
 
     @Test
+    void drawCardValidFromDiscardPileButDiscardPileEmpty() {
+        // Given
+        Player player = createDrawingPlayer("user");
+        Player otherPlayer = createDrawingPlayer("otherUser");
+
+        ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
+
+        assertTrue(gameRoom.drawCard("otherUser", true).isSuccess());
+
+        // When
+        Result<Integer> drawResult = gameRoom.drawCard("user", true);
+
+        // Then
+        assertFalse(drawResult.isSuccess());
+        assertEquals("Der Ablagestapel ist leer", drawResult.getError());
+    }
+
+    @Test
     void drawCardNoUser() {
         // Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 
@@ -209,7 +227,7 @@ public class ServerGameRoomTest {
     @Test
     void discardCardNotCorrectTurn() {
         // Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 
@@ -244,7 +262,7 @@ public class ServerGameRoomTest {
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(MULTIPLE));
-        Result<Integer> dockResult1 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
+        Result<Integer> dockResult1 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, false);
 
         // Then
         assertTrue(dockResult1.isSuccess());
@@ -252,7 +270,7 @@ public class ServerGameRoomTest {
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_END));
-        Result<Integer> dockResult2 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", false, true);
+        Result<Integer> dockResult2 = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", false, false);
 
         // Then
         assertTrue(dockResult2.isSuccess());
@@ -400,7 +418,7 @@ public class ServerGameRoomTest {
     @Test
     void dockCardNotCorrectTurn() {
         // Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 
@@ -518,7 +536,7 @@ public class ServerGameRoomTest {
     @Test
     void playPhaseNotCorrectTurn() {
         //Given
-        Player player = createDrawingPlayer();
+        Player player = createDrawingPlayer("user");
 
         ServerGameRoom gameRoom = createGameRoom(player);
 

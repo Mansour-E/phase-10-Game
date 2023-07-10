@@ -14,6 +14,12 @@ public enum CardType {
         this.path = path;
     }
 
+    /**
+     * Ermittelt den Typ anhand des Pfades
+     *
+     * @param path Der Pfad zum Typ
+     * @return Den Typ
+     */
     public static CardType fromPath(String path) {
         for (CardType cardType : CardType.values()) {
             if (cardType.path.equals(path)) {

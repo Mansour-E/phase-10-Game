@@ -6,14 +6,16 @@ import de.sep.gruppe04.objects.CardType;
 import de.sep.gruppe04.phase10shared.objects.Phase;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PhaseValidator {
     /**
      * Validiert eine Liste an Karten für eine bestimme Phase
+     *
      * @param phasePart1 Die Liste an Karten, welche validiert werden sollen und den ersten Teil einer Phase repräsentiert
      * @param phasePart2 Die Liste an Karten, welche validiert werden sollen und den zweiten Teil einer Phase repräsentiert
-     * @param phase Die Phase für die die Karten validiert werden sollen
+     * @param phase      Die Phase für die die Karten validiert werden sollen
      * @return True, falls die Karten der Phase entsprechen
      */
     public static boolean validatePhase(List<Card> phasePart1, List<Card> phasePart2, Phase phase) {
@@ -22,22 +24,28 @@ public class PhaseValidator {
         }
 
         return switch (phase) {
-            case ONE -> phasePart1.size() >= 3 && phasePart2.size() >= 3 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
-            case TWO -> phasePart1.size() >= 3 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkSequence(phasePart2);
-            case THREE -> phasePart1.size() >= 4 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkSequence(phasePart2);
+            case ONE ->
+                    phasePart1.size() >= 3 && phasePart2.size() >= 3 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
+            case TWO ->
+                    phasePart1.size() >= 3 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkSequence(phasePart2);
+            case THREE ->
+                    phasePart1.size() >= 4 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkSequence(phasePart2);
             case FOUR -> phasePart1.size() >= 7 && phasePart2.isEmpty() && checkSequence(phasePart1);
             case FIVE -> phasePart1.size() >= 8 && phasePart2.isEmpty() && checkSequence(phasePart1);
             case SIX -> phasePart1.size() >= 9 && phasePart2.isEmpty() && checkSequence(phasePart1);
-            case SEVEN -> phasePart1.size() >= 4 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
+            case SEVEN ->
+                    phasePart1.size() >= 4 && phasePart2.size() >= 4 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
             case EIGHT -> phasePart1.size() >= 7 && phasePart2.isEmpty() && checkSameColor(phasePart1);
-            case NINE -> phasePart1.size() >= 5 && phasePart2.size() >= 2 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
-            case TEN -> phasePart1.size() >= 5 && phasePart2.size() >= 3 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
+            case NINE ->
+                    phasePart1.size() >= 5 && phasePart2.size() >= 2 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
+            case TEN ->
+                    phasePart1.size() >= 5 && phasePart2.size() >= 3 && checkForSameNumber(phasePart1) && checkForSameNumber(phasePart2);
         };
     }
 
     public static Result<AppendType> appendToPhase(List<Card> phasePart1, List<Card> phasePart2, Phase phase, Card cardToAppend, boolean appendToPart1, boolean appendToFront) {
-        if (containsSkip(phasePart1) || containsSkip(phasePart2)) {
-            return new Result<>("Contains skip");
+        if (containsSkip(phasePart1) || containsSkip(phasePart2) || cardToAppend.type().equals(CardType.SKIP)) {
+            return new Result<>("Die Phase enthält eine Aussetzen-Karte");
         }
 
         List<Card> phaseToAppendTo = appendToPart1 ? new ArrayList<>(phasePart1) : new ArrayList<>(phasePart2);
@@ -59,7 +67,7 @@ public class PhaseValidator {
     private static boolean checkForSameNumber(List<Card> phase) {
         for (Card card : phase) {
             if (card.type().equals(CardType.NUMBER_CARD)) {
-                for (Card otherCard: phase) {
+                for (Card otherCard : phase) {
                     if (otherCard.type().equals(CardType.NUMBER_CARD) && otherCard.number().getValue() != card.number().getValue()) {
                         return false;
                     }
@@ -103,7 +111,7 @@ public class PhaseValidator {
     private static boolean checkSameColor(List<Card> phase) {
         for (Card card : phase) {
             if (card.type().equals(CardType.NUMBER_CARD)) {
-                for (Card otherCard: phase) {
+                for (Card otherCard : phase) {
                     if (otherCard.type().equals(CardType.NUMBER_CARD) && !otherCard.color().equals(card.color())) {
                         return false;
                     }

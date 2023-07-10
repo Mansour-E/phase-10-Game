@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CardNumberTest {
+class CardNumberTest {
     @Test
     void getPath() {
         assertEquals("one.png", CardNumber.ONE.getPath());

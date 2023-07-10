@@ -26,20 +26,20 @@ class GameRoomTest {
     private static MockedStatic<Logger> loggerMockedStatic;
 
     @BeforeAll
-    static void setup(){
-        gameRoom  = new GameRoom();
+    static void setup() {
+        gameRoom = new GameRoom();
         loggerMockedStatic = mockStatic(Logger.class);
+    }
+
+    @AfterAll
+    public static void teardown() {
+        loggerMockedStatic.close();
     }
 
     @BeforeEach
     public void setupEach() {
         mockedQueue = mockStatic(Queue.class);
         mockedServer = mockStatic(Server.class);
-    }
-
-    @AfterAll
-    public static void teardown() {
-        loggerMockedStatic.close();
     }
 
     @AfterEach

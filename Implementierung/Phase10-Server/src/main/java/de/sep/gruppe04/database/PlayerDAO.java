@@ -7,5 +7,5 @@ public interface PlayerDAO {
 
     void update(DBPlayer dbPlayer);
 
-    void delete (String username);
+    void delete(String username);
 }
