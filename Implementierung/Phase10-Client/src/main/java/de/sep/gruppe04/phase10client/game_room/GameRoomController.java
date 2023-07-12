@@ -16,9 +16,12 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -113,11 +116,36 @@ public class GameRoomController {
 
     public Button discardPileDraw;
 
+    //TextField
+
+    @FXML
+    public TextField messageField;
+
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
 
+    public void initImageViewCardLists() {
+        List<ImageView> imageViewCardList = new ArrayList<>();
+
+        imageViewCardList.add(card0);
+        imageViewCardList.add(card1);
+        imageViewCardList.add(card2);
+        imageViewCardList.add(card3);
+        imageViewCardList.add(card4);
+        imageViewCardList.add(card5);
+        imageViewCardList.add(card6);
+        imageViewCardList.add(card7);
+        imageViewCardList.add(card8);
+        imageViewCardList.add(card9);
+        imageViewCardList.add(card10);
+    }
+
+
+
     @FXML
     protected void initialize() {
+        //Erstelle Liste mit allen Handkarten
+        initImageViewCardLists();
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
