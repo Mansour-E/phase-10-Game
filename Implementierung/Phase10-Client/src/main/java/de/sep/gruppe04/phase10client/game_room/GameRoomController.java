@@ -16,17 +16,16 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
+import java.io.File;
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.List;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -253,6 +252,7 @@ public class GameRoomController {
 
         //Player setzen
         sitDownPlayer();
+        changeHandcards();
 
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
@@ -321,6 +321,20 @@ public class GameRoomController {
         }
         for (int i = 0; i < player; i++) {
             namePlayerList.get(i).setText(playerList.get(i).username());
+        }
+    }
+
+    public void changeHandcards(){
+        List<String> handCards = currentState.ownHand();
+        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+        File image = new File(imageFolder, "icon.png");
+        for (int i = 0; i < handCards.size(); i++) {
+            imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
+            imageViewCardList.get(i).setVisible(false);
+        }
+        for (int i = handCards.size(); i < 11; i++) {
+            imageViewCardList.get(i).setVisible(false);
+
         }
     }
 
