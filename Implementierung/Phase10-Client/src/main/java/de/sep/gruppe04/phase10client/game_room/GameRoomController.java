@@ -242,8 +242,6 @@ public class GameRoomController {
 
         List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-        System.out.println(App.getCurrentLobby().getPlayer());
-
         for (int i = 0; i < nameListPlayer.size() - 1; i++) {
             namePlayerList.get(i).setText((nameListPlayer.get(i + 1).username()));
         }
