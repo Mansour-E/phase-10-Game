@@ -286,6 +286,17 @@ public class GameRoomController {
                 }
             }
         });
+
+        try {
+            Result<Integer> readyResult = gameRoomStub.readyUp(App.getCurrentLobby().host);
+
+            if (!readyResult.isSuccess()) {
+                logger.log(Level.WARNING, "Fehler beim ReadyUp");
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
     }
 
     /**
