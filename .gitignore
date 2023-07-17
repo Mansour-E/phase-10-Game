@@ -21,6 +21,7 @@
 
 # Outputs
 **/target/archive-tmp
+**/target/surefire-reports
 **/target/classes
 **/target/generated-sources
 **/target/generated-test-sources
