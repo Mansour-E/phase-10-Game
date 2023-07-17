@@ -306,6 +306,8 @@ public class ServerGameRoom {
 
         // Oberste Karte auf den Nachziehstapel legen
         discardPile = new LinkedList<>(Collections.singletonList(drawPile.pop()));
+
+        sendNewGameState();
     }
 
     /**
