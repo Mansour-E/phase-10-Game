@@ -31,7 +31,7 @@ import java.util.logging.Logger;
 
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
-
+    private static IGameRoom gameRoomStub = null;
     @FXML
     public Label lobbyLabel;
     @FXML
@@ -40,7 +40,6 @@ public class GameRoomController {
     public TextField messageField;
     @FXML
     public Label ownNameLabel;
-
     //Spieler1
     @FXML
     public Button player1Phase1DockUp;
@@ -56,7 +55,6 @@ public class GameRoomController {
     public HBox player1Phase2;
     @FXML
     public Label player1HandCards;
-
     //Spieler2
     @FXML
     public Button player2Phase1DockUp;
@@ -72,8 +70,6 @@ public class GameRoomController {
     public HBox player2Phase2;
     @FXML
     public Label player2HandCards;
-
-
     //Spieler3
     @FXML
     public Button player3Phase1DockUp;
@@ -89,8 +85,6 @@ public class GameRoomController {
     public HBox player3Phase2;
     @FXML
     public Label player3HandCards;
-
-
     //Spieler4
     @FXML
     public Button player4Phase1DockUp;
@@ -106,8 +100,6 @@ public class GameRoomController {
     public HBox player4Phase2;
     @FXML
     public Label player4HandCards;
-
-
     //Spieler5
     @FXML
     public Button player5Phase1DockUp;
@@ -123,13 +115,11 @@ public class GameRoomController {
     public HBox player5Phase2;
     @FXML
     public Label player5HandCards;
-
     //Handkarten und Host
     @FXML
     public HBox hostPhase1;
     @FXML
     public HBox hostPhase2;
-
     @FXML
     public ImageView card0;
     @FXML
@@ -152,19 +142,14 @@ public class GameRoomController {
     public ImageView card9;
     @FXML
     public ImageView card10;
-
-
     //drawPile
     @FXML
     public Button drawPileDraw;
-
     //discardPile
     @FXML
     public ImageView discardPileToImage;
-
     @FXML
     public Button discardPileDraw;
-
     // Label der Namen
     @FXML
     public Label namePlayer1;
@@ -176,7 +161,6 @@ public class GameRoomController {
     public Label namePlayer4;
     @FXML
     public Label namePlayer5;
-
     //gridPane Player
     @FXML
     public GridPane gridPanePlayer1;
@@ -188,17 +172,10 @@ public class GameRoomController {
     public GridPane gridPanePlayer4;
     @FXML
     public GridPane gridPanePlayer5;
-
-
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
-
-    private  List<GridPane> playerGrids = null;
-
+    private List<GridPane> playerGrids = null;
     private List<Label> handLabel = null;
-
-    private static IGameRoom gameRoomStub = null;
-
     private GameState currentState = null;
 
     private Integer cardClicked = 0;
@@ -301,12 +278,12 @@ public class GameRoomController {
     public void stateChanged(GameState newGameState) {
         Platform.runLater(() -> {
             if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
-              currentState = newGameState;
+                currentState = newGameState;
 
-              sitDownPlayer();
-              updateHandcards();
-              updateDiscardPile();
-              //updateHands();
+                sitDownPlayer();
+                updateHandcards();
+                updateDiscardPile();
+                //updateHands();
 
                 // TODO: Methode um alles zu updaten
             }
@@ -316,24 +293,21 @@ public class GameRoomController {
     /**
      * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
      */
-    public void sitDownPlayer(){
-
-        if(currentState != null) {
+    public void sitDownPlayer() {
+        if (currentState != null) {
 
             String ownName = App.getCurrentUser();
 
             List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
 
             for (int i = 0; i < playerList.size(); i++) {
-
-                if (Objects.equals(playerList.get(i).username(), ownName)){
+                if (playerList.get(i).username().equals(ownName)) {
                     playerList.remove(i);
-
+                    break;
                 }
             }
 
-
-            Integer player = playerList.size();
+            int player = playerList.size();
 
             for (int i = 0; i < player; i++) {
                 for (Node node : playerGrids.get(i).getChildren()) {
@@ -354,7 +328,7 @@ public class GameRoomController {
     /**
      * Hilfsfunktion updatet Handkarten
      */
-    public void updateHandcards(){
+    public void updateHandcards() {
         if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -374,8 +348,8 @@ public class GameRoomController {
     /**
      * Hilfsfunktion updatet den Discardpile
      */
-    public void updateDiscardPile(){
-        if (currentState != null){
+    public void updateDiscardPile() {
+        if (currentState != null) {
             String discardPile = currentState.discardPile();
 
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -388,15 +362,14 @@ public class GameRoomController {
     }
 
     /**
-     * Hilfsfunktion : updatet Handkarten Mitspieler
+     * Hilfsfunktion: updatet Handkarten Mitspieler
      */
-    public void updateHands(){
-        if(currentState != null){
+    public void updateHands() {
+        if (currentState != null) {
             //TODO: anpassen von GameState passend zu "Sitzen"
         }
 
     }
-
 
 
     /**
@@ -469,7 +442,7 @@ public class GameRoomController {
      */
     @FXML
     protected void dockCard(int player, boolean height, boolean phase) {
-        if(currentState != null) {
+        if (currentState != null) {
 
             List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
@@ -493,6 +466,7 @@ public class GameRoomController {
 
     /**
      * Hilfsfunktion highlightet die gerade augew/"ahlte Karte
+     *
      * @param imageView Karte die angeklickt wurde
      */
     @FXML
@@ -500,10 +474,9 @@ public class GameRoomController {
         cardClicked = imageViewCardList.indexOf(imageView);
 
         for (ImageView i : imageViewCardList) {
-            if(imageView == i){
+            if (imageView == i) {
                 i.setOpacity(1.0);
-            }
-            else{
+            } else {
                 i.setOpacity(0.5);
             }
         }

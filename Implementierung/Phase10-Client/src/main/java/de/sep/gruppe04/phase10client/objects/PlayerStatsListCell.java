@@ -10,7 +10,7 @@ public class PlayerStatsListCell extends ListCell<String> {
     /**
      * Konstruktor für eine List-Cell, die einen Spieler mit seiner Phase und seinen Punkten anzeigt
      *
-     * @param player    Objekt des Spielers, welcher repräsentiert werden soll
+     * @param player Objekt des Spielers, welcher repräsentiert werden soll
      */
     public PlayerStatsListCell(PlayerGameStats player) {
         super();
