@@ -109,8 +109,6 @@ public class App extends Application {
 
         File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
         File image = new File(imageFolder, "icon.png");
-
-        System.out.println(image);
         stage.getIcons().add(new Image(String.valueOf(image.toURI())));
 
         stage.show();
