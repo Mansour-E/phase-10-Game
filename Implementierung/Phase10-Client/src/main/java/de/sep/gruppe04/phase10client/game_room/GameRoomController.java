@@ -2,6 +2,7 @@ package de.sep.gruppe04.phase10client.game_room;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
+import de.sep.gruppe04.phase10client.listeners.LobbyListener;
 import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
@@ -332,7 +333,6 @@ public class GameRoomController {
      */
     @FXML
     protected void dockCard(int player, boolean height, boolean phase){
-
         List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
         String name = nameListPlayer.get(player).username();
@@ -348,5 +348,26 @@ public class GameRoomController {
             exception.printStackTrace();
         }
 
+    }
+
+    @FXML
+    protected void onLeavePressed() {
+        try {
+            Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
+
+            if (leaveResult.isSuccess()) {
+                App.setCurrentLobby(null);
+
+                QueueController.updateQueueType(null);
+                LobbyListener.setController(null);
+
+                App.switchScene("main_menu/main_menu.fxml");
+            } else {
+                logger.log(Level.WARNING, leaveResult.getError());
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
     }
 }

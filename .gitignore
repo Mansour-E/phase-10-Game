@@ -21,6 +21,8 @@
 
 # Outputs
 **/target/
+!**/target/Phase10-Client-jar-with-dependencies
+!**/target/Phase10-Server-jar-with-dependencies
 **/out/
 *.log
 
