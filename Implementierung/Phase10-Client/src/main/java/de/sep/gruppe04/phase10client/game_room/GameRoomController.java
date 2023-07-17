@@ -21,7 +21,7 @@ import javafx.scene.layout.HBox;
 
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.logging.Level;
@@ -40,141 +40,158 @@ public class GameRoomController {
     public Label ownNameLabel;
 
     //Spieler1
+    @FXML
     public Button player1Phase1DockUp;
+    @FXML
     public Button player1Phase1DockDown;
+    @FXML
     public Button player1Phase2DockUp;
+    @FXML
     public Button player1Phase2DockDown;
+    @FXML
     public HBox player1Phase1;
+    @FXML
     public HBox player1Phase2;
+    @FXML
     public Label player1HandCards;
 
     //Spieler2
-
+    @FXML
     public Button player2Phase1DockUp;
+    @FXML
     public Button player2Phase1DockDown;
+    @FXML
     public Button player2Phase2DockUp;
+    @FXML
     public Button player2Phase2DockDown;
+    @FXML
     public HBox player2Phase1;
+    @FXML
     public HBox player2Phase2;
+    @FXML
     public Label player2HandCards;
 
 
     //Spieler3
-
+    @FXML
     public Button player3Phase1DockUp;
+    @FXML
     public Button player3Phase1DockDown;
+    @FXML
     public Button player3Phase2DockUp;
+    @FXML
     public Button player3Phase2DockDown;
+    @FXML
     public HBox player3Phase1;
+    @FXML
     public HBox player3Phase2;
+    @FXML
     public Label player3HandCards;
 
 
     //Spieler4
-
+    @FXML
     public Button player4Phase1DockUp;
+    @FXML
     public Button player4Phase1DockDown;
+    @FXML
     public Button player4Phase2DockUp;
+    @FXML
     public Button player4Phase2DockDown;
+    @FXML
     public HBox player4Phase1;
+    @FXML
     public HBox player4Phase2;
+    @FXML
     public Label player4HandCards;
 
 
     //Spieler5
-
+    @FXML
     public Button player5Phase1DockUp;
+    @FXML
     public Button player5Phase1DockDown;
+    @FXML
     public Button player5Phase2DockUp;
+    @FXML
     public Button player5Phase2DockDown;
-
+    @FXML
     public HBox player5Phase1;
+    @FXML
     public HBox player5Phase2;
+    @FXML
     public Label player5HandCards;
 
     //Handkarten und Host
-
+    @FXML
     public HBox hostPhase1;
+    @FXML
     public HBox hostPhase2;
 
+    @FXML
     public ImageView card0;
+    @FXML
     public ImageView card1;
+    @FXML
     public ImageView card2;
+    @FXML
     public ImageView card3;
+    @FXML
     public ImageView card4;
+    @FXML
     public ImageView card5;
+    @FXML
     public ImageView card6;
+    @FXML
     public ImageView card7;
+    @FXML
     public ImageView card8;
+    @FXML
     public ImageView card9;
+    @FXML
     public ImageView card10;
 
 
     //drawPile
-
+    @FXML
     public Button drawPileDraw;
 
     //discardPile
-
+    @FXML
     public ImageView discardPileToImage;
 
+    @FXML
     public Button discardPileDraw;
+    @FXML
     public Label namePlayer1;
+    @FXML
     public Label namePlayer2;
+    @FXML
     public Label namePlayer3;
+    @FXML
     public Label namePlayer4;
+    @FXML
     public Label namePlayer5;
 
+    private List<ImageView> imageViewCardList = null;
+    private List<Label> namePlayerList = null;
 
-    Turn ownTurn = Turn.WAIT_FOR_TURN;
+    private static IGameRoom gameRoomStub = null;
 
-    static IGameRoom gameRoomStub = null;
+    private GameState currentState = null;
 
-    Integer cardClicked = 0;
-
-    GameState currentState = null;
+    private Integer cardClicked = 0;
 
 
     @FXML
     protected void initialize() {
-        //Erstelle Liste mit allen Handkarten
-
-        List<ImageView> imageViewCardList = new ArrayList<>();
-        imageViewCardList.add(card0);
-        imageViewCardList.add(card1);
-        imageViewCardList.add(card2);
-        imageViewCardList.add(card3);
-        imageViewCardList.add(card4);
-        imageViewCardList.add(card5);
-        imageViewCardList.add(card6);
-        imageViewCardList.add(card7);
-        imageViewCardList.add(card8);
-        imageViewCardList.add(card9);
-        imageViewCardList.add(card10);
-
-
-        //Erstelle Liste mit Spielern
-        List<Label> namePlayerList = new ArrayList<>();
-
-        namePlayerList.add(namePlayer1);
-        namePlayerList.add(namePlayer2);
-        namePlayerList.add(namePlayer3);
-        namePlayerList.add(namePlayer4);
-        namePlayerList.add(namePlayer5);
+        imageViewCardList = Arrays.asList(card0, card1, card2, card3, card4, card5, card6, card7, card8, card9, card10);
+        namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
 
         //ActionHandler Karten
-
-        card0.setOnMousePressed(e -> highlight(card0));
-        card1.setOnMousePressed(e -> highlight(card1));
-        card2.setOnMousePressed(e -> highlight(card2));
-        card3.setOnMousePressed(e -> highlight(card3));
-        card4.setOnMousePressed(e -> highlight(card4));
-        card5.setOnMousePressed(e -> highlight(card5));
-        card6.setOnMousePressed(e -> highlight(card6));
-        card7.setOnMousePressed(e -> highlight(card7));
-        card8.setOnMousePressed(e -> highlight(card8));
-        card9.setOnMousePressed(e -> highlight(card9));
-        card10.setOnMousePressed(e -> highlight(card10));
+        for (ImageView card : imageViewCardList) {
+            card.setOnMousePressed(e -> highlight(card));
+        }
 
         //ActionHandler Buttons
         drawPileDraw.setOnAction(e -> drawCardPressed(true));
@@ -227,7 +244,6 @@ public class GameRoomController {
 
         for (int i = 0; i < nameListPlayer.size(); i++) {
             namePlayerList.get(i).setText((nameListPlayer.get(i).username()));
-            System.out.println(nameListPlayer.get(i));
         }
 
         // Listener für Enter-Taste im Text-Eingabe-Feld
@@ -308,16 +324,10 @@ public class GameRoomController {
         });
     }
 
-    private void updateOwnTurn() {
-        // TODO: eigene Karten oder Zieh-Stapel aktivieren
-    }
-
-    //alle Buttons
-
     /**
      * Methode zum Ziehen einer Karte
      *
-     * @param bool gibt an ob vom Zieh oder Ablagestapel
+     * @param bool gibt an, ob vom Zieh oder Ablagestapel
      */
     @FXML
     protected void drawCardPressed(boolean bool) {
@@ -336,7 +346,7 @@ public class GameRoomController {
     /**
      * methode zum Andocken einer Karte an eine Phase
      *
-     * @param player Playernummer als int
+     * @param player Player-Nummer als int
      * @param height oben oder unten anlegen
      * @param phase  phase 0 oder 1
      */
@@ -369,20 +379,6 @@ public class GameRoomController {
 
     @FXML
     protected void highlight(ImageView imageView) {
-
-        List<ImageView> imageViewCardList = new ArrayList<>();
-        imageViewCardList.add(card0);
-        imageViewCardList.add(card1);
-        imageViewCardList.add(card2);
-        imageViewCardList.add(card3);
-        imageViewCardList.add(card4);
-        imageViewCardList.add(card5);
-        imageViewCardList.add(card6);
-        imageViewCardList.add(card7);
-        imageViewCardList.add(card8);
-        imageViewCardList.add(card9);
-        imageViewCardList.add(card10);
-
         cardClicked = imageViewCardList.indexOf(imageView);
 
         for (ImageView i : imageViewCardList) {
@@ -393,8 +389,6 @@ public class GameRoomController {
                 i.setOpacity(0.5);
             }
         }
-        logger.log(Level.INFO, "KartenNr." + cardClicked);
-
     }
 
     @FXML
