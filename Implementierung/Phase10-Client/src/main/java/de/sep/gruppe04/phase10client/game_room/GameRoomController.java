@@ -178,7 +178,6 @@ public class GameRoomController {
     public Label namePlayer5;
 
     //gridPane Player
-
     @FXML
     public GridPane gridPanePlayer1;
     @FXML
@@ -310,13 +309,17 @@ public class GameRoomController {
               currentState = newGameState;
 
               sitDownPlayer();
-              changeHandCards();
+              updateHandcards();
+              updateDiscardPile();
 
                 // TODO: Methode um alles zu updaten
             }
         });
     }
 
+    /**
+     * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
+     */
     public void sitDownPlayer(){
         List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
         Integer player = playerList.size();
@@ -336,7 +339,10 @@ public class GameRoomController {
         }
     }
 
-    public void changeHandCards(){
+    /**
+     * Hilfsfunktion updatet Handkarten
+     */
+    public void updateHandcards(){
         if (currentState != null) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -352,6 +358,21 @@ public class GameRoomController {
         }
 
     }
+
+    public void updateDiscardPile(){
+        if (currentState != null){
+            String discardPile = currentState.discardPile();
+
+            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+
+            if (discardPile != null) {
+                File image = new File(imageFolder, discardPile);
+                discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
+            }
+        }
+    }
+
+
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
@@ -445,6 +466,10 @@ public class GameRoomController {
 
     }
 
+    /**
+     * Hilfsfunktion highlightet die gerade augew/"ahlte Karte
+     * @param imageView Karte die angeklickt wurde
+     */
     @FXML
     protected void highlight(ImageView imageView) {
         cardClicked = imageViewCardList.indexOf(imageView);
