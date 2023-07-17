@@ -134,10 +134,14 @@ public class GameRoomController {
 
     static IGameRoom gameRoomStub = null;
 
+    Integer cardClicked = 0;
 
-    public void initImageViewCardLists() {
+
+    @FXML
+    protected void initialize() {
+        //Erstelle Liste mit allen Handkarten
+
         List<ImageView> imageViewCardList = new ArrayList<>();
-
         imageViewCardList.add(card0);
         imageViewCardList.add(card1);
         imageViewCardList.add(card2);
@@ -149,14 +153,8 @@ public class GameRoomController {
         imageViewCardList.add(card8);
         imageViewCardList.add(card9);
         imageViewCardList.add(card10);
-    }
 
 
-
-    @FXML
-    protected void initialize() {
-        //Erstelle Liste mit allen Handkarten
-        initImageViewCardLists();
         //Erstelle Liste mit Spielern
         List<Label> namePlayerList = new ArrayList<>();
 
@@ -165,6 +163,20 @@ public class GameRoomController {
         namePlayerList.add(namePlayer3);
         namePlayerList.add(namePlayer4);
         namePlayerList.add(namePlayer5);
+
+        //ActionHandler Karten
+
+        card0.setOnMousePressed(e -> highlight(card0));
+        card1.setOnMousePressed(e -> highlight(card1));
+        card2.setOnMousePressed(e -> highlight(card2));
+        card3.setOnMousePressed(e -> highlight(card3));
+        card4.setOnMousePressed(e -> highlight(card4));
+        card5.setOnMousePressed(e -> highlight(card5));
+        card6.setOnMousePressed(e -> highlight(card6));
+        card7.setOnMousePressed(e -> highlight(card7));
+        card8.setOnMousePressed(e -> highlight(card8));
+        card9.setOnMousePressed(e -> highlight(card9));
+        card10.setOnMousePressed(e -> highlight(card10));
 
         //ActionHandler Buttons
         drawPileDraw.setOnAction(e -> drawCardPressed(true));
@@ -191,10 +203,9 @@ public class GameRoomController {
         player4Phase2DockDown.setOnAction(e -> dockCard(4, false, false));
 
         player5Phase1DockUp.setOnAction(e -> dockCard(5, true, true));
-        player5Phase1DockDown.setOnAction(e ->dockCard(5, false, true));
+        player5Phase1DockDown.setOnAction(e -> dockCard(5, false, true));
         player5Phase2DockUp.setOnAction(e -> dockCard(5, true, false));
-        player5Phase2DockDown.setOnAction(e ->dockCard(5, false, false));
-
+        player5Phase2DockDown.setOnAction(e -> dockCard(5, false, false));
 
 
         // Titel-Text setzen
@@ -311,7 +322,7 @@ public class GameRoomController {
      * @param bool gibt an ob vom Zieh oder Ablagestapel
      */
     @FXML
-    protected void drawCardPressed(boolean bool){
+    protected void drawCardPressed(boolean bool) {
         try {
             Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
 
@@ -326,12 +337,13 @@ public class GameRoomController {
 
     /**
      * methode zum Andocken einer Karte an eine Phase
-     * @param player  Playernummer als int
+     *
+     * @param player Playernummer als int
      * @param height oben oder unten anlegen
-     * @param phase phase 0 oder 1
+     * @param phase  phase 0 oder 1
      */
     @FXML
-    protected void dockCard(int player, boolean height, boolean phase){
+    protected void dockCard(int player, boolean height, boolean phase) {
 
         List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
@@ -347,6 +359,36 @@ public class GameRoomController {
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
         }
+
+    }
+
+    @FXML
+    protected void highlight(ImageView imageView) {
+
+        List<ImageView> imageViewCardList = new ArrayList<>();
+        imageViewCardList.add(card0);
+        imageViewCardList.add(card1);
+        imageViewCardList.add(card2);
+        imageViewCardList.add(card3);
+        imageViewCardList.add(card4);
+        imageViewCardList.add(card5);
+        imageViewCardList.add(card6);
+        imageViewCardList.add(card7);
+        imageViewCardList.add(card8);
+        imageViewCardList.add(card9);
+        imageViewCardList.add(card10);
+
+        cardClicked = imageViewCardList.indexOf(imageView);
+
+        for (ImageView i : imageViewCardList) {
+            if(imageView == i){
+                i.setOpacity(1.0);
+            }
+            else{
+                i.setStyle(String.valueOf(0.6));
+            }
+        }
+        logger.log(Level.INFO, "KartenNr." + cardClicked);
 
     }
 }
