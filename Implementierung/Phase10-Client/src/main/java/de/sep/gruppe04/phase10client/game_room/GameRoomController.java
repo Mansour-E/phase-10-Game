@@ -252,7 +252,7 @@ public class GameRoomController {
 
         //Player setzen
         sitDownPlayer();
-        changeHandcards();
+        changeHandCards();
 
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
@@ -324,11 +324,11 @@ public class GameRoomController {
         }
     }
 
-    public void changeHandcards(){
+    public void changeHandCards(){
         List<String> handCards = currentState.ownHand();
         File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-        File image = new File(imageFolder, "icon.png");
         for (int i = 0; i < handCards.size(); i++) {
+            File image = new File(imageFolder, handCards.get(i));
             imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
             imageViewCardList.get(i).setVisible(false);
         }
