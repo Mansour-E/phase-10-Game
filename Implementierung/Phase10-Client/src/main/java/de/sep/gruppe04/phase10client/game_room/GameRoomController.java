@@ -2,7 +2,6 @@ package de.sep.gruppe04.phase10client.game_room;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
-import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
@@ -11,14 +10,11 @@ import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.effect.Effect;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
@@ -389,14 +385,12 @@ public class GameRoomController {
 
         cardClicked = imageViewCardList.indexOf(imageView);
 
-
-
         for (ImageView i : imageViewCardList) {
             if(imageView == i){
                 i.setOpacity(1.0);
             }
             else{
-                i.setStyle(String.valueOf(0.1));
+                i.setOpacity(0.5);
             }
         }
         logger.log(Level.INFO, "KartenNr." + cardClicked);
@@ -412,7 +406,7 @@ public class GameRoomController {
                 App.setCurrentLobby(null);
 
                 QueueController.updateQueueType(null);
-                LobbyListener.setController(null);
+                GameRoomListener.setController(null);
 
                 App.switchScene("main_menu/main_menu.fxml");
             } else {
