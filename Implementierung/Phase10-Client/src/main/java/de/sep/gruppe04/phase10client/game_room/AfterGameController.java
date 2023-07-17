@@ -46,6 +46,8 @@ public class AfterGameController {
 
     @FXML
     protected void onBackPressed() {
+        App.setPlayerGameStatsList(null);
+
         App.switchScene("main_menu/main_menu.fxml");
     }
 }

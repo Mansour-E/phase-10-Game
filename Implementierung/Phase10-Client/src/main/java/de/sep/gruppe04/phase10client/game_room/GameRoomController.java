@@ -2,14 +2,12 @@ package de.sep.gruppe04.phase10client.game_room;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
+import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
-import de.sep.gruppe04.phase10shared.objects.GameState;
-import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
-import de.sep.gruppe04.phase10shared.objects.Message;
-import de.sep.gruppe04.phase10shared.objects.Result;
+import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
@@ -24,6 +22,7 @@ import javafx.scene.layout.HBox;
 
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
@@ -291,7 +290,19 @@ public class GameRoomController {
     @ExcludeFromCoverage
     public void gameOver(GameRoomMessage message) {
         Platform.runLater(() -> {
-            if (message.host().equals(App.getCurrentLobby().host)) {
+            if (message.host().equals(App.getCurrentLobby().host) && currentState != null) {
+                List<PlayerGameStats> playerStats = new ArrayList<>();
+                playerStats.add(new PlayerGameStats(App.getCurrentUser(), currentState.ownCurrentPhase().getValue(), currentState.ownPoints()));
+
+                for (StatePlayer opponent : currentState.opponents()) {
+                    playerStats.add(new PlayerGameStats(opponent.username(), opponent.currentPhase().getValue(), opponent.points()));
+                }
+
+                App.setPlayerGameStatsList(playerStats);
+                App.setCurrentLobby(null);
+                QueueController.updateQueueType(null);
+                GameRoomListener.setController(null);
+
                 App.switchScene("game_room/after_game.fxml");
             }
         });
