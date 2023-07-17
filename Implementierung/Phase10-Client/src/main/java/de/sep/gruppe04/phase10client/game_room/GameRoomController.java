@@ -136,6 +136,8 @@ public class GameRoomController {
 
     Integer cardClicked = 0;
 
+    GameState currentState = null;
+
 
     @FXML
     protected void initialize() {
@@ -258,10 +260,10 @@ public class GameRoomController {
     public void stateChanged(GameState newGameState) {
         Platform.runLater(() -> {
             if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
-                ownTurn = newGameState.ownTurn();
+              currentState = newGameState;
 
-                updateOwnTurn();
-                // TODO: Alles updaten
+
+                // TODO: Methode um alles zu updaten
             }
         });
     }
@@ -345,19 +347,26 @@ public class GameRoomController {
     @FXML
     protected void dockCard(int player, boolean height, boolean phase) {
 
-        List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-        String name = nameListPlayer.get(player).username();
 
-        try {
-            Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), "QueenOfHearts", name, phase, height);
+        if(currentState != null) {
 
-            if (!dockCardResult.isSuccess()) {
-                logger.log(Level.WARNING, dockCardResult.getError());
+            List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
+
+            String name = nameListPlayer.get(player).username();
+
+            String card = currentState.ownHand().get(cardClicked);
+
+            try {
+                Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
+
+                if (!dockCardResult.isSuccess()) {
+                    logger.log(Level.WARNING, dockCardResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
             }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
         }
 
     }
@@ -380,12 +389,14 @@ public class GameRoomController {
 
         cardClicked = imageViewCardList.indexOf(imageView);
 
+
+
         for (ImageView i : imageViewCardList) {
             if(imageView == i){
                 i.setOpacity(1.0);
             }
             else{
-                i.setStyle(String.valueOf(0.6));
+                i.setStyle(String.valueOf(0.1));
             }
         }
         logger.log(Level.INFO, "KartenNr." + cardClicked);
