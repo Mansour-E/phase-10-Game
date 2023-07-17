@@ -195,6 +195,8 @@ public class GameRoomController {
 
     private  List<GridPane> playerGrids = null;
 
+    private List<Label> handLabel = null;
+
     private static IGameRoom gameRoomStub = null;
 
     private GameState currentState = null;
@@ -207,6 +209,7 @@ public class GameRoomController {
         imageViewCardList = Arrays.asList(card0, card1, card2, card3, card4, card5, card6, card7, card8, card9, card10);
         namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
+        handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
@@ -249,9 +252,6 @@ public class GameRoomController {
         // Name setzten
         ownNameLabel.setText(App.getCurrentUser());
 
-        //Player setzen
-
-
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
 
@@ -263,11 +263,6 @@ public class GameRoomController {
             logger.log(Level.WARNING, "Client(GameRoom): Stub konnte nicht geladen werden");
         }
 
-        List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
-
-        for (int i = 0; i < nameListPlayer.size() - 1; i++) {
-            namePlayerList.get(i).setText((nameListPlayer.get(i + 1).username()));
-        }
 
         // Listener für Enter-Taste im Text-Eingabe-Feld
         messageField.setOnKeyPressed(keyEvent -> {
@@ -311,6 +306,7 @@ public class GameRoomController {
               sitDownPlayer();
               updateHandcards();
               updateDiscardPile();
+              //updateHands();
 
                 // TODO: Methode um alles zu updaten
             }
@@ -321,21 +317,37 @@ public class GameRoomController {
      * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
      */
     public void sitDownPlayer(){
-        List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
-        Integer player = playerList.size();
 
-        for (int i = 0; i < player; i++) {
-            for (Node node : playerGrids.get(i).getChildren()) {
-                node.setVisible(true);
+        if(currentState != null) {
+
+            String ownName = App.getCurrentUser();
+
+            List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
+
+            for (int i = 0; i < playerList.size(); i++) {
+
+                if (Objects.equals(playerList.get(i).username(), ownName)){
+                    playerList.remove(i);
+
+                }
             }
-        }
-        for (int i = player-1; i < 5; i++) {
-            for (Node node : playerGrids.get(i).getChildren()) {
-                node.setVisible(false);
+
+
+            Integer player = playerList.size();
+
+            for (int i = 0; i < player; i++) {
+                for (Node node : playerGrids.get(i).getChildren()) {
+                    node.setVisible(true);
+                }
             }
-        }
-        for (int i = 0; i < player; i++) {
-            namePlayerList.get(i).setText(playerList.get(i).username());
+            for (int i = player; i < 5; i++) {
+                for (Node node : playerGrids.get(i).getChildren()) {
+                    node.setVisible(false);
+                }
+            }
+            for (int i = 0; i < player; i++) {
+                namePlayerList.get(i).setText(playerList.get(i).username());
+            }
         }
     }
 
@@ -343,7 +355,7 @@ public class GameRoomController {
      * Hilfsfunktion updatet Handkarten
      */
     public void updateHandcards(){
-        if (currentState != null) {
+        if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
             for (int i = 0; i < handCards.size(); i++) {
@@ -359,6 +371,9 @@ public class GameRoomController {
 
     }
 
+    /**
+     * Hilfsfunktion updatet den Discardpile
+     */
     public void updateDiscardPile(){
         if (currentState != null){
             String discardPile = currentState.discardPile();
@@ -370,6 +385,16 @@ public class GameRoomController {
                 discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
             }
         }
+    }
+
+    /**
+     * Hilfsfunktion : updatet Handkarten Mitspieler
+     */
+    public void updateHands(){
+        if(currentState != null){
+            //TODO: anpassen von GameState passend zu "Sitzen"
+        }
+
     }
 
 
