@@ -31,6 +31,8 @@ public class ServerGameRoom {
     private Deque<Card> drawPile = new LinkedList<>();
     private Deque<Card> discardPile = new LinkedList<>();
 
+    private int ready;
+
     /**
      * Konstruktor zum Testen.
      * Erstellt einen neuen Spielraum mit Spielern
@@ -56,11 +58,24 @@ public class ServerGameRoom {
         this.startTime = LocalDateTime.now();
         this.players = players;
         this.currentPlayer = 0;
+        this.ready = 0;
 
         setGameRoomForBots();
+    }
 
-        initializeCards(); // Initialisiert die Karten
-        resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
+    public void readyUp() {
+        ready++;
+
+        int nrHumans = 0;
+
+        for (Player player : players) {
+            if (player instanceof HumanPlayer) nrHumans++;
+        }
+
+        if (ready >= nrHumans) {
+            initializeCards(); // Initialisiert die Karten
+            resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
+        }
     }
 
     /**
@@ -306,6 +321,8 @@ public class ServerGameRoom {
         // Oberste Karte auf den Nachziehstapel legen
         discardPile = new LinkedList<>(Collections.singletonList(drawPile.pop()));
 
+        nextPlayer();
+
         sendNewGameState();
     }
 
@@ -493,6 +510,11 @@ public class ServerGameRoom {
             nextPlayer();
         } else {
             players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+
+            Player p = players.get(currentPlayer);
+            if (p instanceof Bot bot) {
+                bot.doTurn();
+            }
         }
     }
 
@@ -526,9 +548,9 @@ public class ServerGameRoom {
             }
 
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+        } else {
+            resetGame();
         }
-
-        resetGame();
     }
 
     /**
@@ -585,11 +607,6 @@ public class ServerGameRoom {
             nextPlayer();
 
             sendNewGameState();
-
-            Player p = players.get(currentPlayer);
-            if (p instanceof Bot bot) {
-                bot.doTurn();
-            }
         }
     }
 

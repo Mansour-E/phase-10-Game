@@ -122,7 +122,7 @@ public class RMIConnection {
     public static IGameRoom connectToGameRoom() {
         String url = BASE_URL + "/GameRoom";
 
-        logger.log(Level.INFO, "Verbindung zum Lobby-Stub wird hergestellt. URL: {0}", url);
+        logger.log(Level.INFO, "Verbindung zum GameRoom-Stub wird hergestellt. URL: {0}", url);
 
         try {
             return (IGameRoom) Naming.lookup(url);

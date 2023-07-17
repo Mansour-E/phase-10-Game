@@ -11,11 +11,26 @@ import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 
+import java.io.Serializable;
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 
 public class GameRoom implements IGameRoom {
+    @Override
+    public Result<Integer> readyUp(String host) throws RemoteException {
+        ServerGameRoom gameRoom = Server.getGameRoom(host);
+
+        if (gameRoom == null) {
+            return new Result<>("GameRoom nicht gefunden");
+        }
+
+        gameRoom.readyUp();
+
+        return new Result<>(0);
+    }
+
     /**
      * Lässt einen Nutzer eine Karte ziehen
      *

@@ -8,6 +8,8 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 public interface IGameRoom extends Remote {
+    Result<Integer> readyUp(String host) throws RemoteException;
+
     Result<Integer> drawCard(String host, String username, boolean fromDiscardPile) throws RemoteException;
 
     Result<Integer> playPhase(String host, String username, List<List<String>> cards) throws RemoteException;

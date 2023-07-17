@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Phase10-Server</artifactId>
-    <version>0.5.4</version>
+    <version>0.5.5</version>
 
     <packaging>jar</packaging>
 
