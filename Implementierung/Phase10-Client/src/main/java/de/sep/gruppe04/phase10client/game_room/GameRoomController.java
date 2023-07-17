@@ -189,6 +189,62 @@ public class GameRoomController {
     @FXML
     public GridPane gridPanePlayer5;
 
+    //Player Phases
+
+    @FXML
+    public Label labelplayer1Phase1;
+
+    @FXML
+    public Label labelplayer1Phase2;
+
+    @FXML
+    public Label labelplayer2Phase1;
+
+    @FXML
+    public Label labelplayer2Phase2;
+
+    @FXML
+    public Label labelplayer3Phase1;
+
+    @FXML
+    public Label labelplayer3Phase2;
+
+    @FXML
+    public Label labelplayer4Phase1;
+
+    @FXML
+    public Label labelplayer4Phase2;
+
+    @FXML
+    public Label labelplayer5Phase1;
+
+    @FXML
+    public Label labelplayer5Phase2;
+
+    //user objects
+
+    @FXML
+    public Label ownPhase1;
+
+    @FXML
+    public Label ownPhase2;
+
+    @FXML
+    public ImageView ownPhase1LeftImageView;
+
+    @FXML
+    public ImageView ownPhase1RightImageView;
+    @FXML
+    public ImageView ownPhase2LeftImageView;
+    @FXML
+    public ImageView ownPhase2RightImageView;
+
+
+
+
+
+
+
 
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
@@ -306,7 +362,8 @@ public class GameRoomController {
               sitDownPlayer();
               updateHandcards();
               updateDiscardPile();
-              //updateHands();
+              updateHands();
+              updatePhase(ownPhase1, ownPhase2);
 
                 // TODO: Methode um alles zu updaten
             }
@@ -391,10 +448,74 @@ public class GameRoomController {
      * Hilfsfunktion : updatet Handkarten Mitspieler
      */
     public void updateHands(){
-        if(currentState != null){
-            //TODO: anpassen von GameState passend zu "Sitzen"
+        if(currentState != null) {
+            List<StatePlayer> opponents = currentState.opponents();
+            //System.out.print(App.getCurrentLobby().getPlayer());
+            for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
+            ) {
+                String oppositeUser = oppositePlayer.username();
+                for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
+                    if (namePlayerList.get(i).getText().equals(oppositeUser)) {
+                        handLabel.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
+                    }
+                }
+
+            }
         }
 
+    }
+
+    public void updatePhase(Label phase1, Label phase2) {
+        if (currentState != null) {
+
+
+            Phase currentPhase = currentState.ownCurrentPhase();
+            System.out.println(currentState.user());
+
+            if (currentPhase.equals(null)) {
+                phase1.setText("Phase leer");
+                phase2.setText("Phase leer");
+            } else if (currentPhase == Phase.ONE) {
+                phase1.setText("Drilling");
+                phase2.setText("Drilling");
+
+            } else if (currentPhase == Phase.TWO) {
+                phase1.setText("Drilling");
+                phase2.setText("4Folge");
+
+            } else if (currentPhase == Phase.THREE) {
+                phase1.setText("Vierling");
+                phase2.setText("4Folge");
+
+            } else if (currentPhase == Phase.FOUR) {
+                phase1.setText("7Folge");
+                phase2.setText("Nichts");
+
+            } else if (currentPhase == Phase.FIVE) {
+                phase1.setText("8Folge");
+                phase2.setText("Nichts");
+
+            } else if (currentPhase == Phase.SIX) {
+                phase1.setText("9Folge");
+                phase2.setText("Nichts");
+
+            } else if (currentPhase == Phase.SEVEN) {
+                phase1.setText("Vierling");
+                phase2.setText("Vierling");
+
+            } else if (currentPhase == Phase.EIGHT) {
+                phase1.setText("7 Farbe");
+                phase2.setText("Nichts");
+
+            } else if (currentPhase == Phase.NINE) {
+                phase1.setText("5ling");
+                phase2.setText("2ling");
+
+            } else if (currentPhase == Phase.TEN) {
+                phase1.setText("5ling");
+                phase2.setText("3ling");
+            }
+        }
     }
 
 
