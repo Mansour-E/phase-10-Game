@@ -141,7 +141,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Player1" GridPane.halignment="CENTER" />
+                        <Label fx:id="namePlayer1" text="Player1" GridPane.halignment="CENTER" />
                         <Label fx:id="player1HandCards" text="Handkarten:" GridPane.columnIndex="1" GridPane.valignment="CENTER" />
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Button fx:id="player1Phase1DockUp" mnemonicParsing="false" text="anlegen+" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -179,7 +179,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Player4" GridPane.halignment="CENTER" />
+                        <Label fx:id="namePlayer4" text="Player4" GridPane.halignment="CENTER" />
                         <Label fx:id="player4HandCards" text="Handkarten:" GridPane.columnIndex="1" GridPane.valignment="CENTER" />
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Button fx:id="player4Phase1DockUp" mnemonicParsing="false" text="anlegen+" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -217,7 +217,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Player2" GridPane.halignment="CENTER" />
+                        <Label fx:id="namePlayer2" text="Player2" GridPane.halignment="CENTER" />
                         <Label fx:id="player2HandCards" text="Handkarten:" GridPane.columnIndex="1" GridPane.valignment="CENTER" />
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Button fx:id="player2Phase1DockUp" mnemonicParsing="false" text="anlegen+" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -255,7 +255,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Player5" GridPane.halignment="CENTER" />
+                        <Label fx:id="namePlayer5" text="Player5" GridPane.halignment="CENTER" />
                         <Label fx:id="player5HandCards" text="Handkarten:" GridPane.columnIndex="1" GridPane.valignment="CENTER" />
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Button fx:id="player5Phase1DockUp" mnemonicParsing="false" text="anlegen+" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -293,7 +293,7 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Player3" GridPane.halignment="CENTER" />
+                        <Label fx:id="namePlayer3" text="Player3" GridPane.halignment="CENTER" />
                         <Label fx:id="player3HandCards" text="Handkarten:" GridPane.columnIndex="1" GridPane.valignment="CENTER" />
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Button fx:id="player3Phase1DockUp" mnemonicParsing="false" text="anlegen+" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -329,7 +329,7 @@
                         <RowConstraints maxHeight="119.0" minHeight="10.0" prefHeight="72.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Button fx:id="drawPileDraw" onAction="#drawCardPressed" alignment="CENTER" minWidth="36.0" mnemonicParsing="false" prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER"></Button>
+                        <Button fx:id="drawPileDraw" alignment="CENTER" minWidth="36.0" mnemonicParsing="false" prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER" />
                         <ImageView fitHeight="131.0" fitWidth="81.0" pickOnBounds="true" preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
                             <image>
                                 <Image url="@../../../../../images/back.png" />
@@ -346,7 +346,7 @@
                         <RowConstraints maxHeight="119.0" minHeight="10.0" prefHeight="79.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Button fx:id="discardPileDraw" onAction="#drawCardPressedDiscard" alignment="CENTER" minWidth="36.0" mnemonicParsing="false" prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER" />
+                        <Button fx:id="discardPileDraw" alignment="CENTER" minWidth="36.0" mnemonicParsing="false" prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER" GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER" />
                         <ImageView fx:id="discardPileToImage" fitHeight="139.0" fitWidth="79.0" pickOnBounds="true" preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
                             <image>
                                 <Image url="@../../../../../images/back.png" />
