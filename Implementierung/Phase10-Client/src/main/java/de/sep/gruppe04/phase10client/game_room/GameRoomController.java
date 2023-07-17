@@ -11,12 +11,14 @@ import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
 import java.rmi.RemoteException;
@@ -163,6 +165,8 @@ public class GameRoomController {
 
     @FXML
     public Button discardPileDraw;
+
+    // Label der Namen
     @FXML
     public Label namePlayer1;
     @FXML
@@ -174,8 +178,24 @@ public class GameRoomController {
     @FXML
     public Label namePlayer5;
 
+    //gridPane Player
+
+    @FXML
+    public GridPane gridPanePlayer1;
+    @FXML
+    public GridPane gridPanePlayer2;
+    @FXML
+    public GridPane gridPanePlayer3;
+    @FXML
+    public GridPane gridPanePlayer4;
+    @FXML
+    public GridPane gridPanePlayer5;
+
+
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
+
+    private  List<GridPane> playerGrids = null;
 
     private static IGameRoom gameRoomStub = null;
 
@@ -188,6 +208,7 @@ public class GameRoomController {
     protected void initialize() {
         imageViewCardList = Arrays.asList(card0, card1, card2, card3, card4, card5, card6, card7, card8, card9, card10);
         namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
+        playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
@@ -229,6 +250,9 @@ public class GameRoomController {
 
         // Name setzten
         ownNameLabel.setText(App.getCurrentUser());
+
+        //Player setzen
+        sitDownPlayer();
 
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
@@ -279,6 +303,25 @@ public class GameRoomController {
                 // TODO: Methode um alles zu updaten
             }
         });
+    }
+
+    public void sitDownPlayer(){
+        List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
+        Integer player = playerList.size();
+
+        for (int i = 0; i < player; i++) {
+            for (Node node : playerGrids.get(i).getChildren()) {
+                node.setVisible(true);
+            }
+        }
+        for (int i = player-1; i < 5; i++) {
+            for (Node node : playerGrids.get(i).getChildren()) {
+                node.setVisible(false);
+            }
+        }
+        for (int i = 0; i < player; i++) {
+            namePlayerList.get(i).setText(playerList.get(i).username());
+        }
     }
 
     /**
