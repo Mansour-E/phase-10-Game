@@ -6,7 +6,10 @@ import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
-import de.sep.gruppe04.phase10shared.objects.*;
+import de.sep.gruppe04.phase10shared.objects.GameState;
+import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
+import de.sep.gruppe04.phase10shared.objects.Message;
+import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
@@ -281,20 +284,6 @@ public class GameRoomController {
     }
 
     /**
-     * Ein Spieler hat das Spiel verlassen und muss lokal entfernt werden
-     *
-     * @param message Nachricht, welche Host und den Spieler, der die Lobby verlassen hat, enthält
-     */
-    @ExcludeFromCoverage
-    public void playerLeft(GameRoomMessage message) {
-        Platform.runLater(() -> {
-            if (message.host().equals(App.getCurrentLobby().host)) {
-                // TODO: User aus lokaler Lobby entfernen
-            }
-        });
-    }
-
-    /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
      *
      * @param message Nachricht, welche Host und Gewinner enthält
@@ -303,7 +292,7 @@ public class GameRoomController {
     public void gameOver(GameRoomMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
-                // TODO: Zu Spiel-Statistiken wechseln
+                App.switchScene("game_room/after_game.fxml");
             }
         });
     }
@@ -352,9 +341,6 @@ public class GameRoomController {
      */
     @FXML
     protected void dockCard(int player, boolean height, boolean phase) {
-
-
-
         if(currentState != null) {
 
             List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();

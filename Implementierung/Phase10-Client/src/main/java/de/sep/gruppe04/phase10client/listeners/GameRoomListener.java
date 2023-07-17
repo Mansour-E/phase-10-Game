@@ -26,7 +26,6 @@ public class GameRoomListener {
 
             switch ((GameRoomListenerType) message.subType()) {
                 case GAME_STATE_CHANGED -> controller.stateChanged((GameState) message.data());
-                case PLAYER_LEFT -> controller.playerLeft((GameRoomMessage) message.data());
                 case GAME_OVER -> controller.gameOver((GameRoomMessage) message.data());
                 case MESSAGE_SENT -> controller.messageReceived((Message) message.data());
             }
