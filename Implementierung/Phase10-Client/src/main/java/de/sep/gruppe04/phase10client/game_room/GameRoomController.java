@@ -251,8 +251,7 @@ public class GameRoomController {
         ownNameLabel.setText(App.getCurrentUser());
 
         //Player setzen
-        sitDownPlayer();
-        changeHandCards();
+
 
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
@@ -310,6 +309,8 @@ public class GameRoomController {
             if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
               currentState = newGameState;
 
+              sitDownPlayer();
+              changeHandCards();
 
                 // TODO: Methode um alles zu updaten
             }
@@ -336,17 +337,20 @@ public class GameRoomController {
     }
 
     public void changeHandCards(){
-        List<String> handCards = currentState.ownHand();
-        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-        for (int i = 0; i < handCards.size(); i++) {
-            File image = new File(imageFolder, handCards.get(i));
-            imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
-            imageViewCardList.get(i).setVisible(false);
-        }
-        for (int i = handCards.size(); i < 11; i++) {
-            imageViewCardList.get(i).setVisible(false);
+        if (currentState != null) {
+            List<String> handCards = currentState.ownHand();
+            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+            for (int i = 0; i < handCards.size(); i++) {
+                File image = new File(imageFolder, handCards.get(i));
+                imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
+                imageViewCardList.get(i).setVisible(true);
+            }
+            for (int i = handCards.size(); i < 11; i++) {
+                imageViewCardList.get(i).setVisible(false);
 
+            }
         }
+
     }
 
     /**
