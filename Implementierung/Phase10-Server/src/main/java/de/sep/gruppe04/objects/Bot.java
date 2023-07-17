@@ -6,20 +6,22 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+
 /**
- * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10
- * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf der aktuellen Spielzustands treffen
+ * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10.
+ * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf dem aktuellen Spielzustand treffen.
  * Bot erbt von Class "Player"
  */
 public class Bot extends Player {
     private final boolean isHard;
-    private ServerGameRoom gameRoom;
     private final int botStupidChance;
+    private ServerGameRoom gameRoom;
 
     /**
      * Erstellt einen neuen Bot
+     *
      * @param username Name des Bots
-     * @param isHard Schwierigkeitslevel
+     * @param isHard   Schwierigkeitslevel
      */
     public Bot(String username, boolean isHard) {
         super(username);
@@ -30,6 +32,7 @@ public class Bot extends Player {
 
     /**
      * Legt den Spielraum, in dem sich dieser Bot befindet fest
+     *
      * @param gameRoom Der Spielraum des Bots
      */
     public void setGameRoom(ServerGameRoom gameRoom) {
@@ -45,16 +48,15 @@ public class Bot extends Player {
 
         if (isHard || random >= botStupidChance) {
             doTurnHard();
-        }
-        else {
+        } else {
             doTurnEasy();
         }
     }
 
     /**
-     * Zieht eine Karte vom Aufnahmestapel und wirft eine zufaellige Karte ab (leichter Bot)
+     * Zieht eine Karte vom Aufnahmestapel und wirft eine zufällige Karte ab (leichter Bot)
      */
-     private void doTurnEasy() {
+    private void doTurnEasy() {
         gameRoom.drawCard(username, false);
         discard(this.getHand());
     }
@@ -94,10 +96,11 @@ public class Bot extends Player {
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phase 3 aus (1 Vierling + 1 Viererfolge)
-     * @param hand Die Handkarten des Bots
-     * @param multipleCount Die geforderte Anzahl des ersten Viellings
-     * @param sequenceLength Die geforderte Laenge der Folge
+     * Führt einen Zug angepasst auf Phase 3 aus (1 Vierling + 1 Viererfolge)
+     *
+     * @param hand           Die Handkarten des Bots
+     * @param multipleCount  Die geforderte Anzahl des ersten Viellings
+     * @param sequenceLength Die geforderte Länge der Folge
      */
     private void doTurnMultipleSequence(List<Card> hand, int multipleCount, int sequenceLength) {
 
@@ -109,7 +112,7 @@ public class Bot extends Player {
         // Viellinge finden
         multiple = extractMultiple(hand, multipleCount);
 
-        for (Card card: multiple) {
+        for (Card card : multiple) {
             hand.remove(card);
         }
 
@@ -126,7 +129,7 @@ public class Bot extends Player {
         // Viellinge finden
         multiple = extractMultiple(hand, multipleCount);
 
-        for (Card card: multiple) {
+        for (Card card : multiple) {
             hand.remove(card);
         }
 
@@ -143,32 +146,31 @@ public class Bot extends Player {
         // "Brauchbare" Karten aussortieren
         else {
             hand = this.getHand();
-            for (Card card: multiple) {
+            for (Card card : multiple) {
                 hand.remove(card);
             }
-            for (Card card: sequence) {
+            for (Card card : sequence) {
                 hand.remove(card);
             }
         }
         discard(hand);
-        hand = this.getHand();
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phasen mit einer Zahlenfolge durch
-     * @param hand Die Handkarten des Bots
-     * @param sequenceLength Die geforderte Laenge der Folge
+     * Führt einen Zug angepasst auf Phasen mit einer Zahlenfolge durch
+     *
+     * @param hand           Die Handkarten des Bots
+     * @param sequenceLength Die geforderte Länge der Folge
      */
     private void doTurnSequence(List<Card> hand, int sequenceLength) {
-
         List<Card> longestSequence;
 
         List<List<Card>> phase = new ArrayList<>();
 
         // Karte ziehen:
-        // bestimme laengste Sequenz
-        // falls oberste Karte auf Ablagestapel an die Sequenz passt, ziehe diese
-        // sonst ziehe vom Aufnahmestapel
+        // Bestimme längste Sequenz.
+        // Falls oberste Karte auf Ablagestapel an die Sequenz passt, ziehe diese.
+        // Sonst ziehe vom Aufnahmestapel.
         longestSequence = extractSequence(hand, sequenceLength);
 
         gameRoom.drawCard(username, longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())
@@ -177,7 +179,7 @@ public class Bot extends Player {
         // Handkarten aktualisieren
         hand = this.getHand();
 
-        // falls aufgenommene Karte die Folge vervollstaendigt, spiele sie aus
+        // Falls aufgenommene Karte die Folge vervollständigt, spiele sie aus
         longestSequence = extractSequence(hand, sequenceLength);
         if (longestSequence.size() == sequenceLength) {
             phase.add(longestSequence);
@@ -185,61 +187,61 @@ public class Bot extends Player {
             tryToDock();
             hand = this.getHand();
         }
-        // sonst Karte abwerfen
+        // Sonst Karte abwerfen
         else {
             hand = this.getHand();
             // "Brauchbare" Karten aussortieren
-            for (Card card: longestSequence) {
+            for (Card card : longestSequence) {
                 hand.remove(card);
             }
         }
         discard(hand);
-        hand = this.getHand();
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phasen mit Karten einer Farbe durch
-     * @param hand Die Handkarten des Bots
+     * Führt einen Zug angepasst auf Phasen mit Karten einer Farbe durch
+     *
+     * @param hand       Die Handkarten des Bots
      * @param colorCount Die geforderte Anzahl der Karten einer Farbe
      */
     private void doTurnSameColor(List<Card> hand, int colorCount) {
 
-        // ermittle die meisten Karten einer Farbe auf der Hand
+        // Ermittle die meisten Karten einer Farbe auf der Hand
         List<Card> mostCardsOfSameColor;
 
         List<List<Card>> phase = new ArrayList<>();
 
         mostCardsOfSameColor = extractColor(hand, colorCount);
 
-        // falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
+        // Falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
         gameRoom.drawCard(username, mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color());
 
         // Handkarten aktualisieren
         hand = this.getHand();
         mostCardsOfSameColor = extractColor(hand, colorCount);
 
-        // falls passende Karte gezogen, Phase ausspielen
+        // Falls passende Karte gezogen, Phase ausspielen
         if (mostCardsOfSameColor.size() == colorCount) {
             phase.add(mostCardsOfSameColor);
             gameRoom.playPhase(username, phase);
             tryToDock();
             hand = this.getHand();
         }
-        // sonst Karte abwerfen
+        // Sonst Karte abwerfen
         else {
             hand = this.getHand();
             // "Brauchbare" Karten aussortieren
-            for (Card card: mostCardsOfSameColor) {
+            for (Card card : mostCardsOfSameColor) {
                 hand.remove(card);
             }
         }
         discard(hand);
-        hand = this.getHand();
     }
 
     /**
-     * Fuehrt einen Zug angepasst auf Phasen mit zwei Viellingen durch (1, 9, 10)
-     * @param hand Die Handkarten des Bots
+     * Führt einen Zug angepasst auf Phasen mit zwei Viellingen durch (1, 9, 10)
+     *
+     * @param hand      Die Handkarten des Bots
      * @param multiple1 Die geforderte Anzahl des ersten Viellings
      * @param multiple2 Die geforderte Anzahl des zweiten Viellings
      */
@@ -253,7 +255,7 @@ public class Bot extends Player {
         // Viellinge finden
         bigMultiple = extractMultiple(hand, multiple1);
 
-        for (Card card: bigMultiple) {
+        for (Card card : bigMultiple) {
             hand.remove(card);
         }
 
@@ -269,7 +271,7 @@ public class Bot extends Player {
         // Viellinge finden
         bigMultiple = extractMultiple(hand, multiple1);
 
-        for (Card card: bigMultiple) {
+        for (Card card : bigMultiple) {
             hand.remove(card);
         }
 
@@ -286,21 +288,21 @@ public class Bot extends Player {
         // "Brauchbare" Karten aussortieren
         else {
             hand = this.getHand();
-            for (Card card: bigMultiple) {
+            for (Card card : bigMultiple) {
                 hand.remove(card);
             }
-            for (Card card: smallMultiple) {
+            for (Card card : smallMultiple) {
                 hand.remove(card);
             }
         }
         discard(hand);
-        hand = this.getHand();
     }
 
     /**
      * Extrahiert den groessten Vielling aus einer Liste von Karten
+     *
      * @param cards Die Liste an Karten
-     * @param max maximale Anzahl Karten des gesuchten Viellings
+     * @param max   maximale Anzahl Karten des gesuchten Viellings
      * @return den extrahierten Vielling
      */
     private List<Card> extractMultiple(List<Card> cards, int max) {
@@ -331,9 +333,10 @@ public class Bot extends Player {
     }
 
     /**
-     * Extrahiert die laengste Folge aus einer Liste von Karten
+     * Extrahiert die längste Folge aus einer Liste von Karten
+     *
      * @param cards Die Liste an Karten
-     * @param max maximale Anzahl Karten der gesuchten Folge
+     * @param max   maximale Anzahl Karten der gesuchten Folge
      * @return die extrahierte Folge
      */
     private List<Card> extractSequence(List<Card> cards, int max) {
@@ -360,18 +363,30 @@ public class Bot extends Player {
                     sequence.add(cards.get(j));
                 } else if (x > 0) {
                     switch (j) {
-                        case 1: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ONE));
-                        case 2: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWO));
-                        case 3: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.THREE));
-                        case 4: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FOUR));
-                        case 5: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FIVE));
-                        case 6: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SIX));
-                        case 7: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SEVEN));
-                        case 8: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.EIGHT));
-                        case 9: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.NINE));
-                        case 10: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TEN));
-                        case 11: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ELEVEN));
-                        case 12: sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWELVE));
+                        case 1:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ONE));
+                        case 2:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWO));
+                        case 3:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.THREE));
+                        case 4:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FOUR));
+                        case 5:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FIVE));
+                        case 6:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SIX));
+                        case 7:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SEVEN));
+                        case 8:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.EIGHT));
+                        case 9:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.NINE));
+                        case 10:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TEN));
+                        case 11:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ELEVEN));
+                        case 12:
+                            sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWELVE));
                     }
                     x--;
                 } else {
@@ -392,8 +407,9 @@ public class Bot extends Player {
 
     /**
      * Extrahiert die meisten Karten einer Farbe (inklusive Joker)
+     *
      * @param cards Die Liste an Karten
-     * @param max maximale Anzahl Karten der selben Farbe
+     * @param max   maximale Anzahl Karten derselben Farbe
      * @return Eine Liste mit den meisten Karten einer Farbe (inklusive Joker)
      */
     private List<Card> extractColor(List<Card> cards, int max) {
@@ -424,10 +440,11 @@ public class Bot extends Player {
     }
 
     /**
-     * Wirft die Karte ab und waehlt ggf. einen Spieler aus, falls es sich um eine "Aussetzen"-Karte handelt
+     * Wirft die Karte ab und wählt ggf. einen Spieler aus, falls es sich um eine "Aussetzen"-Karte handelt.
      * Versucht, Joker nicht abzuwerfen
      * Default: Erste Karte (mit Index 0)
-     * @param cards Liste an Karten, die fuer das Abwerfen infrage kommen
+     *
+     * @param cards Liste an Karten, die für das Abwerfen infrage kommen
      */
     private void discard(List<Card> cards) {
         List<Player> players = gameRoom.getPlayers();
@@ -441,7 +458,7 @@ public class Bot extends Player {
                         return;
                     }
                 }
-                // sonst waehle zufaelligen Spieler als Ziel aus
+                // sonst wähle zufälligen Spieler als Ziel aus
                 while (true) {
                     int random = (int) (Math.random() * players.size());
                     if (!players.get(random).username.equals(this.username)) {
@@ -449,8 +466,7 @@ public class Bot extends Player {
                         return;
                     }
                 }
-            }
-            else if (cards.get(i).type() == CardType.NUMBER_CARD){
+            } else if (cards.get(i).type() == CardType.NUMBER_CARD) {
                 gameRoom.discardCard(username, cards.get(i), null);
                 return;
             }
@@ -458,8 +474,8 @@ public class Bot extends Player {
     }
 
     /**
-     * Versucht, verbliebene Handkarten an bereits ausgelegte Phasen anzulegen
-     * Laueft ggf. solange, bis nur noch eine Karte auf der Hand verbleibt
+     * Versucht, verbliebene Handkarten an bereits ausgelegte Phasen anzulegen.
+     * Läuft ggf. solange, bis nur noch eine Karte auf der Hand verbleibt
      */
     private void tryToDock() {
         List<Card> hand = this.getHand();
@@ -470,18 +486,15 @@ public class Bot extends Player {
                 break;
             }
 
-            // versuchen, an die Phasen aller Spieler anzulegen
+            // Versuchen, an die Phasen aller Spieler anzulegen
             for (Player p : gameRoom.getPlayers()) {
                 if (gameRoom.dockCard(username, c, p.username, true, true).isSuccess()) {
                     break;
-                }
-                else if (gameRoom.dockCard(username, c, p.username, true, false).isSuccess()) {
+                } else if (gameRoom.dockCard(username, c, p.username, true, false).isSuccess()) {
                     break;
-                }
-                else if (gameRoom.dockCard(username, c, p.username, false, true).isSuccess()) {
+                } else if (gameRoom.dockCard(username, c, p.username, false, true).isSuccess()) {
                     break;
-                }
-                else if (gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
+                } else if (gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
                     break;
                 }
             }
