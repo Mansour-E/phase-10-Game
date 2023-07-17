@@ -448,6 +448,7 @@ public class ServerGameRoom {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.username.equals(player.username)) {
                 opponents.add(new StatePlayer(
+                        gameRoomPlayer.username,
                         gameRoomPlayer.getHand().size(),
                         convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
