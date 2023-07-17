@@ -2,36 +2,44 @@ package de.sep.gruppe04.phase10client.game_room;
 
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
+import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
-import de.sep.gruppe04.phase10shared.objects.GameState;
-import de.sep.gruppe04.phase10shared.objects.Message;
-import de.sep.gruppe04.phase10shared.objects.Turn;
+import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.Effect;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 
+import java.rmi.RemoteException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
-    static IGameRoom gameRoomStub = null;
+
     @FXML
     public Label lobbyLabel;
     @FXML
     public TextArea chatArea;
+    @FXML
+    public TextField messageField;
     @FXML
     public Label ownNameLabel;
 
@@ -115,14 +123,17 @@ public class GameRoomController {
     public ImageView discardPileToImage;
 
     public Button discardPileDraw;
-
-    //TextField
-
-    @FXML
-    public TextField messageField;
+    public Label namePlayer1;
+    public Label namePlayer2;
+    public Label namePlayer3;
+    public Label namePlayer4;
+    public Label namePlayer5;
 
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
+
+    static IGameRoom gameRoomStub = null;
+
 
     public void initImageViewCardLists() {
         List<ImageView> imageViewCardList = new ArrayList<>();
@@ -146,6 +157,46 @@ public class GameRoomController {
     protected void initialize() {
         //Erstelle Liste mit allen Handkarten
         initImageViewCardLists();
+        //Erstelle Liste mit Spielern
+        List<Label> namePlayerList = new ArrayList<>();
+
+        namePlayerList.add(namePlayer1);
+        namePlayerList.add(namePlayer2);
+        namePlayerList.add(namePlayer3);
+        namePlayerList.add(namePlayer4);
+        namePlayerList.add(namePlayer5);
+
+        //ActionHandler Buttons
+        drawPileDraw.setOnAction(e -> drawCardPressed(true));
+        discardPileDraw.setOnAction(e -> drawCardPressed(false));
+
+        player1Phase1DockUp.setOnAction(e -> dockCard(1, true, true));
+        player1Phase1DockDown.setOnAction(e -> dockCard(1, false, true));
+        player1Phase2DockUp.setOnAction(e -> dockCard(1, true, false));
+        player1Phase2DockDown.setOnAction(e -> dockCard(1, false, false));
+
+        player2Phase1DockUp.setOnAction(e -> dockCard(2, true, true));
+        player2Phase1DockDown.setOnAction(e -> dockCard(2, false, true));
+        player2Phase2DockUp.setOnAction(e -> dockCard(2, true, false));
+        player2Phase2DockDown.setOnAction(e -> dockCard(2, false, false));
+
+        player3Phase1DockUp.setOnAction(e -> dockCard(3, true, true));
+        player3Phase1DockDown.setOnAction(e -> dockCard(3, false, true));
+        player3Phase2DockUp.setOnAction(e -> dockCard(3, true, false));
+        player3Phase2DockDown.setOnAction(e -> dockCard(3, false, false));
+
+        player4Phase1DockUp.setOnAction(e -> dockCard(4, true, true));
+        player4Phase1DockDown.setOnAction(e -> dockCard(4, false, true));
+        player4Phase2DockUp.setOnAction(e -> dockCard(4, true, false));
+        player4Phase2DockDown.setOnAction(e -> dockCard(4, false, false));
+
+        player5Phase1DockUp.setOnAction(e -> dockCard(5, true, true));
+        player5Phase1DockDown.setOnAction(e ->dockCard(5, false, true));
+        player5Phase2DockUp.setOnAction(e -> dockCard(5, true, false));
+        player5Phase2DockDown.setOnAction(e ->dockCard(5, false, false));
+
+
+
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
@@ -162,6 +213,29 @@ public class GameRoomController {
         } else {
             logger.log(Level.WARNING, "Client(GameRoom): Stub konnte nicht geladen werden");
         }
+
+        List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
+
+        for (int i = 0; i < nameListPlayer.size(); i++) {
+            namePlayerList.get(i).setText((nameListPlayer.get(i).username()));
+            System.out.println(nameListPlayer.get(i));
+        }
+
+        // Listener für Enter-Taste im Text-Eingabe-Feld
+        messageField.setOnKeyPressed(keyEvent -> {
+            if (keyEvent.getCode().equals(KeyCode.ENTER)) {
+                String timestamp = new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
+
+                try {
+                    gameRoomStub.sendMessage(new Message(App.getCurrentLobby().host, messageField.getText(), timestamp, App.getCurrentUser()));
+
+                    messageField.setText("");
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
+                }
+            }
+        });
     }
 
     /**
@@ -227,5 +301,52 @@ public class GameRoomController {
 
     private void updateOwnTurn() {
         // TODO: eigene Karten oder Zieh-Stapel aktivieren
+    }
+
+    //alle Buttons
+
+    /**
+     * Methode zum Ziehen einer Karte
+     *
+     * @param bool gibt an ob vom Zieh oder Ablagestapel
+     */
+    @FXML
+    protected void drawCardPressed(boolean bool){
+        try {
+            Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
+
+            if (!drawCardPressedResult.isSuccess()) {
+                logger.log(Level.WARNING, drawCardPressedResult.getError());
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
+    }
+
+    /**
+     * methode zum Andocken einer Karte an eine Phase
+     * @param player  Playernummer als int
+     * @param height oben oder unten anlegen
+     * @param phase phase 0 oder 1
+     */
+    @FXML
+    protected void dockCard(int player, boolean height, boolean phase){
+
+        List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
+
+        String name = nameListPlayer.get(player).username();
+
+        try {
+            Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), "QueenOfHearts", name, phase, height);
+
+            if (!dockCardResult.isSuccess()) {
+                logger.log(Level.WARNING, dockCardResult.getError());
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
+
     }
 }
