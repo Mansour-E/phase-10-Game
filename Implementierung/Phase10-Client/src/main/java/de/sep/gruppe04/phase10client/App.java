@@ -7,8 +7,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.JavaFXBuilderFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -102,6 +104,13 @@ public class App extends Application {
 
         boolean fullscreen = prefs.getBoolean("phase10_fullscreen", false);
         stage.setFullScreen(fullscreen);
+
+        stage.setTitle("Phase 10");
+
+        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+        File image = new File(imageFolder, "icon.png");
+
+        stage.getIcons().add(new Image(image.getPath()));
 
         stage.show();
     }
