@@ -8,6 +8,7 @@ import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.GameState;
 import de.sep.gruppe04.phase10shared.objects.Message;
+import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Turn;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
@@ -19,9 +20,13 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.effect.Effect;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 
+import java.rmi.RemoteException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -33,6 +38,8 @@ public class GameRoomController {
     public Label lobbyLabel;
     @FXML
     public TextArea chatArea;
+    @FXML
+    public TextField messageField;
     @FXML
     public Label ownNameLabel;
 
@@ -117,11 +124,6 @@ public class GameRoomController {
 
     public Button discardPileDraw;
 
-    //TextField
-
-    @FXML
-    public TextField messageField;
-
 
     Turn ownTurn = Turn.WAIT_FOR_TURN;
 
@@ -150,6 +152,9 @@ public class GameRoomController {
     protected void initialize() {
         //Erstelle Liste mit allen Handkarten
         initImageViewCardLists();
+        //setze UserData fuer Buttons
+        drawPileDraw.setUserData(true);
+        discardPileDraw.setUserData(false);
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
@@ -166,6 +171,22 @@ public class GameRoomController {
         } else {
             logger.log(Level.WARNING, "Client(GameRoom): Stub konnte nicht geladen werden");
         }
+
+        // Listener für Enter-Taste im Text-Eingabe-Feld
+        messageField.setOnKeyPressed(keyEvent -> {
+            if (keyEvent.getCode().equals(KeyCode.ENTER)) {
+                String timestamp = new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
+
+                try {
+                    gameRoomStub.sendMessage(new Message(App.getCurrentLobby().host, messageField.getText(), timestamp, App.getCurrentUser()));
+
+                    messageField.setText("");
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
+                }
+            }
+        });
     }
 
     /**
@@ -232,6 +253,51 @@ public class GameRoomController {
     private void updateOwnTurn() {
         // TODO: eigene Karten oder Zieh-Stapel aktivieren
     }
+
+    //alle Buttons
+
+    /**
+     * Button zum Ziehen vom DrawPile
+     */
+    @FXML
+    protected void drawCardPressed(){
+
+        try {
+            Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), true);
+
+            if (!drawCardPressedResult.isSuccess()) {
+                logger.log(Level.WARNING, drawCardPressedResult.getError());
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
+    }
+
+    /**
+     * Button zum Ziehen vom DiscardPile
+     */
+    @FXML
+    protected void drawCardPressedDiscard(){
+
+
+        try {
+            Result<Integer> drawCardPressedDiscard = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), false);
+
+            if (!drawCardPressedDiscard.isSuccess()) {
+                logger.log(Level.WARNING, drawCardPressedDiscard.getError());
+            }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
+    }
+
+    /**
+     * Button zum Anlegen an Phase
+     */
+
+
 
 
 }
