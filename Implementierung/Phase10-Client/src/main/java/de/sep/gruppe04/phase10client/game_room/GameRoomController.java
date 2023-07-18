@@ -578,8 +578,8 @@ public class GameRoomController {
         }
     }
 
-    public void changePhaseCards ( int numberPlayer, File phase1First, File phase1Second, File phase2first, File
-    phase2Second, String phase1, String phase2){
+    public void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File
+            phase2Second, String phase1, String phase2) {
         switch (numberPlayer) { // fuege Karten an geeigneter Stelle ein
             case 0 -> {
                 labelPlayer1Phase1.setText(phase1);
@@ -624,7 +624,7 @@ public class GameRoomController {
         }
     }
 
-    public List<String> translateCurrentPhase (Phase currentPhase){
+    public List<String> translateCurrentPhase(Phase currentPhase) {
         List<String> phasen = new ArrayList<>();
         switch (currentPhase) {
             case ONE -> {
@@ -678,7 +678,7 @@ public class GameRoomController {
      * @param host Der Host des GameRooms
      */
     @ExcludeFromCoverage
-    public void gameOver (String host){
+    public void gameOver(String host) {
         Platform.runLater(() -> {
             if (host.equals(App.getCurrentLobby().host) && currentState != null) {
                 List<PlayerGameStats> playerStats = new ArrayList<>();
@@ -704,7 +704,7 @@ public class GameRoomController {
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
     @ExcludeFromCoverage
-    public void messageReceived (Message message){
+    public void messageReceived(Message message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
                 logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
@@ -720,7 +720,7 @@ public class GameRoomController {
      * @param bool gibt an, ob vom Zieh oder Ablagestapel
      */
     @FXML
-    protected void drawCardPressed ( boolean bool){
+    protected void drawCardPressed(boolean bool) {
         try {
             Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
 
@@ -741,7 +741,7 @@ public class GameRoomController {
      * @param phase  phase 0 oder 1
      */
     @FXML
-    protected void dockCard ( int player, boolean height, boolean phase){
+    protected void dockCard(int player, boolean height, boolean phase) {
         if (currentState != null) {
 
             List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
@@ -770,7 +770,7 @@ public class GameRoomController {
      * @param imageView Karte die angeklickt wurde
      */
     @FXML
-    protected void highlight (ImageView imageView){
+    protected void highlight(ImageView imageView) {
         cardClicked = imageViewCardList.indexOf(imageView);
 
         for (ImageView i : imageViewCardList) {
@@ -783,7 +783,7 @@ public class GameRoomController {
     }
 
     @FXML
-    protected void onLeavePressed () {
+    protected void onLeavePressed() {
         try {
             Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
 

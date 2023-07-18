@@ -546,7 +546,7 @@ public class ServerGameRoom {
     private void roundOver() {
         boolean gameOver = false;
 
-        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  "Die Runde ist nun beendet, die Punkte werden addiert", getTimestamp(), "Server")));
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, "Die Runde ist nun beendet, die Punkte werden addiert", getTimestamp(), "Server")));
 
         for (Player gameRoomPlayer : players) {
             List<Card> hand = gameRoomPlayer.getHand();
@@ -568,7 +568,7 @@ public class ServerGameRoom {
                 updateStats(gameRoomPlayer.username);
             }
 
-            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  "Das Spiel wurde beendet", getTimestamp(), "Server")));
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, "Das Spiel wurde beendet", getTimestamp(), "Server")));
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
         } else {
             resetGame();
@@ -606,7 +606,7 @@ public class ServerGameRoom {
                 }
 
                 if (playerToSkip != null) {
-                    Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  userToSkip + " muss seinen nächsten Zug aussetzen", getTimestamp(), "Server")));
+                    Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, userToSkip + " muss seinen nächsten Zug aussetzen", getTimestamp(), "Server")));
                     playerToSkip.updateOwnTurn(Turn.SKIPPED);
                 }
             }
