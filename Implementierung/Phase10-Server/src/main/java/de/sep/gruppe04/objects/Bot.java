@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
 public class Bot extends Player {
     private final boolean isHard;
     private final int botStupidChance;
-    private ServerGameRoom gameRoom;
     private final Random random = new Random();
+    private ServerGameRoom gameRoom;
 
     /**
      * Erstellt einen neuen Bot
@@ -125,7 +125,7 @@ public class Bot extends Player {
         // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand oder in Folge passt, ziehe diese
         gameRoom.drawCard(username,
                 multiple.size() < multipleCount && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()
-                || (sequence.size() < sequenceLength && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())))
+                        || (sequence.size() < sequenceLength && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())))
         );
 
         // Handkarten aktualisieren
@@ -486,9 +486,9 @@ public class Bot extends Player {
             // Versuchen, an die Phasen aller Spieler anzulegen
             for (Player p : gameRoom.getPlayers()) {
                 if (gameRoom.dockCard(username, c, p.username, true, true).isSuccess()
-                || gameRoom.dockCard(username, c, p.username, true, false).isSuccess()
-                || gameRoom.dockCard(username, c, p.username, false, true).isSuccess()
-                || gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
+                        || gameRoom.dockCard(username, c, p.username, true, false).isSuccess()
+                        || gameRoom.dockCard(username, c, p.username, false, true).isSuccess()
+                        || gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
                     break;
                 }
             }

@@ -186,25 +186,25 @@ public class GameRoomController {
 
     //Player Phases
     @FXML
-    public Label labelplayer1Phase1;
+    public Label labelPlayer1Phase1;
     @FXML
-    public Label labelplayer1Phase2;
+    public Label labelPlayer1Phase2;
     @FXML
-    public Label labelplayer2Phase1;
+    public Label labelPlayer2Phase1;
     @FXML
-    public Label labelplayer2Phase2;
+    public Label labelPlayer2Phase2;
     @FXML
-    public Label labelplayer3Phase1;
+    public Label labelPlayer3Phase1;
     @FXML
-    public Label labelplayer3Phase2;
+    public Label labelPlayer3Phase2;
     @FXML
-    public Label labelplayer4Phase1;
+    public Label labelPlayer4Phase1;
     @FXML
-    public Label labelplayer4Phase2;
+    public Label labelPlayer4Phase2;
     @FXML
-    public Label labelplayer5Phase1;
+    public Label labelPlayer5Phase1;
     @FXML
-    public Label labelplayer5Phase2;
+    public Label labelPlayer5Phase2;
 
     //user objects
     @FXML
@@ -461,12 +461,11 @@ public class GameRoomController {
                 File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(-1));
 
 
-
                 ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                 ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
 
             }
-            if(!currentState.ownPhase().get(0).isEmpty()){
+            if (!currentState.ownPhase().get(0).isEmpty()) {
                 File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
                 File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(-1));
 
@@ -477,14 +476,8 @@ public class GameRoomController {
     }
 
     public List<String> translateCurrentPhase(Phase currentPhase) {
-
-
         List<String> phasen = new ArrayList<>();
-        if (currentPhase.equals(null)) {
-            phasen.add("");
-            phasen.add("");
-        } else if (currentPhase == Phase.ONE) {
-
+        if (currentPhase == Phase.ONE) {
             phasen.add("3ling");
             phasen.add("3ling");
 
