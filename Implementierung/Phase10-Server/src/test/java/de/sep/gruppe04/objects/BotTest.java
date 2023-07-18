@@ -57,7 +57,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -92,7 +92,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -164,7 +164,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.THREE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -249,7 +249,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -292,7 +292,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -313,7 +313,8 @@ class BotTest {
 
         List<Card> testHand = new ArrayList<>();
 
-        testHand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
+        //testHand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
+        testHand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
 
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.THREE));
@@ -355,7 +356,8 @@ class BotTest {
         when(testServer.playPhase(eq(testBot.username), any())).then(invocationOnMock -> {
             testHand.clear();
             testHand.add(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.EIGHT));
-            testHand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
+            //testHand.add(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
+            testHand.add(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
             testBot.updateHand(testHand);
             testBot.updatePhase(testPhase);
             return new Result<>(0);
@@ -366,6 +368,11 @@ class BotTest {
         when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE), testBot.username, false, true)).thenReturn(new Result<>(""));
         when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE), testBot.username, false, false)).thenReturn(new Result<>(""));
 
+        when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE), testBot.username, true, true)).thenReturn(new Result<>(""));
+        when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE), testBot.username, true, false)).thenReturn(new Result<>(""));
+        when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE), testBot.username, false, true)).thenReturn(new Result<>(""));
+        when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE), testBot.username, false, false)).thenReturn(new Result<>(""));
+
         when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.EIGHT), testBot.username, true, true)).thenReturn(new Result<>(""));
         when(testServer.dockCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.EIGHT), testBot.username, true, false)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.EIGHT));
@@ -375,8 +382,14 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
+            testBot.updateHand(testHand);
+            return new Result<>(0);
+        });
+
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE),null)).then(invocationOnMock -> {
+            testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
         });
@@ -419,7 +432,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.TWELVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -463,7 +476,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.SKIP, null, null),"testOpponent")).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.SKIP, null, null), "testOpponent")).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.SKIP, null, null));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -515,7 +528,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -607,13 +620,13 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.THREE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.THREE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.THREE));
             testBot.updateHand(testHand);
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.NINE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.NINE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.NINE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -656,7 +669,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.SKIP, null, null),"testOpponent")).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.SKIP, null, null), "testOpponent")).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.SKIP, null, null));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -711,7 +724,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.PURPLE, CardNumber.FIVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
@@ -802,7 +815,7 @@ class BotTest {
         });
 
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.YELLOW, CardNumber.TWELVE));
             testBot.updateHand(testHand);
             return new Result<>(0);

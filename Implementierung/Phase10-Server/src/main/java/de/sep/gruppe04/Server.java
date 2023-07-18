@@ -211,6 +211,13 @@ public class Server {
     public static void createGameRoomFromLobby(Lobby lobby) {
         String methodSource = "Server - createGameRoomFromLobby";
 
+        for (ServerGameRoom gameRoom : gameRooms) {
+            if (gameRoom.host.equals(lobby.host)) {
+                gameRooms.remove(gameRoom);
+                break;
+            }
+        }
+
         ServerGameRoom gameRoom = new ServerGameRoom(lobby.host, convertLobbyPlayersToGameRoomPlayers(lobby.getPlayer()));
 
         gameRooms.add(gameRoom);

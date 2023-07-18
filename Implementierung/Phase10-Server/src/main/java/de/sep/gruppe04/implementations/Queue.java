@@ -29,9 +29,6 @@ public class Queue implements IQueue {
 
         if (message.queueMessageType() == QueueMessageType.GAME_ROOM && message.subType() == GameRoomListenerType.GAME_STATE_CHANGED) {
             // Hier erhält jeder Spieler eine persönliche Nachricht, sodass jeder Spieler nur seine eigenen Handkarten erhält
-
-            System.out.println(message.data());
-
             for (String user : queueData.keySet()) {
                 GameState state = (GameState) message.data();
 

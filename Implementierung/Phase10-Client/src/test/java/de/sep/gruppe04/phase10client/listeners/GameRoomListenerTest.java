@@ -17,9 +17,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 class GameRoomListenerTest {
+    static GameRoomController testController;
     private static Message testMessage;
     private static GameState testState;
-    static GameRoomController testController;
 
     @BeforeAll
     public static void setup() {
