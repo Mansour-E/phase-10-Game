@@ -2,10 +2,8 @@ package de.sep.gruppe04.objects;
 
 import de.sep.gruppe04.phase10shared.objects.Phase;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.*;
+
 /**
  * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10
  * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf der aktuellen Spielzustands treffen
@@ -346,7 +344,10 @@ public class Bot extends Player {
         cards.removeIf(c -> c.type().equals(CardType.SKIP));
 
         // gleiche Zahlen entfernen, dann sortieren
-        cards.stream().collect(Collectors.toMap(Card::number, p -> p, (p, q) -> p)).values();
+        HashSet<CardNumber> seen = new HashSet<>();
+        cards.removeIf(e -> !seen.add(e.number()));
+
+
         cards.sort(Comparator.comparingInt(a -> a.number().getValue()));
 
 
