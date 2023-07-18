@@ -25,7 +25,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
 import java.io.File;
-import java.lang.reflect.Array;
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -340,7 +339,6 @@ public class GameRoomController {
         normal.setBrightness(0);
 
 
-
         //PhaseButtons
         reset.setOnAction(e -> highlightType = 0);
         reset.setOnAction(e -> resetPhase());
@@ -616,8 +614,8 @@ public class GameRoomController {
                 ownPhase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
             }
         }
-        for (StatePlayer opponent: opponentList
-             ) {
+        for (StatePlayer opponent : opponentList
+        ) {
             List<List<String>> currentPhase = opponent.phase();
 
             String phase1 = translateCurrentPhase(opponent.currentPhase()).get(0);
@@ -628,22 +626,22 @@ public class GameRoomController {
             File phase2Second = new File(imageFolder, "back.png");
 
             if (!currentPhase.get(0).isEmpty()) {
-                 phase1First = new File(imageFolder, currentPhase.get(0).get(0));
-                 phase1Second = new File(imageFolder, currentPhase.get(0).get(currentPhase.get(0).size() - 1));
+                phase1First = new File(imageFolder, currentPhase.get(0).get(0));
+                phase1Second = new File(imageFolder, currentPhase.get(0).get(currentPhase.get(0).size() - 1));
             }
             if (!currentPhase.get(1).isEmpty()) {
-                 phase2first = new File(imageFolder, currentPhase.get(1).get(0));
-                 phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(0).size() - 1));
+                phase2first = new File(imageFolder, currentPhase.get(1).get(0));
+                phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(0).size() - 1));
             }
             int playerNumber = -1;
             for (int i = 0; i < playerList.size(); i++) {
-                if(opponent.username().equals(playerList.get(i))){
+                if (opponent.username().equals(playerList.get(i))) {
                     playerNumber = i;
                     break;
                 }
             }
 
-                changePhaseCards(playerNumber, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
+            changePhaseCards(playerNumber, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
 
         }
     }
@@ -881,21 +879,22 @@ public class GameRoomController {
                 }
             }
 
-                case 2 -> {
-                    if (imageView.getEffect() != null || imageView.getEffect() == normal) {
-                        phase2List.add(currentState.ownHand().get(cardNumber));
-                    }
+            case 2 -> {
+                if (imageView.getEffect() != null || imageView.getEffect() == normal) {
+                    phase2List.add(currentState.ownHand().get(cardNumber));
                 }
             }
         }
+    }
 
-    protected List<List<String>> buildPhaseList(){
+    protected List<List<String>> buildPhaseList() {
         List<List<String>> combinedPhase = new ArrayList<>();
         combinedPhase.add(phase1List);
         combinedPhase.add(phase2List);
 
         return combinedPhase;
     }
+
     @FXML
     protected void onLeavePressed() {
         try {
