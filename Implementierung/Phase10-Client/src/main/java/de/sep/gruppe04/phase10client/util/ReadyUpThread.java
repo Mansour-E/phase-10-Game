@@ -8,7 +8,7 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class ReadyUpThread implements Runnable{
+public class ReadyUpThread implements Runnable {
     private static final Logger logger = Logger.getLogger("ReadyUpThread");
 
     private static IGameRoom gameRoomStub;

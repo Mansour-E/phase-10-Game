@@ -336,12 +336,17 @@ public class GameRoomController {
         player5Phase2DockUp.setOnAction(e -> dockCard(5, true, false));
         player5Phase2DockDown.setOnAction(e -> dockCard(5, false, false));
 
-
         // Titel-Text setzen
         lobbyLabel.setText("Spielraum von " + App.getCurrentLobby().host);
 
         // Name setzten
         ownNameLabel.setText(App.getCurrentUser());
+
+        for (int i = 0; i < 5; i++) {
+            for (Node node : playerGrids.get(i).getChildren()) {
+                node.setVisible(false);
+            }
+        }
 
         QueueController.updateQueueType(QueueMessageType.GAME_ROOM);
         GameRoomListener.setController(this);
@@ -425,7 +430,6 @@ public class GameRoomController {
             List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
 
             for (int i = 0; i < playerList.size(); i++) {
-
                 if (Objects.equals(playerList.get(i).username(), ownName)) {
                     playerList.remove(i);
                     break;
@@ -541,7 +545,6 @@ public class GameRoomController {
                 }
             } else {
                 for (StatePlayer opponent : currentState.opponents()) {
-                    System.out.println(currentState.opponents());
                     Phase currentPhase = opponent.currentPhase(); // opponents phase
                     String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
                     String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
@@ -575,7 +578,7 @@ public class GameRoomController {
 
     public void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File
             phase2Second, String phase1, String phase2) {
-        switch (numberPlayer) { // fuege Karten an geeigneter Stelle ein
+        switch (numberPlayer) { // füge Karten an geeigneter Stelle ein
             case 0 -> {
                 labelPlayer1Phase1.setText(phase1);
                 labelPlayer1Phase2.setText(phase2);

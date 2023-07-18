@@ -329,8 +329,6 @@ public class ServerGameRoom {
         discardPile = new LinkedList<>(Collections.singletonList(drawPile.pop()));
 
         nextPlayer();
-
-        sendNewGameState();
     }
 
     /**
@@ -526,6 +524,8 @@ public class ServerGameRoom {
             Player p = players.get(currentPlayer);
 
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, p.username + " ist nun an der Reihe", getTimestamp(), "Server")));
+
+            sendNewGameState();
 
             if (p instanceof Bot bot) {
                 bot.doTurn();

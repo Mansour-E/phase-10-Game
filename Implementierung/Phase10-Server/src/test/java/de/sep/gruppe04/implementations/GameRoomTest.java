@@ -6,7 +6,6 @@ import de.sep.gruppe04.objects.ServerGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
