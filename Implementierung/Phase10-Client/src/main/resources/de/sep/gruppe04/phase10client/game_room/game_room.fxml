@@ -560,15 +560,13 @@
                         <RowConstraints maxHeight="119.0" minHeight="10.0" prefHeight="79.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Button fx:id="discardPileDraw" alignment="CENTER" minWidth="36.0" mnemonicParsing="false"
-                                prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER"
-                                GridPane.halignment="CENTER" GridPane.rowIndex="1" GridPane.valignment="CENTER"/>
-                        <ImageView fx:id="discardPileToImage" fitHeight="139.0" fitWidth="79.0" pickOnBounds="true"
-                                   preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+                        <Button fx:id="discardPileDraw" alignment="CENTER" minWidth="36.0" mnemonicParsing="false" prefHeight="24.0" prefWidth="85.0" text="Ziehen" textAlignment="CENTER" GridPane.halignment="RIGHT" GridPane.rowIndex="1" GridPane.valignment="CENTER" />
+                        <ImageView fx:id="discardPileToImage" fitHeight="139.0" fitWidth="79.0" pickOnBounds="true" preserveRatio="true" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
                             <image>
                                 <Image url="@../../../../../images/back.png"/>
                             </image>
                         </ImageView>
+                  <Button fx:id="discardCard" mnemonicParsing="false" text="Ablegen" GridPane.rowIndex="1" />
                     </children>
                 </GridPane>
             </children>
@@ -585,42 +583,37 @@
             </rowConstraints>
             <children>
                 <HBox fx:id="hostPhase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
-                    <children>
-                        <ImageView fx:id="ownPhase1LeftImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true" scaleX="0.75" scaleY="0.75">
-                            <image>
-                                <Image url="@../../../../../images/back.png"/>
-                            </image>
-                        </ImageView>
-                        <Label fx:id="ownPhase1" alignment="CENTER" contentDisplay="CENTER" prefHeight="30.0"
-                               prefWidth="107.0" text=" Phase1"/>
-                        <ImageView fx:id="ownPhase1RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true" scaleX="0.75" scaleY="0.75">
-                            <image>
-                                <Image url="@../../../../../images/back.png"/>
-                            </image>
-                        </ImageView>
-                    </children>
-                </HBox>
-                <HBox fx:id="hostPhase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0"
-                      GridPane.columnIndex="2">
-                    <children>
-                        <ImageView fx:id="ownPhase2LeftImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true">
-                            <image>
-                                <Image url="@../../../../../images/back.png"/>
-                            </image>
-                        </ImageView>
-                        <Label fx:id="ownPhase2" alignment="CENTER" contentDisplay="CENTER" text="Phase2"/>
-                        <ImageView fx:id="ownPhase2RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true">
-                            <image>
-                                <Image url="@../../../../../images/back.png"/>
-                            </image>
-                        </ImageView>
-                    </children>
-                </HBox>
-                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1"/>
+               <children>
+                  <ImageView fx:id="ownPhase1LeftImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true" preserveRatio="true" scaleX="0.75" scaleY="0.75">
+                     <image>
+                        <Image url="@../../../../../images/back.png" />
+                     </image>
+                  </ImageView>
+                  <Label fx:id="ownPhase1" alignment="CENTER" contentDisplay="CENTER" prefHeight="30.0" prefWidth="107.0" text=" Phase1" />
+                  <ImageView fx:id="ownPhase1RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true" preserveRatio="true" scaleX="0.75" scaleY="0.75">
+                     <image>
+                        <Image url="@../../../../../images/back.png" />
+                     </image>
+                  </ImageView>
+               </children></HBox>
+                <HBox fx:id="hostPhase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="2">
+               <children>
+                  <ImageView fx:id="ownPhase2LeftImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../../../../images/back.png" />
+                     </image>
+                  </ImageView>
+                  <Label fx:id="ownPhase2" alignment="CENTER" contentDisplay="CENTER" text="Phase2" />
+                  <ImageView fx:id="ownPhase2RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../../../../images/back.png" />
+                     </image>
+                  </ImageView>
+               </children></HBox>
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1">
+               <children>
+                  <Button fx:id="playPhase" mnemonicParsing="false" text="Play Phase" />
+               </children></HBox>
             </children>
         </GridPane>
         <VBox alignment="CENTER" GridPane.columnSpan="2">

@@ -41,7 +41,10 @@ public class GameRoomController {
     @FXML
     public Label ownNameLabel;
 
-    // Spieler1
+    @FXML
+    public Button playPhase;
+
+    //Spieler1
     @FXML
     public Button player1Phase1DockUp;
     @FXML
@@ -158,6 +161,8 @@ public class GameRoomController {
     public ImageView discardPileToImage;
     @FXML
     public Button discardPileDraw;
+    @FXML
+    public Button discardCard;
 
     // Label der Namen
     @FXML
@@ -182,7 +187,6 @@ public class GameRoomController {
     public GridPane gridPanePlayer4;
     @FXML
     public GridPane gridPanePlayer5;
-
 
     //Player Phases
     @FXML
@@ -287,6 +291,7 @@ public class GameRoomController {
         //ActionHandler Buttons
         drawPileDraw.setOnAction(e -> drawCardPressed(true));
         discardPileDraw.setOnAction(e -> drawCardPressed(false));
+        discardCard.setOnAction(e -> discardcurrentCard());
 
         player1Phase1DockUp.setOnAction(e -> dockCard(1, true, true));
         player1Phase1DockDown.setOnAction(e -> dockCard(1, false, true));
@@ -359,25 +364,44 @@ public class GameRoomController {
         }
     }
 
-    /**
-     * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
-     *
-     * @param newGameState Der neue Zustand des Spiels
-     */
-    @ExcludeFromCoverage
-    public void stateChanged(GameState newGameState) {
-        Platform.runLater(() -> {
-            if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
-                currentState = newGameState;
+    private void discardcurrentCard() {
 
-                sitDownPlayer();
-                updateHandCards();
-                updateDiscardPile();
-                updateHands();
-                updatePhases();
+        String currentUser = App.getCurrentUser();
+        String card = currentState.ownHand().get(cardClicked);
+        if(currentState.user().equals(currentUser)){
+            try {
+                Result<Integer> dockCardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, "");
+
+                if (!dockCardResult.isSuccess()) {
+                    logger.log(Level.WARNING, dockCardResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
+
+                }
             }
-        });
-    }
+        }
+
+        /**
+         * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
+         *
+         * @param newGameState Der neue Zustand des Spiels
+         */
+        @ExcludeFromCoverage
+        public void stateChanged (GameState newGameState){
+            Platform.runLater(() -> {
+                if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
+                    currentState = newGameState;
+
+                    sitDownPlayer();
+                    updateHandCards();
+                    updateDiscardPile();
+                    updateHands();
+                    updatePhases();
+                }
+            });
+        }
 
     /**
      * Hilfsfunktion: setzt alle Spieler an Tisch und passt Größe der Lobby an
@@ -387,12 +411,13 @@ public class GameRoomController {
             String ownName = App.getCurrentUser();
             List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
 
-            for (int i = 0; i < playerList.size(); i++) {
-                if (playerList.get(i).username().equals(ownName)) {
-                    playerList.remove(i);
-                    break;
+                for (int i = 0; i < playerList.size(); i++) {
+
+                    if (Objects.equals(playerList.get(i).username(), ownName)) {
+                        playerList.remove(i);
+                        break;
+                    }
                 }
-            }
 
             int player = playerList.size();
 
@@ -414,7 +439,7 @@ public class GameRoomController {
     /**
      * Hilfsfunktion: updatet Handkarten
      */
-    public void updateHandCards() {
+    public void updateHandCards () {
         if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -423,13 +448,12 @@ public class GameRoomController {
                 imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
                 imageViewCardList.get(i).setVisible(true);
             }
+
             for (int i = handCards.size(); i < 11; i++) {
                 imageViewCardList.get(i).setVisible(false);
-
+                }
             }
         }
-
-    }
 
     /**
      * Hilfsfunktion: updatet den Ablagestapel
@@ -438,14 +462,14 @@ public class GameRoomController {
         if (currentState != null) {
             String discardPile = currentState.discardPile();
 
-            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+                File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
 
-            if (discardPile != null) {
-                File image = new File(imageFolder, discardPile);
-                discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
+                if (discardPile != null) {
+                    File image = new File(imageFolder, discardPile);
+                    discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
+                }
             }
         }
-    }
 
     /**
      * Hilfsfunktion: updatet Handkarten Mitspieler
@@ -462,14 +486,13 @@ public class GameRoomController {
                     }
                 }
 
+                }
             }
-        }
 
-    }
+        }
 
     public void updatePhases() {
         String ownName = App.getCurrentUser(); // Der Spieler am PC
-
         List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer(); // Liste Spieler Lobby ohne ownName
 
         for (int i = 0; i < playerList.size(); i++) {
@@ -606,72 +629,72 @@ public class GameRoomController {
             phasen.add("Drilling");
         }
 
-        return phasen;
-    }
-
-    /**
-     * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
-     *
-     * @param host Der Host des GameRooms
-     */
-    @ExcludeFromCoverage
-    public void gameOver(String host) {
-        Platform.runLater(() -> {
-            if (host.equals(App.getCurrentLobby().host) && currentState != null) {
-                List<PlayerGameStats> playerStats = new ArrayList<>();
-                playerStats.add(new PlayerGameStats(App.getCurrentUser(), currentState.ownCurrentPhase().getValue(), currentState.ownPoints()));
-
-                for (StatePlayer opponent : currentState.opponents()) {
-                    playerStats.add(new PlayerGameStats(opponent.username(), opponent.currentPhase().getValue(), opponent.points()));
-                }
-
-                App.setPlayerGameStatsList(playerStats);
-                App.setCurrentLobby(null);
-                QueueController.updateQueueType(null);
-                GameRoomListener.setController(null);
-
-                App.switchScene("game_room/after_game.fxml");
-            }
-        });
-    }
-
-    /**
-     * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
-     *
-     * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
-     */
-    @ExcludeFromCoverage
-    public void messageReceived(Message message) {
-        Platform.runLater(() -> {
-            if (message.host().equals(App.getCurrentLobby().host)) {
-                logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
-
-                chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
-            }
-        });
-    }
-
-    /**
-     * Methode zum Ziehen einer Karte
-     *
-     * @param bool gibt an, ob vom Zieh oder Ablagestapel
-     */
-    @FXML
-    protected void drawCardPressed(boolean bool) {
-        try {
-            Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
-
-            if (!drawCardPressedResult.isSuccess()) {
-                logger.log(Level.WARNING, drawCardPressedResult.getError());
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
+            return phasen;
         }
-    }
+
+        /**
+         * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
+         *
+         * @param host Der Host des GameRooms
+         */
+        @ExcludeFromCoverage
+        public void gameOver (String host){
+            Platform.runLater(() -> {
+                if (host.equals(App.getCurrentLobby().host) && currentState != null) {
+                    List<PlayerGameStats> playerStats = new ArrayList<>();
+                    playerStats.add(new PlayerGameStats(App.getCurrentUser(), currentState.ownCurrentPhase().getValue(), currentState.ownPoints()));
+
+                    for (StatePlayer opponent : currentState.opponents()) {
+                        playerStats.add(new PlayerGameStats(opponent.username(), opponent.currentPhase().getValue(), opponent.points()));
+                    }
+
+                    App.setPlayerGameStatsList(playerStats);
+                    App.setCurrentLobby(null);
+                    QueueController.updateQueueType(null);
+                    GameRoomListener.setController(null);
+
+                    App.switchScene("game_room/after_game.fxml");
+                }
+            });
+        }
+
+        /**
+         * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+         *
+         * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
+         */
+        @ExcludeFromCoverage
+        public void messageReceived (Message message){
+            Platform.runLater(() -> {
+                if (message.host().equals(App.getCurrentLobby().host)) {
+                    logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
+
+                    chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+                }
+            });
+        }
+
+        /**
+         * Methode zum Ziehen einer Karte
+         *
+         * @param bool gibt an, ob vom Zieh oder Ablagestapel
+         */
+        @FXML
+        protected void drawCardPressed ( boolean bool){
+            try {
+                Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
+
+                if (!drawCardPressedResult.isSuccess()) {
+                    logger.log(Level.WARNING, drawCardPressedResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
+            }
+        }
 
     /**
-     * methode zum Andocken einer Karte an eine Phase
+     * Methode zum Andocken einer Karte an eine Phase
      *
      * @param player Player-Nummer als int
      * @param height oben oder unten anlegen
@@ -681,25 +704,25 @@ public class GameRoomController {
     protected void dockCard(int player, boolean height, boolean phase) {
         if (currentState != null) {
 
-            List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
+                List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-            String name = nameListPlayer.get(player).username();
+                String name = nameListPlayer.get(player).username();
 
-            String card = currentState.ownHand().get(cardClicked);
+                String card = currentState.ownHand().get(cardClicked);
 
-            try {
-                Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
+                try {
+                    Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
 
-                if (!dockCardResult.isSuccess()) {
-                    logger.log(Level.WARNING, dockCardResult.getError());
+                    if (!dockCardResult.isSuccess()) {
+                        logger.log(Level.WARNING, dockCardResult.getError());
+                    }
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
                 }
-            } catch (RemoteException exception) {
-                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-                exception.printStackTrace();
             }
-        }
 
-    }
+        }
 
     /**
      * Hilfsfunktion highlightet die gerade ausgewählte Karte
@@ -719,24 +742,24 @@ public class GameRoomController {
         }
     }
 
-    @FXML
-    protected void onLeavePressed() {
-        try {
-            Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
+        @FXML
+        protected void onLeavePressed () {
+            try {
+                Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
 
-            if (leaveResult.isSuccess()) {
-                App.setCurrentLobby(null);
+                if (leaveResult.isSuccess()) {
+                    App.setCurrentLobby(null);
 
-                QueueController.updateQueueType(null);
-                GameRoomListener.setController(null);
+                    QueueController.updateQueueType(null);
+                    GameRoomListener.setController(null);
 
-                App.switchScene("main_menu/main_menu.fxml");
-            } else {
-                logger.log(Level.WARNING, leaveResult.getError());
+                    App.switchScene("main_menu/main_menu.fxml");
+                } else {
+                    logger.log(Level.WARNING, leaveResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
             }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
         }
     }
-}
