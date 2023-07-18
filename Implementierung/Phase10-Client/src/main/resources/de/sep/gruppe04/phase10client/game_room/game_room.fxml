@@ -256,17 +256,34 @@
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <HBox fx:id="player4Phase2" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1"
-                              GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer4Phase2" text="Phase2"/>
-                            </children>
-                        </HBox>
-                        <HBox fx:id="player4Phase1" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer4Phase1" text="Phase1"/>
-                            </children>
-                        </HBox>
+                        <HBox fx:id="player4Phase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player4Phase2LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer4Phase2" text="Phase1" />
+                        <ImageView fx:id="player4Phase2RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
+                        <HBox fx:id="player4Phase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player4Phase1LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer4Phase1" text="Phase1" />
+                        <ImageView fx:id="player4Phase1RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
                     </children>
                 </GridPane>
                 <GridPane fx:id="gridPanePlayer2" GridPane.columnIndex="2">
@@ -310,17 +327,34 @@
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <HBox fx:id="player2Phase1" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer2Phase1" text="Phase1"/>
-                            </children>
-                        </HBox>
-                        <HBox fx:id="player2Phase2" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1"
-                              GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer2Phase2" text="Phase2"/>
-                            </children>
-                        </HBox>
+                        <HBox fx:id="player2Phase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player2Phase1LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer2Phase1" text="Phase1" />
+                        <ImageView fx:id="player2Phase1RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
+                        <HBox fx:id="player2Phase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player2Phase2LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer2Phase2" text="Phase1" />
+                        <ImageView fx:id="player2Phase2RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
                     </children>
                 </GridPane>
                 <GridPane fx:id="gridPanePlayer5" GridPane.columnIndex="3" GridPane.rowIndex="1">
@@ -364,17 +398,34 @@
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <HBox fx:id="player5Phase1" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer5Phase1" text="Phase1"/>
-                            </children>
-                        </HBox>
-                        <HBox fx:id="player5Phase2" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1"
-                              GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer5Phase2" text="Phase2"/>
-                            </children>
-                        </HBox>
+                        <HBox fx:id="player5Phase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player5Phase1LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer5Phase1" text="Phase1" />
+                        <ImageView fx:id="player5Phase1RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
+                        <HBox fx:id="player5Phase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player5Phase2LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer5Phase2" text="Phase1" />
+                        <ImageView fx:id="player5Phase2RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
                     </children>
                 </GridPane>
                 <GridPane fx:id="gridPanePlayer3" GridPane.columnIndex="4">
@@ -418,17 +469,34 @@
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <HBox fx:id="player3Phase1" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer3Phase1" text="Phase1"/>
-                            </children>
-                        </HBox>
-                        <HBox fx:id="player3Phase2" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1"
-                              GridPane.rowIndex="1">
-                            <children>
-                                <Label fx:id="labelPlayer3Phase2" text="Phase2"/>
-                            </children>
-                        </HBox>
+                        <HBox fx:id="player3Phase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player3Phase3LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer3Phase1" text="Phase1" />
+                        <ImageView fx:id="player3Phase1RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
+                        <HBox fx:id="player3Phase2" alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                     <children>
+                        <ImageView fx:id="player3Phase2LeftImageView" fitHeight="65.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                        <Label fx:id="labelplayer3Phase2" text="Phase1" />
+                        <ImageView fx:id="player3Phase2RightImageView" fitHeight="65.0" fitWidth="40.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../../../../images/back.png" />
+                           </image>
+                        </ImageView>
+                     </children></HBox>
                     </children>
                 </GridPane>
                 <GridPane GridPane.rowIndex="1">
