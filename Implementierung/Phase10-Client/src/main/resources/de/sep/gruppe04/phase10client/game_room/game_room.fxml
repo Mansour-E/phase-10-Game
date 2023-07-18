@@ -195,7 +195,7 @@
                   <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                      <children>
                               <Label fx:id="player1HandCards" text="Handkarten:" />
-                        <Label fx:id="player1Ponits" text="points" />
+                        <Label fx:id="player1Points" text="points" />
                      </children>
                   </VBox>
                     </children>

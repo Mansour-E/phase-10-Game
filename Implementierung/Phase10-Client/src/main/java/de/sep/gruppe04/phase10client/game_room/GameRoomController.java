@@ -17,6 +17,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
@@ -24,6 +25,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
 import java.io.File;
+import java.lang.reflect.Array;
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -41,9 +43,18 @@ public class GameRoomController {
     public TextField messageField;
     @FXML
     public Label ownNameLabel;
-
+    //Buttons fuer Phasenspiel
     @FXML
     public Button playPhase;
+
+    @FXML
+    public Button reset;
+
+    @FXML
+    public Button activatePhase1;
+
+    @FXML
+    public Button activatePhase2;
 
     //Spieler1
     @FXML
@@ -54,10 +65,6 @@ public class GameRoomController {
     public Button player1Phase2DockUp;
     @FXML
     public Button player1Phase2DockDown;
-    @FXML
-    public HBox player1Phase1;
-    @FXML
-    public HBox player1Phase2;
     @FXML
     public Label player1HandCards;
 
@@ -291,6 +298,18 @@ public class GameRoomController {
 
     private int cardClicked = -1;
 
+    //Objekte fuer Phasen
+
+    private List<String> phase1List = new ArrayList<>();
+    private List<String> phase2List = new ArrayList<>();
+    private Integer highlightType = 0;
+
+    private ColorAdjust blackout = new ColorAdjust();
+
+    private ColorAdjust monochrome = new ColorAdjust();
+
+    private ColorAdjust normal = new ColorAdjust();
+
 
     @FXML
     protected void initialize() {
@@ -303,13 +322,37 @@ public class GameRoomController {
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
-            card.setOnMousePressed(e -> highlight(card));
+            card.setOnMousePressed(e -> {
+                highlight(card);
+                setPhases(card);
+            });
         }
 
-        //ActionHandler Buttons
+
+        //ActionHandler Buttons und stuff
         drawPileDraw.setOnAction(e -> drawCardPressed(false));
         discardPileDraw.setOnAction(e -> drawCardPressed(true));
         discardCard.setOnAction(e -> discardCurrentCard());
+
+        blackout.setBrightness(-0.5);
+        monochrome.setSaturation(-1.0);
+        normal.setBrightness(0);
+
+
+
+        //PhaseButtons
+        reset.setOnAction(e -> highlightType = 0);
+        reset.setOnAction(e -> resetPhase());
+        activatePhase1.setOnAction(e -> highlightType = 1);
+        activatePhase2.setOnAction(e -> highlightType = 2);
+        playPhase.setOnAction(e -> {
+            try {
+                gameRoomStub.playPhase(App.getCurrentLobby().host, App.getCurrentUser(), buildPhaseList());
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+
 
         player1Phase1DockUp.setOnAction(e -> dockCard(1, true, true));
         player1Phase1DockDown.setOnAction(e -> dockCard(1, false, true));
@@ -416,7 +459,7 @@ public class GameRoomController {
                 updateDiscardPile();
                 updateHands();
                 updatePhases();
-                //updatePoints(); // TODO
+                updatePoints(); // TODO
             }
         });
     }
@@ -498,7 +541,24 @@ public class GameRoomController {
                 for (int i = 0; i < namePlayerList.size(); i++) { // Gibt ein opponentPlayer == einem Bot am Tisch?
                     if (namePlayerList.get(i).getText().equals(oppositeUser)) {
                         handLabel.get(i).setText(opponentPlayer.hand() + " Handkarten"); // Gib im gleichen Grid die Handkarten aus
-                        //updatePhase(); // TODO
+                    }
+                }
+
+            }
+        }
+    }
+
+    public void updatePoints() {
+        if (currentState != null) {
+            List<StatePlayer> opponents = currentState.opponents();
+            for (StatePlayer opponentPlayer : opponents) {
+                String oppositeUser = opponentPlayer.username();
+                for (int i = 0; i < namePlayerList.size(); i++) { // Gibt ein opponentPlayer == einem Bot am Tisch?
+                    if (namePlayerList.get(i).getText().equals(oppositeUser)) {
+                        String points = String.valueOf(opponentPlayer.points());
+
+                        pointLabels.get(i).setText(points + " Punkte"); // Gib im gleichen Grid die Handkarten aus
+
                     }
                 }
 
@@ -771,15 +831,62 @@ public class GameRoomController {
     protected void highlight(ImageView imageView) {
         cardClicked = imageViewCardList.indexOf(imageView);
 
-        for (ImageView i : imageViewCardList) {
-            if (imageView == i) {
-                i.setOpacity(1.0);
-            } else {
-                i.setOpacity(0.5);
+
+        switch (highlightType) {
+            case 0 -> {
+                resetPhase();
+                for (ImageView i : imageViewCardList) {
+                    if (imageView == i) {
+                        i.setOpacity(1.0);
+                    } else {
+                        i.setOpacity(0.5);
+                    }
+                }
             }
+            case 1 -> imageView.setEffect(blackout);
+            case 2 -> imageView.setEffect(monochrome);
         }
     }
 
+    protected void resetPhase() {
+
+        for (ImageView i : imageViewCardList
+        ) {
+            i.setEffect(normal);
+            i.setOpacity(1.0);
+        }
+    }
+
+    protected void setPhases(ImageView imageView) {
+
+        int cardNumber = imageViewCardList.indexOf(imageView);
+
+        switch (highlightType) {
+            case 0 -> {
+                phase1List = new ArrayList<>();
+                phase2List = new ArrayList<>();
+            }
+            case 1 -> {
+                if (imageView.getEffect() != null || imageView.getEffect() == normal) {
+                    phase1List.add(currentState.ownHand().get(cardNumber));
+                }
+            }
+
+                case 2 -> {
+                    if (imageView.getEffect() != null || imageView.getEffect() == normal) {
+                        phase2List.add(currentState.ownHand().get(cardNumber));
+                    }
+                }
+            }
+        }
+
+    protected List<List<String>> buildPhaseList(){
+        List<List<String>> combinedPhase = new ArrayList<>();
+        combinedPhase.add(phase1List);
+        combinedPhase.add(phase2List);
+
+        return combinedPhase;
+    }
     @FXML
     protected void onLeavePressed() {
         try {
