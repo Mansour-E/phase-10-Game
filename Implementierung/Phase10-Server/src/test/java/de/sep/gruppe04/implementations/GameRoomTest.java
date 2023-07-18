@@ -4,7 +4,7 @@ import de.sep.gruppe04.Server;
 import de.sep.gruppe04.objects.*;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
@@ -212,6 +212,6 @@ class GameRoomTest {
         gameRoom.sendMessage(message);
 
         // Then
-        mockedQueue.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, message)), times(1));
+        mockedQueue.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message)), times(1));
     }
 }
