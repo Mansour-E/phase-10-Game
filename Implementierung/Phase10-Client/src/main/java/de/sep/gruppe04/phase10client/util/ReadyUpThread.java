@@ -1,0 +1,40 @@
+package de.sep.gruppe04.phase10client.util;
+
+import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
+import de.sep.gruppe04.phase10shared.objects.Result;
+
+import java.rmi.RemoteException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class ReadyUpThread implements Runnable{
+    private static final Logger logger = Logger.getLogger("ReadyUpThread");
+
+    private static IGameRoom gameRoomStub;
+
+    public static void readyUp(IGameRoom stub) {
+        gameRoomStub = stub;
+
+        Thread readyUpThread = new Thread(new ReadyUpThread());
+        readyUpThread.start();
+    }
+
+    @Override
+    public void run() {
+        if (gameRoomStub != null) {
+            try {
+                Result<Integer> readyResult = gameRoomStub.readyUp(App.getCurrentLobby().host);
+
+                if (!readyResult.isSuccess()) {
+                    logger.log(Level.WARNING, "Fehler beim ReadyUp");
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
+            }
+        } else {
+            logger.log(Level.WARNING, "Der gameRoomStub war null");
+        }
+    }
+}

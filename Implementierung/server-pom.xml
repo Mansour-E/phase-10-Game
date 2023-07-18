@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Server</artifactId>
-    <version>0.5.8</version>
+    <version>0.6.0</version>
     <packaging>pom</packaging>
 
     <modules>

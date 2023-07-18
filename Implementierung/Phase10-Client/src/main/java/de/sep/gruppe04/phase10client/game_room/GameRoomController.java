@@ -5,6 +5,7 @@ import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
 import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+import de.sep.gruppe04.phase10client.util.ReadyUpThread;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.*;
@@ -288,7 +289,7 @@ public class GameRoomController {
 
     private GameState currentState = null;
 
-    private int cardClicked = 0;
+    private int cardClicked = -1;
 
 
     @FXML
@@ -306,8 +307,8 @@ public class GameRoomController {
         }
 
         //ActionHandler Buttons
-        drawPileDraw.setOnAction(e -> drawCardPressed(true));
-        discardPileDraw.setOnAction(e -> drawCardPressed(false));
+        drawPileDraw.setOnAction(e -> drawCardPressed(false));
+        discardPileDraw.setOnAction(e -> drawCardPressed(true));
         discardCard.setOnAction(e -> discardCurrentCard());
 
         player1Phase1DockUp.setOnAction(e -> dockCard(1, true, true));
@@ -369,33 +370,27 @@ public class GameRoomController {
             }
         });
 
-        try {
-            Result<Integer> readyResult = gameRoomStub.readyUp(App.getCurrentLobby().host);
-
-            if (!readyResult.isSuccess()) {
-                logger.log(Level.WARNING, "Fehler beim ReadyUp");
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
-        }
+        ReadyUpThread.readyUp(gameRoomStub);
     }
 
     private void discardCurrentCard() {
+        if (cardClicked >= 0) {
+            String currentUser = App.getCurrentUser();
+            String card = currentState.ownHand().get(cardClicked);
+            if (currentState.user().equals(currentUser)) {
+                try {
+                    Result<Integer> dockCardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, "");
 
-        String currentUser = App.getCurrentUser();
-        String card = currentState.ownHand().get(cardClicked);
-        if (currentState.user().equals(currentUser)) {
-            try {
-                Result<Integer> dockCardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, "");
+                    if (dockCardResult.isSuccess()) {
+                        cardClicked = -1;
+                    } else {
+                        logger.log(Level.WARNING, dockCardResult.getError());
+                    }
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
 
-                if (!dockCardResult.isSuccess()) {
-                    logger.log(Level.WARNING, dockCardResult.getError());
                 }
-            } catch (RemoteException exception) {
-                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-                exception.printStackTrace();
-
             }
         }
     }

@@ -74,7 +74,6 @@ class BotTest {
 
     @Test
     void noPhasePlayed() {
-
         List<Card> testHand = new ArrayList<>();
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));

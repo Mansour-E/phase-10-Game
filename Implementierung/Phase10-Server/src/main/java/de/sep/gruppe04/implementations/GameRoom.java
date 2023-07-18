@@ -10,10 +10,12 @@ import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+import de.sep.gruppe04.utils.LeaveGameThread;
 import de.sep.gruppe04.utils.Logger;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -115,7 +117,7 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.playerLeft(username);
+        LeaveGameThread.leave(gameRoom, username);
 
         return new Result<>(0);
     }
@@ -158,7 +160,9 @@ public class GameRoom implements IGameRoom {
 
     @ExcludeFromCoverage
     private Card convertToCard(String path) {
-        String[] pathParts = path.split("/");
+        String[] pathParts = path.split("(?<=/)");
+
+        System.out.println(Arrays.toString(pathParts));
 
         if (pathParts.length > 0) {
             String typePath = pathParts[0];

@@ -6,7 +6,6 @@ import de.sep.gruppe04.implementations.Queue;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
-import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
@@ -226,6 +225,8 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
+            checkEmptyGameRoom();
+
             if (players.indexOf(player) == currentPlayer) {
                 nextPlayer();
             } else if (players.indexOf(player) < currentPlayer) {
@@ -239,8 +240,6 @@ public class ServerGameRoom {
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, username + " hat den Spielraum verlassen", getTimestamp(), "Server")));
 
             sendNewGameState();
-
-            checkEmptyGameRoom();
         }
     }
 
@@ -352,9 +351,6 @@ public class ServerGameRoom {
 
             hand.add(discardPile.pop());
         } else {
-            System.out.println(drawPile);
-            System.out.println(drawPile.pop());
-
             hand.add(drawPile.pop());
         }
 
