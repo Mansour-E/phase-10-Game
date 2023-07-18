@@ -288,6 +288,20 @@ public class GameRoomController {
     @FXML
     public ImageView player5Phase2RightImageView;
 
+    //Liste aller Punkte labels
+
+    @FXML
+    public Label player1Points;
+    @FXML
+    public Label player2Points;
+    @FXML
+    public Label player3Points;
+    @FXML
+    public Label player4Points;
+    @FXML
+    public Label player5Points;
+
+
 
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
@@ -297,6 +311,8 @@ public class GameRoomController {
     private List<Label> handLabel = null;
 
     private List<ImageView> phaseCards = null;
+
+    private List<Label> pointLabels = null;
 
     private static IGameRoom gameRoomStub = null;
 
@@ -312,6 +328,7 @@ public class GameRoomController {
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
         handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
         phaseCards = Arrays.asList(player1Phase1LeftImageView, player1Phase1RightImageView, player1Phase2LeftImageView, player1Phase2RightImageView);
+        pointLabels = Arrays.asList(player1Points, player2Points, player3Points, player4Points, player5Points);
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
             card.setOnMousePressed(e -> highlight(card));
@@ -429,6 +446,7 @@ public class GameRoomController {
                     updateDiscardPile();
                     updateHands();
                     updatePhases();
+                    updatePoints();
 
 
                     // TODO: Methode um alles zu updaten
@@ -530,6 +548,24 @@ public class GameRoomController {
                 }
             }
 
+        }
+
+        public void updatePoints () {
+            if (currentState != null) {
+                List<StatePlayer> opponents = currentState.opponents();
+
+                for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
+                ) {
+                    String oppositeUser = oppositePlayer.username();
+                    for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
+                        if (namePlayerList.get(i).getText().equals(oppositeUser)) {
+                            pointLabels.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
+                            //updatePhase();
+                        }
+                    }
+
+                }
+            }
         }
 
         public void updatePhases () {
@@ -834,4 +870,5 @@ public class GameRoomController {
                 exception.printStackTrace();
             }
         }
+
     }
