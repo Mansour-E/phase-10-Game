@@ -239,19 +239,24 @@ public class GameRoomController {
     @FXML
     public ImageView ownPhase2RightImageView;
 
-
-
-
-
-
+    @FXML
+    public ImageView player1Phase1LeftImageView;
+    @FXML
+    public ImageView player1Phase1RightImageView;
+    @FXML
+    public ImageView player1Phase2LeftImageView;
+    @FXML
+    public ImageView player1Phase2RightImageView;
 
 
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
 
-    private  List<GridPane> playerGrids = null;
+    private List<GridPane> playerGrids = null;
 
     private List<Label> handLabel = null;
+
+    private List<ImageView> phaseCards = null;
 
     private static IGameRoom gameRoomStub = null;
 
@@ -266,7 +271,7 @@ public class GameRoomController {
         namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
         handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
-
+        phaseCards = Arrays.asList(player1Phase1LeftImageView, player1Phase1RightImageView, player1Phase2LeftImageView, player1Phase2RightImageView);
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
             card.setOnMousePressed(e -> highlight(card));
@@ -357,13 +362,14 @@ public class GameRoomController {
     public void stateChanged(GameState newGameState) {
         Platform.runLater(() -> {
             if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
-              currentState = newGameState;
+                currentState = newGameState;
 
-              sitDownPlayer();
-              updateHandcards();
-              updateDiscardPile();
-              updateHands();
-              updatePhase(ownPhase1, ownPhase2);
+                sitDownPlayer();
+                updateHandCards();
+                updateDiscardPile();
+                updateHands();
+                updatePhases();
+
 
                 // TODO: Methode um alles zu updaten
             }
@@ -373,9 +379,9 @@ public class GameRoomController {
     /**
      * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
      */
-    public void sitDownPlayer(){
+    public void sitDownPlayer() {
 
-        if(currentState != null) {
+        if (currentState != null) {
 
             String ownName = App.getCurrentUser();
 
@@ -383,7 +389,7 @@ public class GameRoomController {
 
             for (int i = 0; i < playerList.size(); i++) {
 
-                if (Objects.equals(playerList.get(i).username(), ownName)){
+                if (Objects.equals(playerList.get(i).username(), ownName)) {
                     playerList.remove(i);
 
                 }
@@ -411,7 +417,7 @@ public class GameRoomController {
     /**
      * Hilfsfunktion updatet Handkarten
      */
-    public void updateHandcards(){
+    public void updateHandCards() {
         if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -431,8 +437,8 @@ public class GameRoomController {
     /**
      * Hilfsfunktion updatet den Discardpile
      */
-    public void updateDiscardPile(){
-        if (currentState != null){
+    public void updateDiscardPile() {
+        if (currentState != null) {
             String discardPile = currentState.discardPile();
 
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -447,8 +453,8 @@ public class GameRoomController {
     /**
      * Hilfsfunktion : updatet Handkarten Mitspieler
      */
-    public void updateHands(){
-        if(currentState != null) {
+    public void updateHands() {
+        if (currentState != null) {
             List<StatePlayer> opponents = currentState.opponents();
             //System.out.print(App.getCurrentLobby().getPlayer());
             for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
@@ -457,6 +463,7 @@ public class GameRoomController {
                 for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
                     if (namePlayerList.get(i).getText().equals(oppositeUser)) {
                         handLabel.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
+                        //updatePhase();
                     }
                 }
 
@@ -465,60 +472,89 @@ public class GameRoomController {
 
     }
 
-    public void updatePhase(Label phase1, Label phase2) {
-        if (currentState != null) {
+    public void updatePhases() {
 
+        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
 
+        if (currentState != null && currentState.user().equals(App.getCurrentUser())) {
             Phase currentPhase = currentState.ownCurrentPhase();
-            System.out.println(currentState.user());
+            String phase1 = translateCurrentPhase(currentPhase).get(0);
+            String phase2 = translateCurrentPhase(currentPhase).get(1);
 
-            if (currentPhase.equals(null)) {
-                phase1.setText("Phase leer");
-                phase2.setText("Phase leer");
-            } else if (currentPhase == Phase.ONE) {
-                phase1.setText("Drilling");
-                phase2.setText("Drilling");
+            //update eigene Phase
+            ownPhase1.setText(phase1);
+            ownPhase2.setText(phase2);
+            if (!currentState.ownPhase().get(0).isEmpty()) {
+                File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
+                File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(-1));
 
-            } else if (currentPhase == Phase.TWO) {
-                phase1.setText("Drilling");
-                phase2.setText("4Folge");
 
-            } else if (currentPhase == Phase.THREE) {
-                phase1.setText("Vierling");
-                phase2.setText("4Folge");
 
-            } else if (currentPhase == Phase.FOUR) {
-                phase1.setText("7Folge");
-                phase2.setText("Nichts");
+                ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
+                ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
 
-            } else if (currentPhase == Phase.FIVE) {
-                phase1.setText("8Folge");
-                phase2.setText("Nichts");
+            }
+            if(!currentState.ownPhase().get(0).isEmpty()){
+                File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
+                File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(-1));
 
-            } else if (currentPhase == Phase.SIX) {
-                phase1.setText("9Folge");
-                phase2.setText("Nichts");
-
-            } else if (currentPhase == Phase.SEVEN) {
-                phase1.setText("Vierling");
-                phase2.setText("Vierling");
-
-            } else if (currentPhase == Phase.EIGHT) {
-                phase1.setText("7 Farbe");
-                phase2.setText("Nichts");
-
-            } else if (currentPhase == Phase.NINE) {
-                phase1.setText("5ling");
-                phase2.setText("2ling");
-
-            } else if (currentPhase == Phase.TEN) {
-                phase1.setText("5ling");
-                phase2.setText("3ling");
+                ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
+                ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
             }
         }
     }
 
+    public List<String> translateCurrentPhase(Phase currentPhase) {
 
+
+        List<String> phasen = new ArrayList<>();
+        if (currentPhase.equals(null)) {
+            phasen.add("");
+            phasen.add("");
+        } else if (currentPhase == Phase.ONE) {
+
+            phasen.add("3ling");
+            phasen.add("3ling");
+
+        } else if (currentPhase == Phase.TWO) {
+            phasen.add("3ling");
+            phasen.add("4Folge");
+
+        } else if (currentPhase == Phase.THREE) {
+            phasen.add("4ling");
+            phasen.add("4Folge");
+
+        } else if (currentPhase == Phase.FOUR) {
+            phasen.add("7Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.FIVE) {
+            phasen.add("8Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.SIX) {
+            phasen.add("9Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.SEVEN) {
+            phasen.add("4ling");
+            phasen.add("4ling");
+
+        } else if (currentPhase == Phase.EIGHT) {
+            phasen.add("7Farbe");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.NINE) {
+            phasen.add("5Ling");
+            phasen.add("2Ling");
+
+        } else if (currentPhase == Phase.TEN) {
+            phasen.add("5ling");
+            phasen.add("3ling");
+        }
+
+        return phasen;
+    }
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
