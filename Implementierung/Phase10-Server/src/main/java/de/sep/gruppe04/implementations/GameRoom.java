@@ -9,8 +9,8 @@ import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
-import de.sep.gruppe04.utils.threads.*;
 import de.sep.gruppe04.utils.Logger;
+import de.sep.gruppe04.utils.threads.*;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;

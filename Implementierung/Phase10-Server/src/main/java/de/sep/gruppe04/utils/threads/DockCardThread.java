@@ -12,7 +12,7 @@ public class DockCardThread implements Runnable {
     private static boolean appendToPart1;
     private static boolean appendToFront;
 
-    public static void dock(ServerGameRoom gameRoomToLeave, Player user,  Player otherUser, Card cardToDock, boolean part1, boolean front) {
+    public static void dock(ServerGameRoom gameRoomToLeave, Player user, Player otherUser, Card cardToDock, boolean part1, boolean front) {
         gameRoom = gameRoomToLeave;
         player = user;
         otherPlayer = otherUser;

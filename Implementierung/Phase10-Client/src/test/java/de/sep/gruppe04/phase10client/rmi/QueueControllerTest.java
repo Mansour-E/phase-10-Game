@@ -12,7 +12,8 @@ import org.mockito.MockedStatic;
 import java.rmi.RemoteException;
 
 import static de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType.LOBBY;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
 class QueueControllerTest {

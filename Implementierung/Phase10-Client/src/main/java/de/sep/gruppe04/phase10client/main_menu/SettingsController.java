@@ -1,7 +1,6 @@
 package de.sep.gruppe04.phase10client.main_menu;
 
 import de.sep.gruppe04.phase10client.App;
-import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;

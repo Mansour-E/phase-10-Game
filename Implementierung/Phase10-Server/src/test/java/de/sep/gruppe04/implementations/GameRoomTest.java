@@ -147,7 +147,7 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.discardCard(eq("username"))).thenReturn(new Result<>(new Player("")));
+        when(mockedServerGameRoom.discardCard("username")).thenReturn(new Result<>(new Player("")));
 
         // When
         Result<Integer> discardResult = gameRoom.discardCard("host", "username", "joker.png", "");

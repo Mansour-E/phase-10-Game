@@ -145,7 +145,6 @@ public class Bot extends Player {
         }
 
 
-
         // Handkarten aktualisieren
         hand = this.getHand();
 
@@ -567,10 +566,11 @@ public class Bot extends Player {
                 break;
             }
 
-            boolean[][] possibleDockPositions = new boolean[][] {new boolean[] {true, true}, new boolean[] {true, false}, new boolean[] {false, true},new boolean[] {false, false}};
+            boolean[][] possibleDockPositions = new boolean[][]{new boolean[]{true, true}, new boolean[]{true, false}, new boolean[]{false, true}, new boolean[]{false, false}};
 
             // Versuchen, an die Phasen aller Spieler anzulegen
-            playerLoop: for (Player p : gameRoom.getPlayers()) {
+            playerLoop:
+            for (Player p : gameRoom.getPlayers()) {
                 for (boolean[] dockPosition : possibleDockPositions) {
                     Result<DockWithPlayers> dockResult = gameRoom.dockCard(username, c, p.username, dockPosition[0], dockPosition[1]);
 

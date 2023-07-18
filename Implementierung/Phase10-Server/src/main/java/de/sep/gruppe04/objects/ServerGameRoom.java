@@ -22,7 +22,7 @@ import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
  * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Startzeit, aktuelle Anzahl der Spieler,
  * Stapel der zu ziehenden Karten, Stapel der abgelegten Karten und Liste der Spieler
  */
-public class ServerGameRoom implements Runnable {
+public class ServerGameRoom {
     public final String host;
     private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
@@ -184,29 +184,29 @@ public class ServerGameRoom implements Runnable {
     public Result<DockWithPlayers> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
         Player[] player = extractDockPlayers(username, usernameToDock);
 
-        if (player[0] != null) {
-            if (player[0].getOwnTurn() == Turn.AFTER_DRAW && !player[0].getPhase().get(0).isEmpty()) {
-                if (player[1] != null) {
-                    if (!player[1].getPhase().get(0).isEmpty()) {
-                        Result<AppendType> result = appendToPhase(player[1].getPhase().get(0), player[1].getPhase().get(1), player[1].getCurrentPhase(), card, appendToPart1, appendToFront);
-
-                        if (!result.isSuccess()) {
-                            return new Result<>(result.getError());
-                        }
-
-                        return new Result<>(new DockWithPlayers(player[0], player[1]));
-                    } else {
-                        return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
-                    }
-                } else {
-                    return new Result<>("Nutzer \"" + usernameToDock + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
-                }
-            } else {
-                return new Result<>("Andocken ist nur im eigenen Zug nach dem Ziehen möglich, während man selbst eine Phase ausgespielt hat");
-            }
-        } else {
+        if (player[0] == null) {
             return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
+
+        if (player[0].getOwnTurn() != Turn.AFTER_DRAW || player[0].getPhase().get(0).isEmpty()) {
+            return new Result<>("Andocken ist nur im eigenen Zug nach dem Ziehen möglich, während man selbst eine Phase ausgespielt hat");
+        }
+
+        if (player[1] == null) {
+            return new Result<>("Nutzer \"" + usernameToDock + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
+        }
+
+        if (player[1].getPhase().get(0).isEmpty()) {
+            return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
+        }
+
+        Result<AppendType> result = appendToPhase(player[1].getPhase().get(0), player[1].getPhase().get(1), player[1].getCurrentPhase(), card, appendToPart1, appendToFront);
+
+        if (!result.isSuccess()) {
+            return new Result<>(result.getError());
+        }
+
+        return new Result<>(new DockWithPlayers(player[0], player[1]));
     }
 
     /**
@@ -705,10 +705,5 @@ public class ServerGameRoom implements Runnable {
 
     public List<Player> getPlayers() {
         return players;
-    }
-
-    @Override
-    public void run() {
-
     }
 }

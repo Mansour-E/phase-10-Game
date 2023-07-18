@@ -1,9 +1,9 @@
 package de.sep.gruppe04.objects;
 
 /**
- * Es gibt 8 Joker(Wild)karten, die als Karten jeder Farbe und jeder Zahl verwendet werden können.
- * Es gibt 4 Aussetzen(Skip)Karten. Mit den Skip-Karten können andere Spieler einen Zug überspringen und keine Karte spielen oder ziehen.
- * Es gibt insgesamt 96 Nummerkarten von 1 bis 12.
+ * Es gibt 8 Joker (Wild) Karten, die als Karten jeder Farbe und jeder Zahl verwendet werden können.
+ * Es gibt 4 Aussetzen (Skip) Karten. Mit den Skip-Karten können andere Spieler einen Zug überspringen und keine Karte spielen oder ziehen.
+ * Es gibt insgesamt 96 Nummer-Karten von 1 bis 12.
  */
 public enum CardType {
     JOKER("joker.png"), SKIP("skip.png"), NUMBER_CARD("number/");

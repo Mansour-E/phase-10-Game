@@ -73,6 +73,7 @@ class LobbyListenerTest {
         // Then
         verify(testController).messageReceived(testMessageMS.data());
     }
+
     @Test
     void processMessageGS() {
         // Given

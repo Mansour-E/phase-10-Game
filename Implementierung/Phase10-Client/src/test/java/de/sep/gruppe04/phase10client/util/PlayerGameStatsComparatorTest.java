@@ -4,7 +4,7 @@ import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
 import de.sep.gruppe04.phase10client.objects.PlayerStatsListCell;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PlayerGameStatsComparatorTest {
     PlayerStatsListCell cell1 = new PlayerStatsListCell(new PlayerGameStats("user", 1, 0));
