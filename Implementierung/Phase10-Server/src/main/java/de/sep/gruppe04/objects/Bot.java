@@ -57,9 +57,7 @@ public class Bot extends Player {
      * Zieht eine Karte vom Aufnahmestapel und wirft eine zufällige Karte ab (leichter Bot)
      */
     private void doTurnEasy() {
-        waitTwoSeconds();
         gameRoom.drawCard(username, false);
-        waitTwoSeconds();
         discard(this.getHand());
     }
 
@@ -67,23 +65,21 @@ public class Bot extends Player {
      * Betrachtet Ablagestapel zum Aufnehmen und spielt ggf. Phasen aus (schwerer Bot)
      */
     private void doTurnHard() {
+
         List<Card> hand = this.getHand();
         List<List<Card>> ownPhase = this.getPhase();
         Phase currentPhase = this.getCurrentPhase();
 
-        // Falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
+        // falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
         if (!ownPhase.get(0).isEmpty()) {
-            waitTwoSeconds();
             gameRoom.drawCard(username, false);
-            waitTwoSeconds();
+            hand = this.getHand();
             tryToDock();
             hand = this.getHand();
-            waitTwoSeconds();
             gameRoom.discardCard(username, hand.get(0), null);
         }
-        // Sonst betrachte auch Ablagestapel und versuche, Phase auszuspielen
+        // sonst betrachte auch Ablagestapel und versuche, Phase auszuspielen
         else {
-            waitTwoSeconds();
             switch (currentPhase) {
                 case ONE -> doTurnMultipleMultiple(hand, 3, 3);
                 case TWO -> doTurnMultipleSequence(hand, 3, 4);
@@ -107,8 +103,10 @@ public class Bot extends Player {
      * @param sequenceLength Die geforderte Länge der Folge
      */
     private void doTurnMultipleSequence(List<Card> hand, int multipleCount, int sequenceLength) {
+
         List<Card> multiple;
         List<Card> sequence;
+
         List<List<Card>> phase = new ArrayList<>();
 
         // Viellinge finden
@@ -143,7 +141,6 @@ public class Bot extends Player {
             phase.add(multiple);
             phase.add(sequence);
             gameRoom.playPhase(username, phase);
-            waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
         }
@@ -157,8 +154,6 @@ public class Bot extends Player {
                 hand.remove(card);
             }
         }
-
-        waitTwoSeconds();
         discard(hand);
     }
 
@@ -190,7 +185,6 @@ public class Bot extends Player {
         if (longestSequence.size() == sequenceLength) {
             phase.add(longestSequence);
             gameRoom.playPhase(username, phase);
-            waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
         }
@@ -202,8 +196,6 @@ public class Bot extends Player {
                 hand.remove(card);
             }
         }
-
-        waitTwoSeconds();
         discard(hand);
     }
 
@@ -214,6 +206,7 @@ public class Bot extends Player {
      * @param colorCount Die geforderte Anzahl der Karten einer Farbe
      */
     private void doTurnSameColor(List<Card> hand, int colorCount) {
+
         // Ermittle die meisten Karten einer Farbe auf der Hand
         List<Card> mostCardsOfSameColor;
 
@@ -232,7 +225,6 @@ public class Bot extends Player {
         if (mostCardsOfSameColor.size() == colorCount) {
             phase.add(mostCardsOfSameColor);
             gameRoom.playPhase(username, phase);
-            waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
         }
@@ -244,7 +236,6 @@ public class Bot extends Player {
                 hand.remove(card);
             }
         }
-        waitTwoSeconds();
         discard(hand);
     }
 
@@ -256,6 +247,7 @@ public class Bot extends Player {
      * @param multiple2 Die geforderte Anzahl des zweiten Viellings
      */
     private void doTurnMultipleMultiple(List<Card> hand, int multiple1, int multiple2) {
+
         List<Card> bigMultiple;
         List<Card> smallMultiple;
 
@@ -291,7 +283,6 @@ public class Bot extends Player {
             phase.add(bigMultiple.subList(0, multiple1));
             phase.add(smallMultiple.subList(0, multiple2));
             gameRoom.playPhase(username, phase);
-            waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
         }
@@ -305,8 +296,6 @@ public class Bot extends Player {
                 hand.remove(card);
             }
         }
-
-        waitTwoSeconds();
         discard(hand);
     }
 
@@ -502,21 +491,6 @@ public class Bot extends Player {
                         || gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
                     break;
                 }
-            }
-        }
-    }
-
-    private void waitTwoSeconds() {
-        String methodSource = "Bot - waitTwoSeconds";
-
-        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
-
-        // Während den Tests soll nicht
-        if (!stackTrace[stackTrace.length - 1].toString().contains("JUnit")) {
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                Logger.log(Level.WARNING, methodSource, "Sleep interrupted");
             }
         }
     }
