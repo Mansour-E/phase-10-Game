@@ -6,9 +6,11 @@ import de.sep.gruppe04.implementations.Queue;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -73,6 +75,8 @@ public class ServerGameRoom {
         }
 
         if (ready >= nrHumans) {
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, "Alle Spieler sind beigetreten. Das Spiel wird nun gestartet", getTimestamp(), "Server")));
+
             initializeCards(); // Initialisiert die Karten
             resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
         }
@@ -126,6 +130,8 @@ public class ServerGameRoom {
                 List<Card> hand = player.getHand();
                 hand.remove(card);
                 player.updateHand(hand);
+
+                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte abgelegt", getTimestamp(), "Server")));
 
                 checkForSkip(card, userToSkip);
 
@@ -229,6 +235,8 @@ public class ServerGameRoom {
             players.remove(player);
 
             manager.updateStats(player.username, false, (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
+
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, username + " hat den Spielraum verlassen", getTimestamp(), "Server")));
 
             sendNewGameState();
 
@@ -344,12 +352,16 @@ public class ServerGameRoom {
 
             hand.add(discardPile.pop());
         } else {
+            System.out.println(drawPile);
+            System.out.println(drawPile.pop());
+
             hand.add(drawPile.pop());
         }
 
         player.updateHand(hand);
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte vom " + (fromDiscardPile ? "Ablagestapel" : "Nachziehstapel") + " gezogen", getTimestamp(), "Server")));
         sendNewGameState();
 
         return new Result<>(0);
@@ -386,6 +398,8 @@ public class ServerGameRoom {
             return new Result<>(result.getError());
         }
 
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte an die Phase von " + otherPlayer.username + " angelegt", getTimestamp(), "Server")));
+
         if (player.getHand().isEmpty()) {
             roundOver();
         } else {
@@ -395,7 +409,7 @@ public class ServerGameRoom {
     }
 
     /**
-     * Bestimmt anhand von Benutzernamen die Spieler, bei mAndocken einer Karte
+     * Bestimmt anhand von Benutzernamen die Spieler, beim Andocken einer Karte
      *
      * @param username       Nutzer, der eine Karte ablegt
      * @param usernameToDock Nutzer, an dessen Phase eine Karte angelegt wird
@@ -442,6 +456,8 @@ public class ServerGameRoom {
 
         player.updateHand(hand);
         player.updatePhase(phase);
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Phase ausgespielt", getTimestamp(), "Server")));
 
         if (player.getHand().isEmpty()) {
             roundOver();
@@ -512,6 +528,9 @@ public class ServerGameRoom {
             players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
 
             Player p = players.get(currentPlayer);
+
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host, p.username + " ist nun an der Reihe", getTimestamp(), "Server")));
+
             if (p instanceof Bot bot) {
                 bot.doTurn();
             }
@@ -527,6 +546,8 @@ public class ServerGameRoom {
     private void roundOver() {
         boolean gameOver = false;
 
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  "Die Runde ist nun beendet, die Punkte werden addiert", getTimestamp(), "Server")));
+
         for (Player gameRoomPlayer : players) {
             List<Card> hand = gameRoomPlayer.getHand();
             int points = 0;
@@ -537,7 +558,7 @@ public class ServerGameRoom {
 
             gameRoomPlayer.addPoints(points);
 
-            if (gameRoomPlayer.getCurrentPhase() == Phase.TEN) {
+            if (gameRoomPlayer.getCurrentPhase() == Phase.TEN && !gameRoomPlayer.getPhase().get(0).isEmpty()) {
                 gameOver = true;
             }
         }
@@ -547,6 +568,7 @@ public class ServerGameRoom {
                 updateStats(gameRoomPlayer.username);
             }
 
+            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  "Das Spiel wurde beendet", getTimestamp(), "Server")));
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
         } else {
             resetGame();
@@ -584,6 +606,7 @@ public class ServerGameRoom {
                 }
 
                 if (playerToSkip != null) {
+                    Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, new Message(this.host,  userToSkip + " muss seinen nächsten Zug aussetzen", getTimestamp(), "Server")));
                     playerToSkip.updateOwnTurn(Turn.SKIPPED);
                 }
             }
@@ -611,7 +634,7 @@ public class ServerGameRoom {
     }
 
     /**
-     * Überprüft, ob der Der GameRoom nur noch aus Bots besteht oder leer ist
+     * Überprüft, ob der GameRoom nur noch aus Bots besteht oder leer ist
      */
     @ExcludeFromCoverage
     private void checkEmptyGameRoom() {
@@ -684,6 +707,11 @@ public class ServerGameRoom {
         }
 
         return paths;
+    }
+
+    @ExcludeFromCoverage
+    private String getTimestamp() {
+        return new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
     }
 
     // Getter

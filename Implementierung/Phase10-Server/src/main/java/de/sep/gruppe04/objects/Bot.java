@@ -507,10 +507,17 @@ public class Bot extends Player {
     }
 
     private void waitTwoSeconds() {
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+        String methodSource = "Bot - waitTwoSeconds";
+
+        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
+
+        // Während den Tests soll nicht
+        if (!stackTrace[stackTrace.length - 1].toString().contains("JUnit")) {
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Logger.log(Level.WARNING, methodSource, "Sleep interrupted");
+            }
         }
     }
 }
