@@ -40,9 +40,15 @@ public class GameRoomController {
     public TextField messageField;
     @FXML
     public Label ownNameLabel;
-
+    //Buttons zum Steuern der Phase
     @FXML
     public Button playPhase;
+    @FXML
+    public Button reset;
+    @FXML
+    public Button activatePhase1;
+    @FXML
+    public Button activatePhase2;
 
     //Spieler1
     @FXML
@@ -53,10 +59,6 @@ public class GameRoomController {
     public Button player1Phase2DockUp;
     @FXML
     public Button player1Phase2DockDown;
-    @FXML
-    public HBox player1Phase1;
-    @FXML
-    public HBox player1Phase2;
     @FXML
     public Label player1HandCards;
 
@@ -320,6 +322,9 @@ public class GameRoomController {
 
     private Integer cardClicked = 0;
 
+    private Boolean phase1Activated = false;
+    private Boolean phase2Activated = true;
+
 
     @FXML
     protected void initialize() {
@@ -363,6 +368,12 @@ public class GameRoomController {
         player5Phase1DockDown.setOnAction(e -> dockCard(5, false, true));
         player5Phase2DockUp.setOnAction(e -> dockCard(5, true, false));
         player5Phase2DockDown.setOnAction(e -> dockCard(5, false, false));
+
+        //Buttons nur fuer Phasen
+
+        activatePhase1.setOnAction((e -> phase1Activated = Boolean.TRUE));
+        activatePhase2.setOnAction((e -> phase2Activated = Boolean.TRUE));
+        reset.setOnAction((e -> phase2Activated = Boolean.FALSE));
 
 
         // Titel-Text setzen
