@@ -569,6 +569,7 @@ public class GameRoomController {
     public void updatePhases() {
         String ownName = App.getCurrentUser(); // Der Spieler am PC
         List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer(); //Liste Spieler Lobby ohne ownName
+        List<StatePlayer> opponentList = currentState.opponents();
 
         for (int i = 0; i < playerList.size(); i++) {
             if (Objects.equals(playerList.get(i).username(), ownName)) {
@@ -579,7 +580,7 @@ public class GameRoomController {
 
         File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile()); //ImageFolder
         if (currentState != null) {
-            if (currentState.user().equals(ownName)) { // Fall, dass ownName gerade auch dran ist
+            if (currentState.user().equals(ownName)) { // Fall, dass ownName gerade dran ist
                 Phase currentPhase = currentState.ownCurrentPhase();
                 String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
                 String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
@@ -587,7 +588,7 @@ public class GameRoomController {
                 // Update eigene Phase
                 ownPhase1.setText(phase1);
                 ownPhase2.setText(phase2);
-                if (!currentState.ownPhase().get(0).isEmpty()) { // Fall Karten in Phase1 nicht Empty ist z.B. Phase7 oder anfang
+                if (!currentState.ownPhase().get(0).isEmpty()) { // Fall Karten in Phase1 nicht Empty ist
                     File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
                     File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(currentState.ownPhase().get(0).size() - 1));
 
@@ -604,40 +605,50 @@ public class GameRoomController {
                     ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                 }
             } else {
-                for (StatePlayer opponent : currentState.opponents()) {
-                    Phase currentPhase = opponent.currentPhase(); // opponents phase
-                    String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
-                    String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
 
-                    File phase1First = new File(imageFolder, "back.png");
-                    File phase1Second = new File(imageFolder, "back.png");
+                File phase1First = new File(imageFolder, "back.png");
+                File phase1Second = new File(imageFolder, "back.png");
 
-                    File phase2first = new File(imageFolder, "back.png");
-                    File phase2Second = new File(imageFolder, "back.png");
+                ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
+                ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
 
-                    if (!opponent.phase().get(0).isEmpty()) {
-                        phase1First = new File(imageFolder, opponent.phase().get(0).get(0));
-                        phase1Second = new File(imageFolder, opponent.phase().get(0).get(opponent.phase().get(0).size() - 1));
-                    }
-                    if ((!opponent.phase().get(0).isEmpty())) {
-                        phase2first = new File(imageFolder, opponent.phase().get(1).get(0));
-                        phase2Second = new File(imageFolder, opponent.phase().get(1).get(opponent.phase().get(0).size() - 1));
-                    }
-                    int numberPlayer = -1;
+                ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
+                ownPhase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
+            }
+        }
+        for (StatePlayer opponent: opponentList
+             ) {
+            List<List<String>> currentPhase = opponent.phase();
 
-                    for (int i = 0; i < playerList.size(); i++) {
-                        if (playerList.get(i).username().equals(opponent.username())) {
-                            numberPlayer = i;
-                            changePhaseCards(numberPlayer, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
-                        }
-                    }
+            String phase1 = translateCurrentPhase(opponent.currentPhase()).get(0);
+            String phase2 = translateCurrentPhase(opponent.currentPhase()).get(1);
+            File phase1First = new File(imageFolder, "back.png");
+            File phase1Second = new File(imageFolder, "back.png");
+            File phase2first = new File(imageFolder, "back.png");
+            File phase2Second = new File(imageFolder, "back.png");
+
+            if (!currentPhase.get(0).isEmpty()) {
+                 phase1First = new File(imageFolder, currentPhase.get(0).get(0));
+                 phase1Second = new File(imageFolder, currentPhase.get(0).get(currentPhase.get(0).size() - 1));
+            }
+            if (!currentPhase.get(1).isEmpty()) {
+                 phase2first = new File(imageFolder, currentPhase.get(1).get(0));
+                 phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(0).size() - 1));
+            }
+            int playerNumber = -1;
+            for (int i = 0; i < playerList.size(); i++) {
+                if(opponent.username().equals(playerList.get(i))){
+                    playerNumber = i;
+                    break;
                 }
             }
+
+                changePhaseCards(playerNumber, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
+
         }
     }
 
-    public void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File
-            phase2Second, String phase1, String phase2) {
+    public void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File phase2Second, String phase1, String phase2) {
         switch (numberPlayer) { // füge Karten an geeigneter Stelle ein
             case 0 -> {
                 labelPlayer1Phase1.setText(phase1);
