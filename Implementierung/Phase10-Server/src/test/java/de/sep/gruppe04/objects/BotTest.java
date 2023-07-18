@@ -74,7 +74,6 @@ class BotTest {
 
     @Test
     void noPhasePlayed() {
-
         List<Card> testHand = new ArrayList<>();
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));
         testHand.add(new Card(CardType.NUMBER_CARD, CardColor.GREEN, CardNumber.ONE));
@@ -388,7 +387,7 @@ class BotTest {
             return new Result<>(0);
         });
 
-        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE),null)).then(invocationOnMock -> {
+        when(testServer.discardCard(testBot.username, new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE), null)).then(invocationOnMock -> {
             testHand.remove(new Card(CardType.NUMBER_CARD, CardColor.RED, CardNumber.FIVE));
             testBot.updateHand(testHand);
             return new Result<>(0);
