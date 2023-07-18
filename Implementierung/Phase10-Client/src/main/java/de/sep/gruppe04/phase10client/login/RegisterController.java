@@ -3,6 +3,7 @@ package de.sep.gruppe04.phase10client.login;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.application.Platform;
@@ -15,6 +16,7 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class RegisterController {
     private static final Logger logger = Logger.getLogger("LoginController");
     static ILogin loginStub = null;

@@ -3,6 +3,7 @@ package de.sep.gruppe04.objects;
 import de.sep.gruppe04.phase10shared.objects.Phase;
 import de.sep.gruppe04.phase10shared.objects.Turn;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,7 +15,7 @@ import java.util.List;
  * "currentPhase" gibt an, in welcher "Phase" sich der Spieler gerade befindet.
  * "points" gibt die Anzahl der Punkte an, die der Spieler bisher erhalten hat.
  */
-public class Player {
+public class Player implements Serializable {
     public final String username;
     private Turn ownTurn;
     private List<Card> hand;

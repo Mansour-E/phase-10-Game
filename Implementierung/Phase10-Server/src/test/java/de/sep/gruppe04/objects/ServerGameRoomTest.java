@@ -115,10 +115,15 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> drawResult = gameRoom.drawCard("user", false);
+        Result<Player> drawResult = gameRoom.drawCard("user", false);
 
         // Then
         assertTrue(drawResult.isSuccess());
+
+        // When
+        gameRoom.handleDraw(false, drawResult.getValue());
+
+        // Then
         assertEquals(11, player.getHand().size());
     }
 
@@ -130,10 +135,15 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> drawResult = gameRoom.drawCard("user", true);
+        Result<Player> drawResult = gameRoom.drawCard("user", true);
 
         // Then
         assertTrue(drawResult.isSuccess());
+
+        // When
+        gameRoom.handleDraw(true, drawResult.getValue());
+
+        // Then
         assertEquals(11, player.getHand().size());
     }
 
@@ -145,12 +155,15 @@ public class ServerGameRoomTest {
 
         ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
-        assertTrue(gameRoom.drawCard("otherUser", true).isSuccess());
+        Result<Player> drawFirstResult = gameRoom.drawCard("otherUser", true);
+        assertTrue(drawFirstResult.isSuccess());
+        gameRoom.handleDraw(true, drawFirstResult.getValue());
+
         otherPlayer.updateOwnTurn(Turn.WAIT_FOR_TURN);
         player.updateOwnTurn(Turn.DRAW);
 
         // When
-        Result<Integer> drawResult = gameRoom.drawCard("user", true);
+        Result<Player> drawResult = gameRoom.drawCard("user", true);
 
         // Then
         assertFalse(drawResult.isSuccess());
@@ -165,7 +178,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> drawResult = gameRoom.drawCard("otherUser", true);
+        Result<Player> drawResult = gameRoom.drawCard("otherUser", true);
 
         // Then
         assertFalse(drawResult.isSuccess());
@@ -181,7 +194,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         // When
-        Result<Integer> drawResult = gameRoom.drawCard("user", true);
+        Result<Player> drawResult = gameRoom.drawCard("user", true);
 
         // Then
         assertFalse(drawResult.isSuccess());
@@ -200,10 +213,15 @@ public class ServerGameRoomTest {
         otherPlayer.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> discardResult = gameRoom.discardCard("otherUser", otherPlayer.getHand().get(0), "");
+        Result<Player> discardResult = gameRoom.discardCard("otherUser");
 
         // Then
         assertTrue(discardResult.isSuccess());
+
+        // When
+        gameRoom.handleDiscard(discardResult.getValue(), otherPlayer.getHand().get(0), "");
+
+        // Then
         assertEquals(9, otherPlayer.getHand().size());
     }
 
@@ -215,7 +233,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> discardResult = gameRoom.discardCard("otherUser", new Card(CardType.SKIP, null, null), "");
+        Result<Player> discardResult = gameRoom.discardCard("otherUser");
 
         // Then
         assertFalse(discardResult.isSuccess());
@@ -230,7 +248,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> discardResult = gameRoom.discardCard("user", player.getHand().get(0), "");
+        Result<Player> discardResult = gameRoom.discardCard("user");
 
         // Then
         assertFalse(discardResult.isSuccess());
@@ -261,42 +279,67 @@ public class ServerGameRoomTest {
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(MULTIPLE));
-        Result<Integer> dockResult1 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, false);
+        Result<DockWithPlayers> dockResult1 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, false);
 
         // Then
         assertTrue(dockResult1.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult1.getValue().player(), dockResult1.getValue().otherPlayer(), otherPlayer.getHand().get(0), true, false);
+
+        // Then
         checkDock(player, otherPlayer, 5, 3, 3, 4, 3);
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_END));
-        Result<Integer> dockResult2 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, false);
+        Result<DockWithPlayers> dockResult2 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, false);
 
         // Then
         assertTrue(dockResult2.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult2.getValue().player(), dockResult2.getValue().otherPlayer(), otherPlayer.getHand().get(0), false, false);
+
+        // Then
         checkDock(player, otherPlayer, 4, 3, 3, 4, 4);
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(COLOR));
-        Result<Integer> dockResult3 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, true);
+        Result<DockWithPlayers> dockResult3 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, true);
 
         // Then
         assertTrue(dockResult3.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult3.getValue().player(), dockResult3.getValue().otherPlayer(), otherPlayer.getHand().get(0), false, true);
+
+        // Then
         checkDock(player, otherPlayer, 3, 3, 3, 4, 5);
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_FIRST));
-        Result<Integer> dockResult4 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, true);
+        Result<DockWithPlayers> dockResult4 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, true);
 
         // Then
         assertTrue(dockResult4.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult4.getValue().player(), dockResult4.getValue().otherPlayer(), otherPlayer.getHand().get(0), true, true);
+
+        // Then
         checkDock(player, otherPlayer, 2, 3, 3, 5, 5);
 
         // When
         phaseValidatorMockedStatic.when(() -> PhaseValidator.appendToPhase(anyList(), anyList(), any(Phase.class), any(Card.class), anyBoolean(), anyBoolean())).thenReturn(new Result<>(SEQUENCE_FIRST));
-        Result<Integer> dockResult5 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, true);
+        Result<DockWithPlayers> dockResult5 = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", false, true);
 
         // Then
         assertTrue(dockResult5.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult5.getValue().player(), dockResult5.getValue().otherPlayer(), otherPlayer.getHand().get(0), false, false);
+
+        // Then
         checkDock(player, otherPlayer, 1, 3, 3, 5, 6);
     }
 
@@ -319,10 +362,15 @@ public class ServerGameRoomTest {
         player.updatePhase(createPhase());
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("otherUser", otherPlayer.getHand().get(0), "user", true, true);
 
         // Then
         assertTrue(dockResult.isSuccess());
+
+        // When
+        gameRoom.handleDock(dockResult.getValue().player(), dockResult.getValue().otherPlayer(), otherPlayer.getHand().get(0), true, true);
+
+        // Then
         checkDock(player, otherPlayer, 10, 0, 0, 0, 0);
     }
 
@@ -341,18 +389,17 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
         player.updatePhase(createPhase());
+        otherPlayer.updateOwnTurn(Turn.AFTER_DRAW);
         otherPlayer.updateHand(hand);
         otherPlayer.updatePhase(createPhase());
 
-        gameRoom.drawCard("otherUser", false);
-
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "user", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "user", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
         assertEquals("Validierungsfehler", dockResult.getError());
-        checkDock(player, otherPlayer, 3, 3, 3, 3, 3);
+        checkDock(player, otherPlayer, 2, 3, 3, 3, 3);
     }
 
     @Test
@@ -368,16 +415,15 @@ public class ServerGameRoomTest {
 
         otherPlayer.updateHand(hand);
         otherPlayer.updatePhase(createPhase());
-
-        gameRoom.drawCard("otherUser", false);
+        otherPlayer.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "user", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "user", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
         assertEquals("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat", dockResult.getError());
-        assertEquals(2, otherPlayer.getHand().size());
+        assertEquals(1, otherPlayer.getHand().size());
         assertEquals(0, player.getPhase().get(0).size());
         assertEquals(0, player.getPhase().get(1).size());
     }
@@ -397,7 +443,7 @@ public class ServerGameRoomTest {
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -413,7 +459,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -428,7 +474,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("user", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -443,7 +489,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "otherUser", true, true);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard("otherUser", player.getHand().get(0), "otherUser", true, true);
 
         // Then
         assertFalse(dockResult.isSuccess());
@@ -467,10 +513,15 @@ public class ServerGameRoomTest {
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", phase);
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("user", phase);
 
         // Then
         assertTrue(phaseResult.isSuccess());
+
+        // When
+        gameRoom.handlePlayPhase(phaseResult.getValue().player(), phaseResult.getValue().phaseToPlay());
+
+        // Then
         assertEquals(1, player.getHand().size());
         assertEquals(3, player.getPhase().get(0).size());
         assertEquals(3, player.getPhase().get(1).size());
@@ -493,10 +544,15 @@ public class ServerGameRoomTest {
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", phase);
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("user", phase);
 
         // Then
         assertTrue(phaseResult.isSuccess());
+
+        // When
+        gameRoom.handlePlayPhase(phaseResult.getValue().player(), phaseResult.getValue().phaseToPlay());
+
+        // Then
         assertEquals(10, player.getHand().size());
         assertEquals(0, player.getPhase().get(0).size());
         assertEquals(0, player.getPhase().get(1).size());
@@ -514,7 +570,7 @@ public class ServerGameRoomTest {
         player.updateOwnTurn(Turn.AFTER_DRAW);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", List.of(new ArrayList<>(), new ArrayList<>()));
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("user", List.of(new ArrayList<>(), new ArrayList<>()));
 
         // Then
         assertFalse(phaseResult.isSuccess());
@@ -533,7 +589,7 @@ public class ServerGameRoomTest {
         player.updatePhase(createPhase());
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
 
         // Then
         assertFalse(phaseResult.isSuccess());
@@ -550,7 +606,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("user", new ArrayList<>());
 
         // Then
         assertFalse(phaseResult.isSuccess());
@@ -567,7 +623,7 @@ public class ServerGameRoomTest {
         ServerGameRoom gameRoom = createGameRoom(player);
 
         // When
-        Result<Integer> phaseResult = gameRoom.playPhase("otherUser", new ArrayList<>());
+        Result<PhaseWithUser> phaseResult = gameRoom.playPhase("otherUser", new ArrayList<>());
 
         // Then
         assertFalse(phaseResult.isSuccess());
@@ -587,7 +643,7 @@ public class ServerGameRoomTest {
         gameRoom.playerLeft("user");
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(5));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(6));
     }
 
     @Test
@@ -612,7 +668,8 @@ public class ServerGameRoomTest {
 
         ServerGameRoom gameRoom = createGameRoom(player, otherPlayer);
 
-        gameRoom.discardCard("user", player.getHand().get(0), "");
+        player.updateOwnTurn(Turn.WAIT_FOR_TURN);
+        otherPlayer.updateOwnTurn(Turn.DRAW);
 
         // When
         gameRoom.playerLeft("user");
@@ -633,6 +690,6 @@ public class ServerGameRoomTest {
         gameRoom.playerLeft("otherUser");
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(7));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(9));
     }
 }

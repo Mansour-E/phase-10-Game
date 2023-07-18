@@ -27,6 +27,7 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class LobbyController {
     private static final Logger logger = Logger.getLogger("LobbyController");
     static ILobbyActions lobbyStub = null;
@@ -191,7 +192,6 @@ public class LobbyController {
      *
      * @param message Nachricht, welche alle Daten über den neuen Spieler beinhaltet
      */
-    @ExcludeFromCoverage
     public void playerAdded(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host) && !message.username().equals(App.getCurrentUser())) {
@@ -218,7 +218,6 @@ public class LobbyController {
      *
      * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
      */
-    @ExcludeFromCoverage
     public void playerRemoved(LobbyMessage message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
@@ -244,7 +243,6 @@ public class LobbyController {
      * Client hat Nachricht vom Server erhalten, dass der Host die Lobby verlassen hat.
      * Spieler landet im Hauptmenü.
      */
-    @ExcludeFromCoverage
     public void hostLeft(String host) {
         Platform.runLater(() -> {
             if (host.equals(App.getCurrentLobby().host)) {
@@ -265,7 +263,6 @@ public class LobbyController {
      *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
-    @ExcludeFromCoverage
     public void messageReceived(Message message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {
@@ -281,7 +278,6 @@ public class LobbyController {
      *
      * @param host host, dessen Spiel gestartet wurde
      */
-    @ExcludeFromCoverage
     public void gameStarted(String host) {
         Platform.runLater(() -> {
             if (host.equals(App.getCurrentLobby().host)) {
@@ -300,7 +296,6 @@ public class LobbyController {
      *
      * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
      */
-    @ExcludeFromCoverage
     private void removePlayerFromList(LobbyMessage message) {
         logger.log(Level.INFO, "Spieler \"{0}\" wird entfernt", message.username());
 

@@ -73,6 +73,18 @@ class LobbyListenerTest {
         // Then
         verify(testController).messageReceived(testMessageMS.data());
     }
+    @Test
+    void processMessageGS() {
+        // Given
+        QueueMessage<String> testMessageGS = new QueueMessage<>(LOBBY, GAME_STARTED, "host");
+
+        // When
+        LobbyListener.processMessage(testMessageGS);
+
+        // Then
+        verify(testController).gameStarted(testMessageGS.data());
+    }
+
 
     @Test
     void noController() {

@@ -22,7 +22,7 @@ import static de.sep.gruppe04.utils.PhaseValidator.validatePhase;
  * Sie enthält die folgenden Eigenschaften: Room Host(username), Karten auf dem Tisch, Startzeit, aktuelle Anzahl der Spieler,
  * Stapel der zu ziehenden Karten, Stapel der abgelegten Karten und Liste der Spieler
  */
-public class ServerGameRoom {
+public class ServerGameRoom implements Runnable {
     public final String host;
     private final List<Card> cards = new ArrayList<>();
     private final LocalDateTime startTime;
@@ -88,7 +88,7 @@ public class ServerGameRoom {
      * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
      * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
      */
-    public Result<Integer> drawCard(String username, boolean fromDiscardPile) {
+    public Result<Player> drawCard(String username, boolean fromDiscardPile) {
         Player player = null;
 
         for (Player p : players) {
@@ -98,24 +98,49 @@ public class ServerGameRoom {
         }
 
         if (player != null) {
-            if (player.getOwnTurn() == Turn.DRAW) {
-                return handleDraw(fromDiscardPile, player);
-            } else {
+            if (player.getOwnTurn() != Turn.DRAW) {
                 return new Result<>("Ziehen ist nur am Anfang des eigenen Zugs möglich");
             }
+
+            if (fromDiscardPile && discardPile.isEmpty()) {
+                return new Result<>("Der Ablagestapel ist leer");
+            }
+
+            return new Result<>(player);
         } else {
             return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
     }
 
     /**
+     * Führt das Zeihen einer Karte durch
+     *
+     * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
+     * @param player          Nutzer, der eine Karte zieht
+     */
+    public void handleDraw(boolean fromDiscardPile, Player player) {
+        List<Card> hand = player.getHand();
+
+        if (fromDiscardPile) {
+            hand.add(discardPile.pop());
+        } else {
+            hand.add(drawPile.pop());
+        }
+
+        player.updateHand(hand);
+        player.updateOwnTurn(Turn.AFTER_DRAW);
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte vom " + (fromDiscardPile ? "Ablagestapel" : "Nachziehstapel") + " gezogen", getTimestamp(), "Server")));
+        sendNewGameState();
+    }
+
+    /**
      * Lässt einen Nutzer eine Karte ablegen
      *
      * @param username Nutzer, der eine Karte ablegt
-     * @param card     Gibt an, welche Karte abgelegt wird
      * @return Ein Result, welches angibt, ob das Ablegen erfolgreich war
      */
-    public Result<Integer> discardCard(String username, Card card, String userToSkip) {
+    public Result<Player> discardCard(String username) {
         Player player = null;
 
         for (Player p : players) {
@@ -124,25 +149,26 @@ public class ServerGameRoom {
             }
         }
 
-        if (player != null) {
-            if (player.getOwnTurn() == Turn.AFTER_DRAW) {
-                List<Card> hand = player.getHand();
-                hand.remove(card);
-                player.updateHand(hand);
-
-                Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte abgelegt", getTimestamp(), "Server")));
-
-                checkForSkip(card, userToSkip);
-
-                checkForRoundOver(player);
-
-                return new Result<>(0);
-            } else {
-                return new Result<>("Karte ablegen ist nur im eigenen Zug nach dem Ziehen möglich");
-            }
-        } else {
+        if (player == null) {
             return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
         }
+        if (player.getOwnTurn() != Turn.AFTER_DRAW) {
+            return new Result<>("Karte ablegen ist nur im eigenen Zug nach dem Ziehen möglich");
+        }
+
+        return new Result<>(player);
+    }
+
+    public void handleDiscard(Player player, Card card, String userToSkip) {
+        List<Card> hand = player.getHand();
+        hand.remove(card);
+        player.updateHand(hand);
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte abgelegt", getTimestamp(), "Server")));
+
+        checkForSkip(card, userToSkip);
+
+        checkForRoundOver(player);
     }
 
     /**
@@ -155,7 +181,7 @@ public class ServerGameRoom {
      * @param appendToFront  Gibt an, ob die Karte vorne an die Phase angedockt werden soll
      * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
      */
-    public Result<Integer> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
+    public Result<DockWithPlayers> dockCard(String username, Card card, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
         Player[] player = extractDockPlayers(username, usernameToDock);
 
         if (player[0] != null) {
@@ -164,7 +190,11 @@ public class ServerGameRoom {
                     if (!player[1].getPhase().get(0).isEmpty()) {
                         Result<AppendType> result = appendToPhase(player[1].getPhase().get(0), player[1].getPhase().get(1), player[1].getCurrentPhase(), card, appendToPart1, appendToFront);
 
-                        return handleDock(result, player[0], player[1], card, appendToPart1, appendToFront);
+                        if (!result.isSuccess()) {
+                            return new Result<>(result.getError());
+                        }
+
+                        return new Result<>(new DockWithPlayers(player[0], player[1]));
                     } else {
                         return new Result<>("Das Andocken ist nur möglich, wenn der Spieler, an den angedockt werden soll, auch eine Phase ausgespielt hat");
                     }
@@ -180,13 +210,46 @@ public class ServerGameRoom {
     }
 
     /**
+     * Lässt einen Nutzer eine Karte an eine Phase anlegen
+     *
+     * @param player        Der Spieler, der eine Karte anlegt
+     * @param otherPlayer   Der Spieler, an dessen Phase die Karte angelegt wird
+     * @param card          Gibt an, welche Karte angelegt wird
+     * @param appendToPart1 Gibt an, ob die Karte an den ersten Teil der Phase angelegt werden soll
+     * @param appendToFront Gibt an, ob die Karte vorne an die Phase angedockt werden soll
+     */
+    public void handleDock(Player player, Player otherPlayer, Card card, boolean appendToPart1, boolean appendToFront) {
+        List<Card> hand = player.getHand();
+        hand.remove(card);
+        player.updateHand(hand);
+
+        List<List<Card>> phase = otherPlayer.getPhase();
+
+        if (appendToFront) {
+            phase.get(appendToPart1 ? 0 : 1).add(0, card);
+        } else {
+            phase.get(appendToPart1 ? 0 : 1).add(card);
+        }
+
+        otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte an die Phase von " + otherPlayer.username + " angelegt", getTimestamp(), "Server")));
+
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            sendNewGameState();
+        }
+    }
+
+    /**
      * Lässt einen Nutzer eine Phase ausspielen
      *
      * @param username    Nutzer, der eine Phase ausspielt
      * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
      * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
      */
-    public Result<Integer> playPhase(String username, List<List<Card>> phaseToPlay) {
+    public Result<PhaseWithUser> playPhase(String username, List<List<Card>> phaseToPlay) {
         Player player = null;
 
         for (Player p : players) {
@@ -198,7 +261,7 @@ public class ServerGameRoom {
         if (player != null) {
             if (player.getOwnTurn() == Turn.AFTER_DRAW && player.getPhase().get(0).isEmpty()) {
                 if (validatePhase(phaseToPlay.get(0), phaseToPlay.get(1), player.getCurrentPhase())) {
-                    return handePlayPhase(player, phaseToPlay);
+                    return new Result<>(new PhaseWithUser(player, phaseToPlay));
                 } else {
                     return new Result<>("Die Phase war nicht valide");
                 }
@@ -207,6 +270,38 @@ public class ServerGameRoom {
             }
         } else {
             return new Result<>("Nutzer \"" + username + "\" nicht in GameRoom von \"" + this.host + "\" gefunden");
+        }
+    }
+
+    /**
+     * Lässt einen Spieler eine Phase ausspielen
+     *
+     * @param player      Nutzer, der eine Phase ausspielt
+     * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
+     */
+    public void handlePlayPhase(Player player, List<List<Card>> phaseToPlay) {
+        List<Card> hand = player.getHand();
+        List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
+
+        for (Card card : phaseToPlay.get(0)) {
+            hand.remove(card);
+            phase.get(0).add(card);
+        }
+
+        for (Card card : phaseToPlay.get(1)) {
+            hand.remove(card);
+            phase.get(1).add(card);
+        }
+
+        player.updateHand(hand);
+        player.updatePhase(phase);
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Phase ausgespielt", getTimestamp(), "Server")));
+
+        if (player.getHand().isEmpty()) {
+            roundOver();
+        } else {
+            sendNewGameState();
         }
     }
 
@@ -332,77 +427,6 @@ public class ServerGameRoom {
     }
 
     /**
-     * Führt das Zeihen einer Karte durch
-     *
-     * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wurde
-     * @param player          Nutzer, der eine Karte zieht
-     * @return Ein Result, welches angibt, ob das Ziehen erfolgreich war
-     */
-    @ExcludeFromCoverage
-    private Result<Integer> handleDraw(boolean fromDiscardPile, Player player) {
-        List<Card> hand = player.getHand();
-
-        if (fromDiscardPile) {
-            if (discardPile.isEmpty()) {
-                return new Result<>("Der Ablagestapel ist leer");
-            }
-
-            hand.add(discardPile.pop());
-        } else {
-            hand.add(drawPile.pop());
-        }
-
-        player.updateHand(hand);
-        player.updateOwnTurn(Turn.AFTER_DRAW);
-
-        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte vom " + (fromDiscardPile ? "Ablagestapel" : "Nachziehstapel") + " gezogen", getTimestamp(), "Server")));
-        sendNewGameState();
-
-        return new Result<>(0);
-    }
-
-    /**
-     * Lässt einen Nutzer eine Karte an eine Phase anlegen
-     *
-     * @param result        Das Ergebnis des Anlegens an die Phase
-     * @param player        Der Spieler, der eine Karte anlegt
-     * @param otherPlayer   Der Spieler, an dessen Phase die Karte angelegt wird
-     * @param card          Gibt an, welche Karte angelegt wird
-     * @param appendToPart1 Gibt an, ob die Karte an den ersten Teil der Phase angelegt werden soll
-     * @param appendToFront Gibt an, ob die Karte vorne an die Phase angedockt werden soll
-     * @return Ein Result, welches angibt, ob das Andocken erfolgreich war
-     */
-    @ExcludeFromCoverage
-    private Result<Integer> handleDock(Result<AppendType> result, Player player, Player otherPlayer, Card card, boolean appendToPart1, boolean appendToFront) {
-        if (result.isSuccess()) {
-            List<Card> hand = player.getHand();
-            hand.remove(card);
-            player.updateHand(hand);
-
-            List<List<Card>> phase = otherPlayer.getPhase();
-
-            if (appendToFront) {
-                phase.get(appendToPart1 ? 0 : 1).add(0, card);
-            } else {
-                phase.get(appendToPart1 ? 0 : 1).add(card);
-            }
-
-            otherPlayer.updatePhase(List.of(new ArrayList<>(phase.get(0)), new ArrayList<>(phase.get(1))));
-        } else {
-            return new Result<>(result.getError());
-        }
-
-        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Karte an die Phase von " + otherPlayer.username + " angelegt", getTimestamp(), "Server")));
-
-        if (player.getHand().isEmpty()) {
-            roundOver();
-        } else {
-            sendNewGameState();
-        }
-        return new Result<>(0);
-    }
-
-    /**
      * Bestimmt anhand von Benutzernamen die Spieler, beim Andocken einer Karte
      *
      * @param username       Nutzer, der eine Karte ablegt
@@ -424,42 +448,6 @@ public class ServerGameRoom {
         }
 
         return player;
-    }
-
-    /**
-     * Lässt einen Spieler eine Phase ausspielen
-     *
-     * @param player      Nutzer, der eine Phase ausspielt
-     * @param phaseToPlay Gibt an welche Karten als Phase ausgespielt werden sollen
-     * @return Ein Result, welches angibt, ob das Ausspielen der Phase erfolgreich war
-     */
-    @ExcludeFromCoverage
-    private Result<Integer> handePlayPhase(Player player, List<List<Card>> phaseToPlay) {
-        List<Card> hand = player.getHand();
-        List<List<Card>> phase = List.of(new ArrayList<>(), new ArrayList<>());
-
-        for (Card card : phaseToPlay.get(0)) {
-            hand.remove(card);
-            phase.get(0).add(card);
-        }
-
-        for (Card card : phaseToPlay.get(1)) {
-            hand.remove(card);
-            phase.get(1).add(card);
-        }
-
-        player.updateHand(hand);
-        player.updatePhase(phase);
-
-        Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, player.username + " hat eine Phase ausgespielt", getTimestamp(), "Server")));
-
-        if (player.getHand().isEmpty()) {
-            roundOver();
-        } else {
-            sendNewGameState();
-        }
-
-        return new Result<>(0);
     }
 
     /**
@@ -717,5 +705,10 @@ public class ServerGameRoom {
 
     public List<Player> getPlayers() {
         return players;
+    }
+
+    @Override
+    public void run() {
+
     }
 }

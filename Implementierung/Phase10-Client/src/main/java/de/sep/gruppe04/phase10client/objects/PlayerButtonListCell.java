@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.objects;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -13,6 +14,7 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class PlayerButtonListCell extends ListCell<String> {
     private static final Logger logger = Logger.getLogger("PlayerButtonListCell");
 

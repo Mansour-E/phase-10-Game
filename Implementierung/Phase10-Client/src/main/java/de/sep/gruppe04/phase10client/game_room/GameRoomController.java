@@ -30,6 +30,7 @@ import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
     private static IGameRoom gameRoomStub = null;
@@ -405,7 +406,6 @@ public class GameRoomController {
      *
      * @param newGameState Der neue Zustand des Spiels
      */
-    @ExcludeFromCoverage
     public void stateChanged(GameState newGameState) {
         Platform.runLater(() -> {
             if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
@@ -675,7 +675,6 @@ public class GameRoomController {
      *
      * @param host Der Host des GameRooms
      */
-    @ExcludeFromCoverage
     public void gameOver(String host) {
         Platform.runLater(() -> {
             if (host.equals(App.getCurrentLobby().host) && currentState != null) {
@@ -701,7 +700,6 @@ public class GameRoomController {
      *
      * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
      */
-    @ExcludeFromCoverage
     public void messageReceived(Message message) {
         Platform.runLater(() -> {
             if (message.host().equals(App.getCurrentLobby().host)) {

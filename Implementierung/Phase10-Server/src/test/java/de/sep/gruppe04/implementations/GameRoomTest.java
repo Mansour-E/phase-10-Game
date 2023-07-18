@@ -1,8 +1,7 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
-import de.sep.gruppe04.objects.Card;
-import de.sep.gruppe04.objects.ServerGameRoom;
+import de.sep.gruppe04.objects.*;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
@@ -55,7 +54,7 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.drawCard("username", true)).thenReturn(new Result<>(0));
+        when(mockedServerGameRoom.drawCard("username", true)).thenReturn(new Result<>(new Player("")));
 
         // When
         Result<Integer> drawResult = gameRoom.drawCard("host", "username", true);
@@ -86,7 +85,7 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.playPhase(eq("username"), any())).thenReturn(new Result<>(0));
+        when(mockedServerGameRoom.playPhase(eq("username"), any())).thenReturn(new Result<>(new PhaseWithUser(null, null)));
 
         // When
         Result<Integer> playResult = gameRoom.playPhase("host", "username", List.of(new ArrayList<>(), new ArrayList<>()));
@@ -117,7 +116,7 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.dockCard(eq("username"), any(Card.class), eq("otherUsername"), anyBoolean(), anyBoolean())).thenReturn(new Result<>(0));
+        when(mockedServerGameRoom.dockCard(eq("username"), any(Card.class), eq("otherUsername"), anyBoolean(), anyBoolean())).thenReturn(new Result<>(new DockWithPlayers(null, null)));
 
         // When
         Result<Integer> dockResult = gameRoom.dockCard("host", "username", "joker.png", "otherUsername", true, true);
@@ -148,7 +147,7 @@ class GameRoomTest {
         // Given
         ServerGameRoom mockedServerGameRoom = mock(ServerGameRoom.class);
         mockedServer.when(() -> Server.getGameRoom("host")).thenReturn(mockedServerGameRoom);
-        when(mockedServerGameRoom.discardCard(eq("username"), any(), eq(""))).thenReturn(new Result<>(0));
+        when(mockedServerGameRoom.discardCard(eq("username"))).thenReturn(new Result<>(new Player("")));
 
         // When
         Result<Integer> discardResult = gameRoom.discardCard("host", "username", "joker.png", "");

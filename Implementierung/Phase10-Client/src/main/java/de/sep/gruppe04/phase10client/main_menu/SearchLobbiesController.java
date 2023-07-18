@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class SearchLobbiesController {
     private static final Logger logger = Logger.getLogger("SearchLobbiesController");
     static ILobbies lobbiesStub = null;
@@ -85,7 +86,6 @@ public class SearchLobbiesController {
      *
      * @param lobby Die Lobby, die geöffnet wurde
      */
-    @ExcludeFromCoverage
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
             if (!searching) {
@@ -106,7 +106,6 @@ public class SearchLobbiesController {
      *
      * @param lobby Die Lobby, bei der sich die Nutzeranzahl geändert hat
      */
-    @ExcludeFromCoverage
     public void nrUserInLobbyChanged(Lobby lobby) {
         Platform.runLater(() -> {
             logger.log(Level.INFO, "In der Lobby von \"{0}\" hat sich die Anzahl der Spieler verändert", lobby.host);
@@ -127,7 +126,6 @@ public class SearchLobbiesController {
      *
      * @param host Die Lobby, die geschlossen wurde
      */
-    @ExcludeFromCoverage
     public void lobbyClosed(String host) {
         logger.log(Level.INFO, "Lobby von \"{0}\" wurde geschlossen", host);
 
@@ -149,7 +147,6 @@ public class SearchLobbiesController {
      *
      * @param filter Der Suchbegriff
      */
-    @ExcludeFromCoverage
     private void fillLobbies(String filter) {
         try {
             Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();

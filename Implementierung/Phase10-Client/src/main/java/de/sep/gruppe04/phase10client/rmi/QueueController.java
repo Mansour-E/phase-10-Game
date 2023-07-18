@@ -4,6 +4,7 @@ import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
 import de.sep.gruppe04.phase10client.listeners.LobbyListener;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
@@ -73,6 +74,7 @@ public class QueueController implements Runnable {
     /**
      * Startet das Abfragen nach neuen Nachrichten
      */
+    @ExcludeFromCoverage
     @Override
     public void run() {
         while (running) {

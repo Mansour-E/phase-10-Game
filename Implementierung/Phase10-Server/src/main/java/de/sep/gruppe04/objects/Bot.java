@@ -1,6 +1,7 @@
 package de.sep.gruppe04.objects;
 
 import de.sep.gruppe04.phase10shared.objects.Phase;
+import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Logger;
 
 import java.util.*;
@@ -58,7 +59,12 @@ public class Bot extends Player {
      */
     private void doTurnEasy() {
         waitTwoSeconds();
-        gameRoom.drawCard(username, false);
+        Result<Player> drawResult = gameRoom.drawCard(username, false);
+
+        if (drawResult.isSuccess()) {
+            gameRoom.handleDraw(false, drawResult.getValue());
+        }
+
         waitTwoSeconds();
         discard(this.getHand());
     }
@@ -74,12 +80,20 @@ public class Bot extends Player {
         // Falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
         if (!ownPhase.get(0).isEmpty()) {
             waitTwoSeconds();
-            gameRoom.drawCard(username, false);
+            Result<Player> drawResult = gameRoom.drawCard(username, false);
+
+            if (drawResult.isSuccess()) {
+                gameRoom.handleDraw(false, drawResult.getValue());
+            }
             waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
             waitTwoSeconds();
-            gameRoom.discardCard(username, hand.get(0), null);
+            Result<Player> discardResult = gameRoom.discardCard(username);
+
+            if (discardResult.isSuccess()) {
+                gameRoom.handleDiscard(discardResult.getValue(), hand.get(0), "");
+            }
         }
         // Sonst betrachte auch Ablagestapel und versuche, Phase auszuspielen
         else {
@@ -121,10 +135,16 @@ public class Bot extends Player {
         sequence = extractSequence(hand, sequenceLength);
 
         // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand oder in Folge passt, ziehe diese
-        gameRoom.drawCard(username,
-                multiple.size() < multipleCount && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()
-                        || (sequence.size() < sequenceLength && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())))
-        );
+        boolean fromDiscard = multiple.size() < multipleCount && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()
+                || (sequence.size() < sequenceLength && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())));
+
+        Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
+
+        if (drawResult.isSuccess()) {
+            gameRoom.handleDraw(fromDiscard, drawResult.getValue());
+        }
+
+
 
         // Handkarten aktualisieren
         hand = this.getHand();
@@ -142,7 +162,13 @@ public class Bot extends Player {
         if (multiple.size() == multipleCount && sequence.size() == sequenceLength) {
             phase.add(multiple);
             phase.add(sequence);
-            gameRoom.playPhase(username, phase);
+
+            Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
+
+            if (playPhaseResult.isSuccess()) {
+                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());
+            }
+
             waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
@@ -179,8 +205,14 @@ public class Bot extends Player {
         // Sonst ziehe vom Aufnahmestapel.
         longestSequence = extractSequence(hand, sequenceLength);
 
-        gameRoom.drawCard(username, longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())
-                || longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number()));
+        boolean fromDiscard = longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())
+                || longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number());
+
+        Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
+
+        if (drawResult.isSuccess()) {
+            gameRoom.handleDraw(fromDiscard, drawResult.getValue());
+        }
 
         // Handkarten aktualisieren
         hand = this.getHand();
@@ -189,7 +221,12 @@ public class Bot extends Player {
         longestSequence = extractSequence(hand, sequenceLength);
         if (longestSequence.size() == sequenceLength) {
             phase.add(longestSequence);
-            gameRoom.playPhase(username, phase);
+            Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
+
+            if (playPhaseResult.isSuccess()) {
+                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());
+            }
+
             waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
@@ -222,7 +259,13 @@ public class Bot extends Player {
         mostCardsOfSameColor = extractColor(hand, colorCount);
 
         // Falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
-        gameRoom.drawCard(username, mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color());
+        boolean fromDiscard = mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color();
+
+        Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
+
+        if (drawResult.isSuccess()) {
+            gameRoom.handleDraw(fromDiscard, drawResult.getValue());
+        }
 
         // Handkarten aktualisieren
         hand = this.getHand();
@@ -231,7 +274,12 @@ public class Bot extends Player {
         // Falls passende Karte gezogen, Phase ausspielen
         if (mostCardsOfSameColor.size() == colorCount) {
             phase.add(mostCardsOfSameColor);
-            gameRoom.playPhase(username, phase);
+            Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
+
+            if (playPhaseResult.isSuccess()) {
+                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());
+            }
+
             waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
@@ -270,9 +318,15 @@ public class Bot extends Player {
 
         smallMultiple = extractMultiple(hand, multiple2);
 
-        // falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-        gameRoom.drawCard(username, (bigMultiple.size() < multiple1 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
-                || (smallMultiple.size() < multiple2 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()));
+        // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
+        boolean fromDiscard = (bigMultiple.size() < multiple1 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
+                || (smallMultiple.size() < multiple2 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number());
+
+        Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
+
+        if (drawResult.isSuccess()) {
+            gameRoom.handleDraw(fromDiscard, drawResult.getValue());
+        }
 
         // Handkarten aktualisieren
         hand = this.getHand();
@@ -290,7 +344,12 @@ public class Bot extends Player {
         if (bigMultiple.size() == multiple1 && smallMultiple.size() == multiple2) {
             phase.add(bigMultiple.subList(0, multiple1));
             phase.add(smallMultiple.subList(0, multiple2));
-            gameRoom.playPhase(username, phase);
+            Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
+
+            if (playPhaseResult.isSuccess()) {
+                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());
+            }
+
             waitTwoSeconds();
             tryToDock();
             hand = this.getHand();
@@ -462,7 +521,12 @@ public class Bot extends Player {
                 // falls ein Spieler bereits eine Phase ausgelegt hat, wähle diesen als Ziel
                 for (Player p : players) {
                     if (!p.getPhase().get(0).isEmpty() && !p.username.equals(this.username)) {
-                        gameRoom.discardCard(username, this.getHand().get(i), p.username);
+                        Result<Player> discardResult = gameRoom.discardCard(username);
+
+                        if (discardResult.isSuccess()) {
+                            gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), p.username);
+                        }
+
                         return;
                     }
                 }
@@ -470,12 +534,21 @@ public class Bot extends Player {
                 while (true) {
                     int randomNr = random.nextInt(players.size());
                     if (!players.get(randomNr).username.equals(this.username)) {
-                        gameRoom.discardCard(username, this.getHand().get(i), players.get(randomNr).username);
+                        Result<Player> discardResult = gameRoom.discardCard(username);
+
+                        if (discardResult.isSuccess()) {
+                            gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), players.get(randomNr).username);
+                        }
+
                         return;
                     }
                 }
             } else if (cards.get(i).type() == CardType.NUMBER_CARD) {
-                gameRoom.discardCard(username, cards.get(i), null);
+                Result<Player> discardResult = gameRoom.discardCard(username);
+
+                if (discardResult.isSuccess()) {
+                    gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), "");
+                }
                 return;
             }
         }
@@ -494,13 +567,17 @@ public class Bot extends Player {
                 break;
             }
 
+            boolean[][] possibleDockPositions = new boolean[][] {new boolean[] {true, true}, new boolean[] {true, false}, new boolean[] {false, true},new boolean[] {false, false}};
+
             // Versuchen, an die Phasen aller Spieler anzulegen
-            for (Player p : gameRoom.getPlayers()) {
-                if (gameRoom.dockCard(username, c, p.username, true, true).isSuccess()
-                        || gameRoom.dockCard(username, c, p.username, true, false).isSuccess()
-                        || gameRoom.dockCard(username, c, p.username, false, true).isSuccess()
-                        || gameRoom.dockCard(username, c, p.username, false, false).isSuccess()) {
-                    break;
+            playerLoop: for (Player p : gameRoom.getPlayers()) {
+                for (boolean[] dockPosition : possibleDockPositions) {
+                    Result<DockWithPlayers> dockResult = gameRoom.dockCard(username, c, p.username, dockPosition[0], dockPosition[1]);
+
+                    if (dockResult.isSuccess()) {
+                        gameRoom.handleDock(dockResult.getValue().player(), dockResult.getValue().otherPlayer(), c, dockPosition[0], dockPosition[1]);
+                        break playerLoop;
+                    }
                 }
             }
         }

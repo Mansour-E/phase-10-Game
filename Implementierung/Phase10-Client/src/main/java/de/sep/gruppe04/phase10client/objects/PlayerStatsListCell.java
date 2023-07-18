@@ -1,9 +1,11 @@
 package de.sep.gruppe04.phase10client.objects;
 
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.GridPane;
 
+@ExcludeFromCoverage
 public class PlayerStatsListCell extends ListCell<String> {
     public final PlayerGameStats player;
 

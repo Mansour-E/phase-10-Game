@@ -9,12 +9,11 @@ import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
-import de.sep.gruppe04.utils.LeaveGameThread;
+import de.sep.gruppe04.utils.threads.*;
 import de.sep.gruppe04.utils.Logger;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Level;
 
@@ -47,7 +46,14 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        return gameRoom.drawCard(username, fromDiscardPile);
+        Result<Player> drawResult = gameRoom.drawCard(username, fromDiscardPile);
+
+        if (drawResult.isSuccess()) {
+            DrawCardThread.draw(gameRoom, drawResult.getValue(), fromDiscardPile);
+            return new Result<>(0);
+        }
+
+        return new Result<>(drawResult.getError());
     }
 
     /**
@@ -64,9 +70,14 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.playPhase(username, convertPhaseToCardsList(cards));
+        Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, convertPhaseToCardsList(cards));
 
-        return new Result<>(0);
+        if (playPhaseResult.isSuccess()) {
+            PlayPhaseThread.play(gameRoom, playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());
+            return new Result<>(0);
+        }
+
+        return new Result<>(playPhaseResult.getError());
     }
 
     /**
@@ -84,9 +95,14 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.dockCard(username, convertToCard(cardString), usernameToDock, appendToPart1, appendToFront);
+        Result<DockWithPlayers> dockResult = gameRoom.dockCard(username, convertToCard(cardString), usernameToDock, appendToPart1, appendToFront);
 
-        return new Result<>(0);
+        if (dockResult.isSuccess()) {
+            DockCardThread.dock(gameRoom, dockResult.getValue().player(), dockResult.getValue().otherPlayer(), convertToCard(cardString), appendToPart1, appendToFront);
+            return new Result<>(0);
+        }
+
+        return new Result<>(dockResult.getError());
     }
 
     /**
@@ -103,9 +119,14 @@ public class GameRoom implements IGameRoom {
             return new Result<>("GameRoom nicht gefunden");
         }
 
-        gameRoom.discardCard(username, convertToCard(cardString), userToSkip);
+        Result<Player> discardResult = gameRoom.discardCard(username);
 
-        return new Result<>(0);
+        if (discardResult.isSuccess()) {
+            DiscardCardThread.discard(gameRoom, discardResult.getValue(), convertToCard(cardString), userToSkip);
+            return new Result<>(0);
+        }
+
+        return new Result<>(discardResult.getError());
     }
 
     @Override
@@ -160,8 +181,6 @@ public class GameRoom implements IGameRoom {
     @ExcludeFromCoverage
     private Card convertToCard(String path) {
         String[] pathParts = path.split("(?<=/)");
-
-        System.out.println(Arrays.toString(pathParts));
 
         if (pathParts.length > 0) {
             String typePath = pathParts[0];

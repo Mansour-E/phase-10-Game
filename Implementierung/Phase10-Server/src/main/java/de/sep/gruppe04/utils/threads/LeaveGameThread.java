@@ -1,4 +1,4 @@
-package de.sep.gruppe04.utils;
+package de.sep.gruppe04.utils.threads;
 
 import de.sep.gruppe04.objects.ServerGameRoom;
 

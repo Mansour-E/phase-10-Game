@@ -102,7 +102,6 @@ public class SettingsController {
      * @param value Auflösung, deren Index gesucht wird
      * @return Index der Auflösung
      */
-    @ExcludeFromCoverage
     public int indexOf(String value) {
         return IntStream.range(0, resolutions.length).filter(i -> resolutions[i].equals(value)).findFirst().orElse(-1);
     }

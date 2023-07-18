@@ -12,4 +12,5 @@ module de.sep.gruppe04 {
     exports de.sep.gruppe04.implementations;
     exports de.sep.gruppe04.objects;
     exports de.sep.gruppe04.utils;
+    exports de.sep.gruppe04.utils.threads;
 }

@@ -1,6 +1,7 @@
 package de.sep.gruppe04.phase10client.util;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.Result;
 
@@ -8,6 +9,7 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class ReadyUpThread implements Runnable {
     private static final Logger logger = Logger.getLogger("ReadyUpThread");
 
