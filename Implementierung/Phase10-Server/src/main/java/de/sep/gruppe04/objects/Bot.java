@@ -3,12 +3,8 @@ package de.sep.gruppe04.objects;
 import de.sep.gruppe04.phase10shared.objects.Phase;
 import de.sep.gruppe04.utils.Logger;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.logging.Level;
-import java.util.stream.Collectors;
 
 /**
  * Die Class "Bot" steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10.
@@ -356,7 +352,8 @@ public class Bot extends Player {
         cards.removeIf(c -> c.type().equals(CardType.SKIP));
 
         // Gleiche Zahlen entfernen, dann sortieren
-        cards.stream().collect(Collectors.toMap(Card::number, p -> p, (p, q) -> p)).values();
+        HashSet<CardNumber> seen = new HashSet<>();
+        cards.removeIf(c -> !seen.add(c.number()));
         cards.sort(Comparator.comparingInt(a -> a.number().getValue()));
 
 
@@ -365,11 +362,15 @@ public class Bot extends Player {
             List<Card> sequence = new ArrayList<>();
             sequence.add(cards.get(i));
 
-            for (int j = i + 1; j < cards.size(); j++) {
-                if (cards.get(j).number().isSuccTo(cards.get(j - 1).number())) {
+            int j = i + 1;
+            int k = 0;
+            while (j < cards.size()) {
+                if (cards.get(j).number().isSuccTo(sequence.get(k).number())) {
                     sequence.add(cards.get(j));
+                    j++;
+                    k++;
                 } else if (x > 0) {
-                    switch (j) {
+                    switch (sequence.get(k).number().getValue() + 1) {
                         case 1 -> sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ONE));
                         case 2 -> sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWO));
                         case 3 -> sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.THREE));
@@ -384,13 +385,12 @@ public class Bot extends Player {
                         case 12 -> sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWELVE));
                         default -> Logger.log(Level.WARNING, methodSource, "Keine Karte mit Wert " + j + " vorhanden");
                     }
-
                     x--;
+                    k++;
                 } else {
                     break;
                 }
             }
-
             if (sequence.size() > result.size()) {
                 result = sequence;
                 if (result.size() >= max) {
