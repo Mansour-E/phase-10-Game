@@ -6,7 +6,6 @@ import de.sep.gruppe04.implementations.Queue;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
-import de.sep.gruppe04.phase10shared.objects.queue.GameRoomMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 
@@ -31,6 +30,8 @@ public class ServerGameRoom {
     private int currentPlayer;
     private Deque<Card> drawPile = new LinkedList<>();
     private Deque<Card> discardPile = new LinkedList<>();
+
+    private int ready;
 
     /**
      * Konstruktor zum Testen.
@@ -57,11 +58,24 @@ public class ServerGameRoom {
         this.startTime = LocalDateTime.now();
         this.players = players;
         this.currentPlayer = 0;
+        this.ready = 0;
 
         setGameRoomForBots();
+    }
 
-        initializeCards(); // Initialisiert die Karten
-        resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
+    public void readyUp() {
+        ready++;
+
+        int nrHumans = 0;
+
+        for (Player player : players) {
+            if (player instanceof HumanPlayer) nrHumans++;
+        }
+
+        if (ready >= nrHumans) {
+            initializeCards(); // Initialisiert die Karten
+            resetGame(); // Mischt den Nachziehstapel und lässt alle 10 Karten ziehen
+        }
     }
 
     /**
@@ -216,7 +230,7 @@ public class ServerGameRoom {
 
             manager.updateStats(player.username, false, (int) ChronoUnit.SECONDS.between(startTime, LocalDateTime.now()));
 
-            Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.PLAYER_LEFT, new GameRoomMessage(this.host, username)));
+            sendNewGameState();
 
             checkEmptyGameRoom();
         }
@@ -306,6 +320,10 @@ public class ServerGameRoom {
 
         // Oberste Karte auf den Nachziehstapel legen
         discardPile = new LinkedList<>(Collections.singletonList(drawPile.pop()));
+
+        nextPlayer();
+
+        sendNewGameState();
     }
 
     /**
@@ -447,6 +465,7 @@ public class ServerGameRoom {
         for (Player gameRoomPlayer : players) {
             if (!gameRoomPlayer.username.equals(player.username)) {
                 opponents.add(new StatePlayer(
+                        gameRoomPlayer.username,
                         gameRoomPlayer.getHand().size(),
                         convertPhaseToPaths(gameRoomPlayer.getPhase()),
                         gameRoomPlayer.getCurrentPhase(),
@@ -491,6 +510,11 @@ public class ServerGameRoom {
             nextPlayer();
         } else {
             players.get(currentPlayer).updateOwnTurn(Turn.DRAW);
+
+            Player p = players.get(currentPlayer);
+            if (p instanceof Bot bot) {
+                bot.doTurn();
+            }
         }
     }
 
@@ -524,9 +548,9 @@ public class ServerGameRoom {
             }
 
             Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.GAME_OVER, this.host));
+        } else {
+            resetGame();
         }
-
-        resetGame();
     }
 
     /**
@@ -583,11 +607,6 @@ public class ServerGameRoom {
             nextPlayer();
 
             sendNewGameState();
-
-            Player p = players.get(currentPlayer);
-            if (p instanceof Bot bot) {
-                bot.doTurn();
-            }
         }
     }
 

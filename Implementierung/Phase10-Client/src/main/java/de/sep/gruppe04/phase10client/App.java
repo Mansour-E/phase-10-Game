@@ -1,5 +1,6 @@
 package de.sep.gruppe04.phase10client;
 
+import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import javafx.application.Application;
@@ -7,9 +8,12 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.JavaFXBuilderFactory;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
+import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -19,6 +23,7 @@ public class App extends Application {
     private static final Logger logger = Logger.getLogger("App");
     private static String currentUser = "";
     private static Lobby currentLobby = null;
+    private static List<PlayerGameStats> playerGameStatsList = null;
     private static Stage stage;
     private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);
 
@@ -41,6 +46,14 @@ public class App extends Application {
 
     public static void setCurrentLobby(Lobby newCurrentLobby) {
         currentLobby = newCurrentLobby;
+    }
+
+    public static List<PlayerGameStats> getPlayerGameStatsList() {
+        return playerGameStatsList;
+    }
+
+    public static void setPlayerGameStatsList(List<PlayerGameStats> playerGameStatsList) {
+        App.playerGameStatsList = playerGameStatsList;
     }
 
     /**
@@ -102,6 +115,12 @@ public class App extends Application {
 
         boolean fullscreen = prefs.getBoolean("phase10_fullscreen", false);
         stage.setFullScreen(fullscreen);
+
+        stage.setTitle("Phase 10");
+
+        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+        File image = new File(imageFolder, "icon.png");
+        stage.getIcons().add(new Image(String.valueOf(image.toURI())));
 
         stage.show();
     }

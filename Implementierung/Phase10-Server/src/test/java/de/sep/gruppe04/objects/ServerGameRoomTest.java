@@ -592,7 +592,7 @@ public class ServerGameRoomTest {
         gameRoom.playerLeft("otherUser");
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(0));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(1));
     }
 
     @Test
@@ -609,7 +609,7 @@ public class ServerGameRoomTest {
         gameRoom.playerLeft("user");
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(3));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(5));
     }
 
     @Test
@@ -624,6 +624,6 @@ public class ServerGameRoomTest {
         gameRoom.playerLeft("otherUser");
 
         // Then
-        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(1));
+        queueMockedStatic.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(3));
     }
 }

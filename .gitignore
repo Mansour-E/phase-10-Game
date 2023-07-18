@@ -20,7 +20,17 @@
 .idea_modules/
 
 # Outputs
-**/target/
+**/target/archive-tmp
+**/target/surefire-reports
+**/target/classes
+**/target/generated-sources
+**/target/generated-test-sources
+**/target/maven-archiver
+**/target/maven-status
+**/target/test-classes
+**/target/*.jar
+!**/target/Phase10-Client-jar-with-dependencies.jar
+!**/target/Phase10-Server-jar-with-dependencies.jar
 **/out/
 *.log
 
