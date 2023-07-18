@@ -41,6 +41,9 @@ public class GameRoomController {
     @FXML
     public Label ownNameLabel;
 
+    @FXML
+    public Button playPhase;
+
     //Spieler1
     @FXML
     public Button player1Phase1DockUp;
@@ -164,6 +167,9 @@ public class GameRoomController {
 
     @FXML
     public Button discardPileDraw;
+
+    @FXML
+    public Button discardCard;
 
     // Label der Namen
     @FXML
@@ -314,6 +320,7 @@ public class GameRoomController {
         //ActionHandler Buttons
         drawPileDraw.setOnAction(e -> drawCardPressed(true));
         discardPileDraw.setOnAction(e -> drawCardPressed(false));
+        discardCard.setOnAction(e -> discardcurrentCard());
 
         player1Phase1DockUp.setOnAction(e -> dockCard(1, true, true));
         player1Phase1DockDown.setOnAction(e -> dockCard(1, false, true));
@@ -387,39 +394,149 @@ public class GameRoomController {
         }
     }
 
-    /**
-     * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
-     *
-     * @param newGameState Der neue Zustand des Spiels
-     */
-    @ExcludeFromCoverage
-    public void stateChanged(GameState newGameState) {
-        Platform.runLater(() -> {
-            if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
-                currentState = newGameState;
+    private void discardcurrentCard() {
 
-                sitDownPlayer();
-                updateHandCards();
-                updateDiscardPile();
-                updateHands();
-                updatePhases();
+        String currentUser = App.getCurrentUser();
+        String card = currentState.ownHand().get(cardClicked);
+        if(currentState.user().equals(currentUser)){
+            try {
+                Result<Integer> dockCardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, "");
 
+                if (!dockCardResult.isSuccess()) {
+                    logger.log(Level.WARNING, dockCardResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
 
-                // TODO: Methode um alles zu updaten
+                }
             }
-        });
-    }
+        }
 
-    /**
-     * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
-     */
-    public void sitDownPlayer() {
+        /**
+         * Der Zustand des Spiels hat sich verändert und muss im Client aktualisiert werden
+         *
+         * @param newGameState Der neue Zustand des Spiels
+         */
+        @ExcludeFromCoverage
+        public void stateChanged (GameState newGameState){
+            Platform.runLater(() -> {
+                if (newGameState.host().equals(App.getCurrentLobby().host) && newGameState.user().equals(App.getCurrentUser())) {
+                    currentState = newGameState;
 
-        if (currentState != null) {
+                    sitDownPlayer();
+                    updateHandCards();
+                    updateDiscardPile();
+                    updateHands();
+                    updatePhases();
 
-            String ownName = App.getCurrentUser();
 
-            List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
+                    // TODO: Methode um alles zu updaten
+                }
+            });
+        }
+
+        /**
+         * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
+         */
+        public void sitDownPlayer () {
+
+            if (currentState != null) {
+
+                String ownName = App.getCurrentUser();
+
+                List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer();
+
+                for (int i = 0; i < playerList.size(); i++) {
+
+                    if (Objects.equals(playerList.get(i).username(), ownName)) {
+                        playerList.remove(i);
+
+                    }
+                }
+
+
+                Integer player = playerList.size();
+
+                for (int i = 0; i < player; i++) {
+                    for (Node node : playerGrids.get(i).getChildren()) {
+                        node.setVisible(true);
+                    }
+                }
+                for (int i = player; i < 5; i++) {
+                    for (Node node : playerGrids.get(i).getChildren()) {
+                        node.setVisible(false);
+                    }
+                }
+                for (int i = 0; i < player; i++) {
+                    namePlayerList.get(i).setText(playerList.get(i).username());
+                }
+            }
+        }
+
+        /**
+         * Hilfsfunktion updatet Handkarten
+         */
+        public void updateHandCards () {
+            if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
+                List<String> handCards = currentState.ownHand();
+                File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+                for (int i = 0; i < handCards.size(); i++) {
+                    File image = new File(imageFolder, handCards.get(i));
+                    imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
+                    imageViewCardList.get(i).setVisible(true);
+                }
+                for (int i = handCards.size(); i < 11; i++) {
+                    imageViewCardList.get(i).setVisible(false);
+
+                }
+            }
+
+        }
+
+        /**
+         * Hilfsfunktion updatet den Discardpile
+         */
+        public void updateDiscardPile () {
+            if (currentState != null) {
+                String discardPile = currentState.discardPile();
+
+                File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+
+                if (discardPile != null) {
+                    File image = new File(imageFolder, discardPile);
+                    discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
+                }
+            }
+        }
+
+        /**
+         * Hilfsfunktion : updatet Handkarten Mitspieler
+         */
+        public void updateHands () {
+            if (currentState != null) {
+                List<StatePlayer> opponents = currentState.opponents();
+                //System.out.print(App.getCurrentLobby().getPlayer());
+                for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
+                ) {
+                    String oppositeUser = oppositePlayer.username();
+                    for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
+                        if (namePlayerList.get(i).getText().equals(oppositeUser)) {
+                            handLabel.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
+                            //updatePhase();
+                        }
+                    }
+
+                }
+            }
+
+        }
+
+        public void updatePhases () {
+
+            String ownName = App.getCurrentUser(); //der Spieler am PC
+
+            List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer(); //Liste Spieler Lobby ohne ownName
 
             for (int i = 0; i < playerList.size(); i++) {
 
@@ -429,139 +546,55 @@ public class GameRoomController {
                 }
             }
 
+            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile()); //ImageFolder
 
-            Integer player = playerList.size();
+            if (currentState != null && currentState.user().equals(ownName)) { //Fall ownName ist dran
+                Phase currentPhase = currentState.ownCurrentPhase();
+                String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
+                String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
 
-            for (int i = 0; i < player; i++) {
-                for (Node node : playerGrids.get(i).getChildren()) {
-                    node.setVisible(true);
+                //update eigene Phase
+                ownPhase1.setText(phase1);
+                ownPhase2.setText(phase2);
+
+                if (!currentState.ownPhase().get(0).isEmpty()) { //Fall Karten in Phase1 nicht Empty ist z.B. Phase7 oder anfang
+                    File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
+                    File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(-1));
+
+                    ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
+                    ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
+
+                }
+                if (!currentState.ownPhase().get(0).isEmpty()) {
+                    File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
+                    File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(-1));
+
+                    ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
+                    ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                 }
             }
-            for (int i = player; i < 5; i++) {
-                for (Node node : playerGrids.get(i).getChildren()) {
-                    node.setVisible(false);
-                }
-            }
-            for (int i = 0; i < player; i++) {
-                namePlayerList.get(i).setText(playerList.get(i).username());
-            }
-        }
-    }
 
-    /**
-     * Hilfsfunktion updatet Handkarten
-     */
-    public void updateHandCards() {
-        if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
-            List<String> handCards = currentState.ownHand();
-            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-            for (int i = 0; i < handCards.size(); i++) {
-                File image = new File(imageFolder, handCards.get(i));
-                imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
-                imageViewCardList.get(i).setVisible(true);
-            }
-            for (int i = handCards.size(); i < 11; i++) {
-                imageViewCardList.get(i).setVisible(false);
-
-            }
-        }
-
-    }
-
-    /**
-     * Hilfsfunktion updatet den Discardpile
-     */
-    public void updateDiscardPile() {
-        if (currentState != null) {
-            String discardPile = currentState.discardPile();
-
-            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-
-            if (discardPile != null) {
-                File image = new File(imageFolder, discardPile);
-                discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
-            }
-        }
-    }
-
-    /**
-     * Hilfsfunktion : updatet Handkarten Mitspieler
-     */
-    public void updateHands() {
-        if (currentState != null) {
-            List<StatePlayer> opponents = currentState.opponents();
-            //System.out.print(App.getCurrentLobby().getPlayer());
-            for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
-            ) {
-                String oppositeUser = oppositePlayer.username();
-                for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
-                    if (namePlayerList.get(i).getText().equals(oppositeUser)) {
-                        handLabel.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
-                        //updatePhase();
-                    }
-                }
-
-            }
-        }
-
-    }
-
-    public void updatePhases() {
-
-        String ownName = App.getCurrentUser(); //der Spieler am PC
-
-        List<LobbyPlayer> playerList = App.getCurrentLobby().getPlayer(); //Liste Spieler Lobby ohne ownName
-
-        for (int i = 0; i < playerList.size(); i++) {
-
-            if (Objects.equals(playerList.get(i).username(), ownName)) {
-                playerList.remove(i);
-
-            }
-        }
-
-        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile()); //ImageFolder
-
-        if (currentState != null && currentState.user().equals(ownName)) { //Fall, dass ownName gerade auch dran ist
-            Phase currentPhase = currentState.ownCurrentPhase();
-            String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
-            String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
-
-            //update eigene Phase
-            ownPhase1.setText(phase1);
-            ownPhase2.setText(phase2);
-            if (!currentState.ownPhase().get(0).isEmpty()) { //Fall Karten in Phase1 nicht Empty ist z.B. Phase7 oder anfang
-                File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
-                File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(-1));
-
-                ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-
-            }
-            if(!currentState.ownPhase().get(0).isEmpty()){
-                File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
-                File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(-1));
-
-                ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
-            }
-        } else { // Fall AppUSer ist nicht am Zug
             for (StatePlayer opponent : currentState.opponents() //gehe durch opponents und finde den der an der Reihe is
             ) {
                 if (opponent.username().equals(currentState.user())) {
+
                     StatePlayer currentStateUser = opponent;
                     Phase currentPhase = currentStateUser.currentPhase(); // nimm dir vom Opponent der an der Reihe ist, die Karten
+                    String phase1 = translateCurrentPhase(currentPhase).get(0);// String phase1
+                    String phase2 = translateCurrentPhase(currentPhase).get(1);// string phase2
+
+
                     File phase1First = new File(imageFolder, currentStateUser.phase().get(0).get(0));
                     File phase1Second = new File(imageFolder, currentStateUser.phase().get(0).get(-1));
                     File phase2first = new File(imageFolder, currentStateUser.phase().get(-1).get(0));
                     File phase2Second = new File(imageFolder, currentStateUser.phase().get(-1).get(-1));
 
-
                     Integer numberPlayer = playerList.indexOf(ownName);
 
                     switch (numberPlayer) { // fuege Karten an geeigneter Stelle ein
                         case 1:
-                            System.out.println("Jetzt sollte bild updaten");
+                            labelplayer1Phase1.setText(phase1);
+                            labelplayer1Phase2.setText(phase2);
                             player1Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                             player1Phase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
                             player1Phase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
@@ -569,24 +602,32 @@ public class GameRoomController {
 
                             break;
                         case 2:
+                            labelplayer2Phase1.setText(phase1);
+                            labelplayer2Phase2.setText(phase2);
                             player2Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                             player2Phase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
                             player2Phase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
                             player2Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                             break;
                         case 3:
+                            labelplayer3Phase1.setText(phase1);
+                            labelplayer3Phase2.setText(phase2);
                             player3Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                             player3Phase2LeftImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
                             player3Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
                             player3Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                             break;
                         case 4:
+                            labelplayer4Phase1.setText(phase1);
+                            labelplayer4Phase2.setText(phase2);
                             player4Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                             player4Phase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
                             player4Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
                             player4Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                             break;
                         case 5:
+                            labelplayer5Phase1.setText(phase1);
+                            labelplayer5Phase2.setText(phase2);
                             player5Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
                             player5Phase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
                             player5Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
@@ -595,144 +636,115 @@ public class GameRoomController {
                     }
                 }
             }
-        }
-    }
 
-    public List<String> translateCurrentPhase(Phase currentPhase) {
-
-
-        List<String> phasen = new ArrayList<>();
-        if (currentPhase.equals(null)) {
-            phasen.add("");
-            phasen.add("");
-        } else if (currentPhase == Phase.ONE) {
-
-            phasen.add("3ling");
-            phasen.add("3ling");
-
-        } else if (currentPhase == Phase.TWO) {
-            phasen.add("3ling");
-            phasen.add("4Folge");
-
-        } else if (currentPhase == Phase.THREE) {
-            phasen.add("4ling");
-            phasen.add("4Folge");
-
-        } else if (currentPhase == Phase.FOUR) {
-            phasen.add("7Folge");
-            phasen.add("");
-
-        } else if (currentPhase == Phase.FIVE) {
-            phasen.add("8Folge");
-            phasen.add("");
-
-        } else if (currentPhase == Phase.SIX) {
-            phasen.add("9Folge");
-            phasen.add("");
-
-        } else if (currentPhase == Phase.SEVEN) {
-            phasen.add("4ling");
-            phasen.add("4ling");
-
-        } else if (currentPhase == Phase.EIGHT) {
-            phasen.add("7Farbe");
-            phasen.add("");
-
-        } else if (currentPhase == Phase.NINE) {
-            phasen.add("5Ling");
-            phasen.add("2Ling");
-
-        } else if (currentPhase == Phase.TEN) {
-            phasen.add("5ling");
-            phasen.add("3ling");
         }
 
-        return phasen;
-    }
+        public List<String> translateCurrentPhase (Phase currentPhase){
 
-    /**
-     * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
-     *
-     * @param host Der Host des GameRooms
-     */
-    @ExcludeFromCoverage
-    public void gameOver(String host) {
-        Platform.runLater(() -> {
-            if (host.equals(App.getCurrentLobby().host) && currentState != null) {
-                List<PlayerGameStats> playerStats = new ArrayList<>();
-                playerStats.add(new PlayerGameStats(App.getCurrentUser(), currentState.ownCurrentPhase().getValue(), currentState.ownPoints()));
 
-                for (StatePlayer opponent : currentState.opponents()) {
-                    playerStats.add(new PlayerGameStats(opponent.username(), opponent.currentPhase().getValue(), opponent.points()));
+            List<String> phasen = new ArrayList<>();
+            if (currentPhase.equals(null)) {
+                phasen.add("");
+                phasen.add("");
+            } else if (currentPhase == Phase.ONE) {
+
+                phasen.add("3ling");
+                phasen.add("3ling");
+
+            } else if (currentPhase == Phase.TWO) {
+                phasen.add("3ling");
+                phasen.add("4Folge");
+
+            } else if (currentPhase == Phase.THREE) {
+                phasen.add("4ling");
+                phasen.add("4Folge");
+
+            } else if (currentPhase == Phase.FOUR) {
+                phasen.add("7Folge");
+                phasen.add("");
+
+            } else if (currentPhase == Phase.FIVE) {
+                phasen.add("8Folge");
+                phasen.add("");
+
+            } else if (currentPhase == Phase.SIX) {
+                phasen.add("9Folge");
+                phasen.add("");
+
+            } else if (currentPhase == Phase.SEVEN) {
+                phasen.add("4ling");
+                phasen.add("4ling");
+
+            } else if (currentPhase == Phase.EIGHT) {
+                phasen.add("7Farbe");
+                phasen.add("");
+
+            } else if (currentPhase == Phase.NINE) {
+                phasen.add("5Ling");
+                phasen.add("2Ling");
+
+            } else if (currentPhase == Phase.TEN) {
+                phasen.add("5ling");
+                phasen.add("3ling");
+            }
+
+            return phasen;
+        }
+
+        /**
+         * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
+         *
+         * @param host Der Host des GameRooms
+         */
+        @ExcludeFromCoverage
+        public void gameOver (String host){
+            Platform.runLater(() -> {
+                if (host.equals(App.getCurrentLobby().host) && currentState != null) {
+                    List<PlayerGameStats> playerStats = new ArrayList<>();
+                    playerStats.add(new PlayerGameStats(App.getCurrentUser(), currentState.ownCurrentPhase().getValue(), currentState.ownPoints()));
+
+                    for (StatePlayer opponent : currentState.opponents()) {
+                        playerStats.add(new PlayerGameStats(opponent.username(), opponent.currentPhase().getValue(), opponent.points()));
+                    }
+
+                    App.setPlayerGameStatsList(playerStats);
+                    App.setCurrentLobby(null);
+                    QueueController.updateQueueType(null);
+                    GameRoomListener.setController(null);
+
+                    App.switchScene("game_room/after_game.fxml");
                 }
-
-                App.setPlayerGameStatsList(playerStats);
-                App.setCurrentLobby(null);
-                QueueController.updateQueueType(null);
-                GameRoomListener.setController(null);
-
-                App.switchScene("game_room/after_game.fxml");
-            }
-        });
-    }
-
-    /**
-     * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
-     *
-     * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
-     */
-    @ExcludeFromCoverage
-    public void messageReceived(Message message) {
-        Platform.runLater(() -> {
-            if (message.host().equals(App.getCurrentLobby().host)) {
-                logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
-
-                chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
-            }
-        });
-    }
-
-    /**
-     * Methode zum Ziehen einer Karte
-     *
-     * @param bool gibt an, ob vom Zieh oder Ablagestapel
-     */
-    @FXML
-    protected void drawCardPressed(boolean bool) {
-        try {
-            Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
-
-            if (!drawCardPressedResult.isSuccess()) {
-                logger.log(Level.WARNING, drawCardPressedResult.getError());
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
+            });
         }
-    }
 
-    /**
-     * methode zum Andocken einer Karte an eine Phase
-     *
-     * @param player Player-Nummer als int
-     * @param height oben oder unten anlegen
-     * @param phase  phase 0 oder 1
-     */
-    @FXML
-    protected void dockCard(int player, boolean height, boolean phase) {
-        if(currentState != null) {
+        /**
+         * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+         *
+         * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
+         */
+        @ExcludeFromCoverage
+        public void messageReceived (Message message){
+            Platform.runLater(() -> {
+                if (message.host().equals(App.getCurrentLobby().host)) {
+                    logger.log(Level.INFO, "Nachricht von \"{0}\" wurde erhalten", message.sender());
 
-            List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
+                    chatArea.setText(chatArea.getText() + "\n" + message.timestamp() + " - " + message.sender() + "\n" + message.messageText() + "\n");
+                }
+            });
+        }
 
-            String name = nameListPlayer.get(player).username();
-
-            String card = currentState.ownHand().get(cardClicked);
-
+        /**
+         * Methode zum Ziehen einer Karte
+         *
+         * @param bool gibt an, ob vom Zieh oder Ablagestapel
+         */
+        @FXML
+        protected void drawCardPressed ( boolean bool){
             try {
-                Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
+                Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
 
-                if (!dockCardResult.isSuccess()) {
-                    logger.log(Level.WARNING, dockCardResult.getError());
+                if (!drawCardPressedResult.isSuccess()) {
+                    logger.log(Level.WARNING, drawCardPressedResult.getError());
                 }
             } catch (RemoteException exception) {
                 logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
@@ -740,44 +752,72 @@ public class GameRoomController {
             }
         }
 
-    }
+        /**
+         * methode zum Andocken einer Karte an eine Phase
+         *
+         * @param player Player-Nummer als int
+         * @param height oben oder unten anlegen
+         * @param phase  phase 0 oder 1
+         */
+        @FXML
+        protected void dockCard ( int player, boolean height, boolean phase){
+            if (currentState != null) {
 
-    /**
-     * Hilfsfunktion highlightet die gerade augew/"ahlte Karte
-     * @param imageView Karte die angeklickt wurde
-     */
-    @FXML
-    protected void highlight(ImageView imageView) {
-        cardClicked = imageViewCardList.indexOf(imageView);
+                List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-        for (ImageView i : imageViewCardList) {
-            if(imageView == i){
-                i.setOpacity(1.0);
+                String name = nameListPlayer.get(player).username();
+
+                String card = currentState.ownHand().get(cardClicked);
+
+                try {
+                    Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
+
+                    if (!dockCardResult.isSuccess()) {
+                        logger.log(Level.WARNING, dockCardResult.getError());
+                    }
+                } catch (RemoteException exception) {
+                    logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                    exception.printStackTrace();
+                }
             }
-            else{
-                i.setOpacity(0.5);
+
+        }
+
+        /**
+         * Hilfsfunktion highlightet die gerade augew/"ahlte Karte
+         * @param imageView Karte die angeklickt wurde
+         */
+        @FXML
+        protected void highlight (ImageView imageView){
+            cardClicked = imageViewCardList.indexOf(imageView);
+
+            for (ImageView i : imageViewCardList) {
+                if (imageView == i) {
+                    i.setOpacity(1.0);
+                } else {
+                    i.setOpacity(0.5);
+                }
+            }
+        }
+
+        @FXML
+        protected void onLeavePressed () {
+            try {
+                Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
+
+                if (leaveResult.isSuccess()) {
+                    App.setCurrentLobby(null);
+
+                    QueueController.updateQueueType(null);
+                    GameRoomListener.setController(null);
+
+                    App.switchScene("main_menu/main_menu.fxml");
+                } else {
+                    logger.log(Level.WARNING, leaveResult.getError());
+                }
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
             }
         }
     }
-
-    @FXML
-    protected void onLeavePressed() {
-        try {
-            Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
-
-            if (leaveResult.isSuccess()) {
-                App.setCurrentLobby(null);
-
-                QueueController.updateQueueType(null);
-                GameRoomListener.setController(null);
-
-                App.switchScene("main_menu/main_menu.fxml");
-            } else {
-                logger.log(Level.WARNING, leaveResult.getError());
-            }
-        } catch (RemoteException exception) {
-            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
-            exception.printStackTrace();
-        }
-    }
-}
