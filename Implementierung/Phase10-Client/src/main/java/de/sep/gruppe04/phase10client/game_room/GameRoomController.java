@@ -40,7 +40,8 @@ public class GameRoomController {
     public TextField messageField;
     @FXML
     public Label ownNameLabel;
-    //Spieler1
+
+    // Spieler1
     @FXML
     public Button player1Phase1DockUp;
     @FXML
@@ -55,7 +56,8 @@ public class GameRoomController {
     public HBox player1Phase2;
     @FXML
     public Label player1HandCards;
-    //Spieler2
+
+    // Spieler2
     @FXML
     public Button player2Phase1DockUp;
     @FXML
@@ -70,7 +72,8 @@ public class GameRoomController {
     public HBox player2Phase2;
     @FXML
     public Label player2HandCards;
-    //Spieler3
+
+    // Spieler3
     @FXML
     public Button player3Phase1DockUp;
     @FXML
@@ -85,7 +88,8 @@ public class GameRoomController {
     public HBox player3Phase2;
     @FXML
     public Label player3HandCards;
-    //Spieler4
+
+    // Spieler4
     @FXML
     public Button player4Phase1DockUp;
     @FXML
@@ -100,7 +104,8 @@ public class GameRoomController {
     public HBox player4Phase2;
     @FXML
     public Label player4HandCards;
-    //Spieler5
+
+    // Spieler5
     @FXML
     public Button player5Phase1DockUp;
     @FXML
@@ -115,7 +120,8 @@ public class GameRoomController {
     public HBox player5Phase2;
     @FXML
     public Label player5HandCards;
-    //Handkarten und Host
+
+    // Handkarten und Host
     @FXML
     public HBox hostPhase1;
     @FXML
@@ -142,14 +148,17 @@ public class GameRoomController {
     public ImageView card9;
     @FXML
     public ImageView card10;
-    //drawPile
+
+    // DrawPile
     @FXML
     public Button drawPileDraw;
-    //discardPile
+
+    // DiscardPile
     @FXML
     public ImageView discardPileToImage;
     @FXML
     public Button discardPileDraw;
+
     // Label der Namen
     @FXML
     public Label namePlayer1;
@@ -161,7 +170,8 @@ public class GameRoomController {
     public Label namePlayer4;
     @FXML
     public Label namePlayer5;
-    //gridPane Player
+
+    // GridPane Player
     @FXML
     public GridPane gridPanePlayer1;
     @FXML
@@ -172,13 +182,61 @@ public class GameRoomController {
     public GridPane gridPanePlayer4;
     @FXML
     public GridPane gridPanePlayer5;
+
+
+    //Player Phases
+    @FXML
+    public Label labelplayer1Phase1;
+    @FXML
+    public Label labelplayer1Phase2;
+    @FXML
+    public Label labelplayer2Phase1;
+    @FXML
+    public Label labelplayer2Phase2;
+    @FXML
+    public Label labelplayer3Phase1;
+    @FXML
+    public Label labelplayer3Phase2;
+    @FXML
+    public Label labelplayer4Phase1;
+    @FXML
+    public Label labelplayer4Phase2;
+    @FXML
+    public Label labelplayer5Phase1;
+    @FXML
+    public Label labelplayer5Phase2;
+
+    //user objects
+    @FXML
+    public Label ownPhase1;
+    @FXML
+    public Label ownPhase2;
+    @FXML
+    public ImageView ownPhase1LeftImageView;
+    @FXML
+    public ImageView ownPhase1RightImageView;
+    @FXML
+    public ImageView ownPhase2LeftImageView;
+    @FXML
+    public ImageView ownPhase2RightImageView;
+    @FXML
+    public ImageView player1Phase1LeftImageView;
+    @FXML
+    public ImageView player1Phase1RightImageView;
+    @FXML
+    public ImageView player1Phase2LeftImageView;
+    @FXML
+    public ImageView player1Phase2RightImageView;
+
+
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
     private List<GridPane> playerGrids = null;
     private List<Label> handLabel = null;
+    private List<ImageView> phaseCards = null;
     private GameState currentState = null;
 
-    private Integer cardClicked = 0;
+    private int cardClicked = 0;
 
 
     @FXML
@@ -187,6 +245,7 @@ public class GameRoomController {
         namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
         handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
+        phaseCards = Arrays.asList(player1Phase1LeftImageView, player1Phase1RightImageView, player1Phase2LeftImageView, player1Phase2RightImageView);
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
@@ -281,9 +340,10 @@ public class GameRoomController {
                 currentState = newGameState;
 
                 sitDownPlayer();
-                updateHandcards();
+                updateHandCards();
                 updateDiscardPile();
-                //updateHands();
+                updateHands();
+                updatePhases();
 
                 // TODO: Methode um alles zu updaten
             }
@@ -294,6 +354,7 @@ public class GameRoomController {
      * Hilffsunktion: setzt alle Spieler an Tisch und passt Groesse der Lobby an
      */
     public void sitDownPlayer() {
+
         if (currentState != null) {
 
             String ownName = App.getCurrentUser();
@@ -328,7 +389,7 @@ public class GameRoomController {
     /**
      * Hilfsfunktion updatet Handkarten
      */
-    public void updateHandcards() {
+    public void updateHandCards() {
         if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
             File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
@@ -366,11 +427,106 @@ public class GameRoomController {
      */
     public void updateHands() {
         if (currentState != null) {
-            //TODO: anpassen von GameState passend zu "Sitzen"
+            List<StatePlayer> opponents = currentState.opponents();
+            //System.out.print(App.getCurrentLobby().getPlayer());
+            for (StatePlayer oppositePlayer : opponents //fuer alle oppositePlayer
+            ) {
+                String oppositeUser = oppositePlayer.username();
+                for (int i = 0; i < namePlayerList.size(); i++) { // gibt ein oppositePlayer == einem Bot am Tisch?
+                    if (namePlayerList.get(i).getText().equals(oppositeUser)) {
+                        handLabel.get(i).setText(String.valueOf(oppositePlayer.hand()) + "Handkarten"); // gib im gleichen Grid die Handkarten aus
+                        //updatePhase();
+                    }
+                }
+
+            }
         }
 
     }
 
+    public void updatePhases() {
+
+        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
+
+        if (currentState != null && currentState.user().equals(App.getCurrentUser())) {
+            Phase currentPhase = currentState.ownCurrentPhase();
+            String phase1 = translateCurrentPhase(currentPhase).get(0);
+            String phase2 = translateCurrentPhase(currentPhase).get(1);
+
+            //update eigene Phase
+            ownPhase1.setText(phase1);
+            ownPhase2.setText(phase2);
+            if (!currentState.ownPhase().get(0).isEmpty()) {
+                File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
+                File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(-1));
+
+
+
+                ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
+                ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
+
+            }
+            if(!currentState.ownPhase().get(0).isEmpty()){
+                File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
+                File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(-1));
+
+                ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
+                ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+            }
+        }
+    }
+
+    public List<String> translateCurrentPhase(Phase currentPhase) {
+
+
+        List<String> phasen = new ArrayList<>();
+        if (currentPhase.equals(null)) {
+            phasen.add("");
+            phasen.add("");
+        } else if (currentPhase == Phase.ONE) {
+
+            phasen.add("3ling");
+            phasen.add("3ling");
+
+        } else if (currentPhase == Phase.TWO) {
+            phasen.add("3ling");
+            phasen.add("4Folge");
+
+        } else if (currentPhase == Phase.THREE) {
+            phasen.add("4ling");
+            phasen.add("4Folge");
+
+        } else if (currentPhase == Phase.FOUR) {
+            phasen.add("7Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.FIVE) {
+            phasen.add("8Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.SIX) {
+            phasen.add("9Folge");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.SEVEN) {
+            phasen.add("4ling");
+            phasen.add("4ling");
+
+        } else if (currentPhase == Phase.EIGHT) {
+            phasen.add("7Farbe");
+            phasen.add("");
+
+        } else if (currentPhase == Phase.NINE) {
+            phasen.add("5Ling");
+            phasen.add("2Ling");
+
+        } else if (currentPhase == Phase.TEN) {
+            phasen.add("5ling");
+            phasen.add("3ling");
+        }
+
+        return phasen;
+    }
 
     /**
      * Das Spiel hat sich verändert, es muss zu den Spiel-Statistiken gewechselt werden
