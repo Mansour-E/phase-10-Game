@@ -42,6 +42,8 @@ public class GameRoomController {
     @FXML
     public Button leaderBoardButton;
     @FXML
+    public Label errorLabel;
+    @FXML
     public TextArea chatArea;
     @FXML
     public TextField messageField;
@@ -361,15 +363,18 @@ public class GameRoomController {
                 Result<Integer> playPhaseResult = gameRoomStub.playPhase(App.getCurrentLobby().host, App.getCurrentUser(), buildPhaseList());
 
                 if (playPhaseResult.isSuccess()) {
+                    errorLabel.setText("");
                     for (ImageView i : imageViewCardList) {
                         i.setOpacity(1.0);
                         i.setEffect(normal);
                     }
                     skipSelected(false);
                 } else {
+                    errorLabel.setText(playPhaseResult.getError());
                     logger.log(Level.INFO, playPhaseResult.getError());
                 }
             } catch (RemoteException exception) {
+                errorLabel.setText("Fehler bei Kommunikation mit Server");
                 logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
                 exception.printStackTrace();
             }
@@ -434,6 +439,7 @@ public class GameRoomController {
 
                     messageField.setText("");
                 } catch (RemoteException exception) {
+                    errorLabel.setText("Fehler bei Kommunikation mit Server");
                     logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
                     exception.printStackTrace();
                 }
@@ -457,15 +463,26 @@ public class GameRoomController {
                             break;
                         }
                     }
+
+                    if (userToSkip.isEmpty()) {
+                        errorLabel.setText("Du muss einen Spieler zum skippen auswählen");
+                        return;
+                    } else {
+                        errorLabel.setText("");
+                    }
                 }
 
                 try {
                     Result<Integer> discardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, userToSkip);
 
                     if (!discardResult.isSuccess()) {
+                        errorLabel.setText(discardResult.getError());
                         logger.log(Level.WARNING, discardResult.getError());
+                    } else {
+                        errorLabel.setText("");
                     }
                 } catch (RemoteException exception) {
+                    errorLabel.setText("Fehler bei Kommunikation mit Server");
                     logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
                     exception.printStackTrace();
 
@@ -595,7 +612,6 @@ public class GameRoomController {
                         String points = String.valueOf(opponentPlayer.points());
 
                         pointLabels.get(i).setText(points + " Punkte"); // Gib im gleichen Grid die Handkarten aus
-
                     }
                 }
 
@@ -846,9 +862,13 @@ public class GameRoomController {
             Result<Integer> drawCardPressedResult = gameRoomStub.drawCard(App.getCurrentLobby().host, App.getCurrentUser(), bool);
 
             if (!drawCardPressedResult.isSuccess()) {
+                errorLabel.setText(drawCardPressedResult.getError());
                 logger.log(Level.WARNING, drawCardPressedResult.getError());
+            } else {
+                errorLabel.setText("");
             }
         } catch (RemoteException exception) {
+            errorLabel.setText("Fehler bei Kommunikation mit Server");
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
         }
@@ -875,9 +895,13 @@ public class GameRoomController {
                 Result<Integer> dockCardResult = gameRoomStub.dockCard(App.getCurrentLobby().host, App.getCurrentUser(), card, name, phase, height);
 
                 if (!dockCardResult.isSuccess()) {
+                    errorLabel.setText(dockCardResult.getError());
                     logger.log(Level.WARNING, dockCardResult.getError());
+                } else {
+                    errorLabel.setText("");
                 }
             } catch (RemoteException exception) {
+                errorLabel.setText("Fehler bei Kommunikation mit Server");
                 logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
                 exception.printStackTrace();
             }
@@ -985,6 +1009,7 @@ public class GameRoomController {
             Result<Integer> leaveResult = gameRoomStub.leave(App.getCurrentLobby().host, App.getCurrentUser());
 
             if (leaveResult.isSuccess()) {
+                errorLabel.setText("");
                 App.setCurrentLobby(null);
 
                 QueueController.updateQueueType(null);
@@ -992,9 +1017,11 @@ public class GameRoomController {
 
                 App.switchScene("main_menu/main_menu.fxml");
             } else {
+                errorLabel.setText(leaveResult.getError());
                 logger.log(Level.WARNING, leaveResult.getError());
             }
         } catch (RemoteException exception) {
+            errorLabel.setText("Fehler bei Kommunikation mit Server");
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
         }
@@ -1007,16 +1034,18 @@ public class GameRoomController {
 
         statePlayerList.sort(new StatePlayerStatsComparator());
 
-        String scores = "";
+        StringBuilder scores = new StringBuilder();
 
         for (int i = 0; i < statePlayerList.size(); i++) {
-            scores.concat("Platz" + String.valueOf(i) + " ");
+            scores.append("Platz ").append(i + 1).append(": ").append(statePlayerList.get(i).username()).append(" | Phase: ").append(statePlayerList.get(i).currentPhase().getValue()).append(" | Punkte: ").append(statePlayerList.get(i).points()).append("\n");
         }
+
+        scores.deleteCharAt(scores.length() - 1);
 
         String timestamp = new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
 
         try {
-            gameRoomStub.sendMessage(new Message(App.getCurrentLobby().host, scores, timestamp, App.getCurrentUser()));
+            gameRoomStub.sendMessage(new Message(App.getCurrentLobby().host, scores.toString(), timestamp, App.getCurrentUser()));
         } catch (RemoteException exception) {
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
