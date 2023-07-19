@@ -145,26 +145,26 @@
                     <children>
                         <Label fx:id="namePlayer1" alignment="CENTER" text="Player1" GridPane.halignment="CENTER"/>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Button fx:id="player1Phase1DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player1Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player1Phase2DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player1Phase2DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player1Phase1DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player1Phase1DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                             <GridPane.margin>
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player1Phase2DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player1Phase2DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="BOTTOM">
                             <GridPane.margin>
@@ -207,10 +207,10 @@
                                 </ImageView>
                             </children>
                         </HBox>
-                        <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                             <children>
-                                <Label fx:id="player1HandCards" text="Handkarten:"/>
-                                <Label fx:id="player1Points" text="points"/>
+                                <Label fx:id="player1HandCards" text="Handkarten"/>
+                                <Label fx:id="player1Points" text="Punkte"/>
                             </children>
                         </VBox>
                     </children>
@@ -228,26 +228,26 @@
                     <children>
                         <Label fx:id="namePlayer4" text="Player4" GridPane.halignment="CENTER"/>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Button fx:id="player4Phase1DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player4Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player4Phase2DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player4Phase2DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player4Phase1DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player4Phase1DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                             <GridPane.margin>
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player4Phase2DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player4Phase2DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="BOTTOM">
                             <GridPane.margin>
@@ -290,10 +290,10 @@
                                 </ImageView>
                             </children>
                         </HBox>
-                        <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                             <children>
-                                <Label fx:id="player4HandCards" text="Handkarten:"/>
-                                <Label fx:id="player4Points" text="Label"/>
+                                <Label fx:id="player4HandCards" text="Handkarten"/>
+                                <Label fx:id="player4Points" text="Punkte"/>
                             </children>
                         </VBox>
                     </children>
@@ -311,26 +311,26 @@
                     <children>
                         <Label fx:id="namePlayer2" text="Player2" GridPane.halignment="CENTER"/>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Button fx:id="player2Phase1DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player2Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player2Phase2DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player2Phase2DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player2Phase1DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player2Phase1DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                             <GridPane.margin>
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player2Phase2DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player2Phase2DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="BOTTOM">
                             <GridPane.margin>
@@ -373,10 +373,10 @@
                                 </ImageView>
                             </children>
                         </HBox>
-                        <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                             <children>
-                                <Label fx:id="player2HandCards" text="Handkarten:"/>
-                                <Label fx:id="player2Points" text="Label"/>
+                                <Label fx:id="player2HandCards" text="Handkarten"/>
+                                <Label fx:id="player2Points" text="Punkte"/>
                             </children>
                         </VBox>
                     </children>
@@ -394,26 +394,26 @@
                     <children>
                         <Label fx:id="namePlayer5" text="Player5" GridPane.halignment="CENTER"/>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Button fx:id="player5Phase1DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player5Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player5Phase2DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player5Phase2DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player5Phase1DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player5Phase1DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                             <GridPane.margin>
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player5Phase2DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player5Phase2DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="BOTTOM">
                             <GridPane.margin>
@@ -456,10 +456,10 @@
                                 </ImageView>
                             </children>
                         </HBox>
-                        <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                             <children>
-                                <Label fx:id="player5HandCards" text="Handkarten:"/>
-                                <Label fx:id="player5Points" text="Label"/>
+                                <Label fx:id="player5HandCards" text="Handkarten"/>
+                                <Label fx:id="player5Points" text="Punkte"/>
                             </children>
                         </VBox>
                     </children>
@@ -477,26 +477,26 @@
                     <children>
                         <Label fx:id="namePlayer3" text="Player3" GridPane.halignment="CENTER"/>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                        <Button fx:id="player3Phase1DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player3Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player3Phase2DockUp" mnemonicParsing="false" text="anlegen+"
+                        <Button fx:id="player3Phase2DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="TOP">
                             <GridPane.margin>
                                 <Insets top="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player3Phase1DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player3Phase1DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                             <GridPane.margin>
                                 <Insets bottom="10.0"/>
                             </GridPane.margin>
                         </Button>
-                        <Button fx:id="player3Phase2DockDown" mnemonicParsing="false" text="anlegen-"
+                        <Button fx:id="player3Phase2DockDown" mnemonicParsing="false" text="Unten anlegen"
                                 GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.rowIndex="2"
                                 GridPane.valignment="BOTTOM">
                             <GridPane.margin>
@@ -539,10 +539,10 @@
                                 </ImageView>
                             </children>
                         </HBox>
-                        <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
                             <children>
-                                <Label fx:id="player3HandCards" text="Handkarten:"/>
-                                <Label fx:id="player3Points" text="Label"/>
+                                <Label fx:id="player3HandCards" text="Handkarten"/>
+                                <Label fx:id="player3Points" text="Punkte"/>
                             </children>
                         </VBox>
                     </children>
@@ -609,8 +609,7 @@
                                 <Image url="@../../../../../images/back.png"/>
                             </image>
                         </ImageView>
-                        <Label fx:id="ownPhase1" alignment="CENTER" contentDisplay="CENTER" prefHeight="30.0"
-                               prefWidth="107.0" text=" Phase1"/>
+                        <Label fx:id="ownPhase1" alignment="CENTER" contentDisplay="CENTER" text=" Phase1"/>
                         <ImageView fx:id="ownPhase1RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
                                    preserveRatio="true" scaleX="0.75" scaleY="0.75">
                             <image>
@@ -623,14 +622,14 @@
                       GridPane.columnIndex="2">
                     <children>
                         <ImageView fx:id="ownPhase2LeftImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true">
+                                   preserveRatio="true" scaleX="0.75" scaleY="0.75">
                             <image>
                                 <Image url="@../../../../../images/back.png"/>
                             </image>
                         </ImageView>
                         <Label fx:id="ownPhase2" alignment="CENTER" contentDisplay="CENTER" text="Phase2"/>
                         <ImageView fx:id="ownPhase2RightImageView" fitHeight="131.0" fitWidth="81.0" pickOnBounds="true"
-                                   preserveRatio="true">
+                                   preserveRatio="true" scaleX="0.75" scaleY="0.75">
                             <image>
                                 <Image url="@../../../../../images/back.png"/>
                             </image>
@@ -639,10 +638,30 @@
                 </HBox>
                 <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" GridPane.columnIndex="1">
                     <children>
-                        <Button fx:id="activatePhase1" mnemonicParsing="false" text="aktiviere Phase1"/>
-                        <Button fx:id="playPhase" mnemonicParsing="false" text="Play Phase"/>
-                        <Button fx:id="reset" mnemonicParsing="false" text="reset"/>
-                        <Button fx:id="activatePhase2" mnemonicParsing="false" text="aktiviere Phase2"/>
+                        <Button fx:id="activatePhase1" mnemonicParsing="false" text="Phase Teil 1 auswählen"
+                                textAlignment="CENTER" wrapText="true">
+                            <HBox.margin>
+                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="playPhase" mnemonicParsing="false" text="Phase ausspielen" textAlignment="CENTER"
+                                wrapText="true">
+                            <HBox.margin>
+                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="reset" mnemonicParsing="false" text="Auswahl zurücksetzen" textAlignment="CENTER"
+                                wrapText="true">
+                            <HBox.margin>
+                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="activatePhase2" mnemonicParsing="false" text="Phase Teil 2 auswählen"
+                                textAlignment="CENTER" wrapText="true">
+                            <HBox.margin>
+                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                            </HBox.margin>
+                        </Button>
                     </children>
                 </HBox>
             </children>
@@ -664,7 +683,7 @@
             <children>
                 <TextField fx:id="messageField" promptText="Nachricht eingeben">
                     <VBox.margin>
-                        <Insets bottom="50.0" top="10.0"/>
+                        <Insets bottom="20.0" top="10.0"/>
                     </VBox.margin>
                 </TextField>
                 <Label fx:id="ownNameLabel">
@@ -672,6 +691,8 @@
                         <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
                     </VBox.margin>
                 </Label>
+                <Label text="Das brauchst du für deine aktuelle Phase:"/>
+                <Label fx:id="ownPhaseLabel"/>
                 <Button mnemonicParsing="false" onAction="#onLeavePressed" text="Verlassen">
                     <VBox.margin>
                         <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>

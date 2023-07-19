@@ -43,7 +43,10 @@ public class GameRoomController {
     public TextField messageField;
     @FXML
     public Label ownNameLabel;
-    //Buttons fuer Phasenspiel
+    @FXML
+    public Label ownPhaseLabel;
+
+    // Buttons für Phasenspiel
     @FXML
     public Button playPhase;
 
@@ -56,7 +59,7 @@ public class GameRoomController {
     @FXML
     public Button activatePhase2;
 
-    //Spieler1
+    // Spieler1
     @FXML
     public Button player1Phase1DockUp;
     @FXML
@@ -198,7 +201,7 @@ public class GameRoomController {
     public GridPane gridPanePlayer5;
 
 
-    //Player Phases
+    // Player Phases
     @FXML
     public Label labelPlayer1Phase1;
     @FXML
@@ -220,7 +223,7 @@ public class GameRoomController {
     @FXML
     public Label labelPlayer5Phase2;
 
-    // User objects
+    // User Objects
     @FXML
     public Label ownPhase1;
     @FXML
@@ -274,7 +277,7 @@ public class GameRoomController {
     @FXML
     public ImageView player5Phase2RightImageView;
 
-    //Liste aller Punkte labels
+    // Liste aller Punkte labels
     @FXML
     public Label player1Points;
     @FXML
@@ -457,8 +460,8 @@ public class GameRoomController {
                 updateDiscardPile();
                 updateHands();
                 updatePhases();
-                System.out.print(highlightType);
-                updatePoints(); // TODO
+                updatePoints();
+                updateOwnPhase();
             }
         });
     }
@@ -647,6 +650,23 @@ public class GameRoomController {
         }
     }
 
+    private void updateOwnPhase() {
+        if (currentState != null) {
+            ownPhaseLabel.setText(switch (currentState.ownCurrentPhase()) {
+                case ONE -> "2 Drillinge";
+                case TWO -> "1 Drilling & 1 Vierer-Folge";
+                case THREE -> "1 Vierling & 1 Vierer-Folge";
+                case FOUR -> "Siebener-Folge";
+                case FIVE -> "Achter-Folge";
+                case SIX -> "Neuner-Folge";
+                case SEVEN -> "2 Vierlinge";
+                case EIGHT -> "7 Karten einer Farbe";
+                case NINE -> "1 Fünfling & 1 Zwilling";
+                case TEN -> "1 Fünfling & 1 Drilling";
+            });
+        }
+    }
+
     public void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File phase2Second, String phase1, String phase2) {
         switch (numberPlayer) { // füge Karten an geeigneter Stelle ein
             case 0 -> {
@@ -696,44 +716,44 @@ public class GameRoomController {
         List<String> phasen = new ArrayList<>();
         switch (currentPhase) {
             case ONE -> {
-                phasen.add("3ling");
-                phasen.add("3ling");
+                phasen.add("Drilling");
+                phasen.add("Drilling");
             }
             case TWO -> {
-                phasen.add("3ling");
-                phasen.add("4Folge");
+                phasen.add("Drilling");
+                phasen.add("Vierer-Folge");
             }
             case THREE -> {
-                phasen.add("4ling");
-                phasen.add("4Folge");
+                phasen.add("Vierling");
+                phasen.add("Vierer-Folge");
             }
             case FOUR -> {
-                phasen.add("7Folge");
+                phasen.add("Siebener-Folge");
                 phasen.add("");
             }
             case FIVE -> {
-                phasen.add("8Folge");
+                phasen.add("Achter-Folge");
                 phasen.add("");
             }
             case SIX -> {
-                phasen.add("9Folge");
+                phasen.add("Neuner-Folge");
                 phasen.add("");
             }
             case SEVEN -> {
-                phasen.add("4ling");
-                phasen.add("4ling");
+                phasen.add("Vierling");
+                phasen.add("Vierling");
             }
             case EIGHT -> {
-                phasen.add("7Farbe");
+                phasen.add("7 Karten einer Farbe");
                 phasen.add("");
             }
             case NINE -> {
-                phasen.add("5Ling");
-                phasen.add("2Ling");
+                phasen.add("Fünfling");
+                phasen.add("Zwilling");
             }
             case TEN -> {
-                phasen.add("5ling");
-                phasen.add("3ling");
+                phasen.add("Fünfling");
+                phasen.add("Drilling");
             }
         }
 
@@ -871,8 +891,8 @@ public class GameRoomController {
 
         switch (highlightType) {
             case 0 -> {
-                phase1List.clear();
-                phase2List.clear();
+                phase1List = new ArrayList<>();
+                phase2List = new ArrayList<>();
             }
             case 1 -> {
                 if (imageView.getEffect() != null || imageView.getEffect() == normal) {
@@ -892,7 +912,7 @@ public class GameRoomController {
         List<List<String>> combinedPhase = new ArrayList<>();
         combinedPhase.add(phase1List);
         combinedPhase.add(phase2List);
-        System.out.println(combinedPhase);
+
         return combinedPhase;
     }
 
