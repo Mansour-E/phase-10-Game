@@ -652,7 +652,7 @@ public class ServerGameRoom {
             return null;
         }
 
-        return card.type().getPath() + (card.color() != null ? card.color().getPath() : "") + (card.number() != null ? card.number().getPath() : "");
+        return card.type().getPath() + (card.type() == CardType.NUMBER_CARD && card.color() != null ? card.color().getPath() : "") + (card.type() == CardType.NUMBER_CARD && card.number() != null ? card.number().getPath() : "");
     }
 
     /**

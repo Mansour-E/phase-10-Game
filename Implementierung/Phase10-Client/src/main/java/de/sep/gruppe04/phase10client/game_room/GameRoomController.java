@@ -11,6 +11,8 @@ import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -325,9 +327,7 @@ public class GameRoomController {
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
-            card.setOnMousePressed(e -> {
-                highlight(card);
-            });
+            card.setOnMousePressed(e -> highlight(card));
         }
 
 
@@ -340,6 +340,7 @@ public class GameRoomController {
         monochrome.setSaturation(-1.0);
         normal.setBrightness(0);
 
+        chatArea.textProperty().addListener((observable, oldValue, newValue) -> chatArea.setScrollTop(Double.MAX_VALUE));
 
         //PhaseButtons
         reset.setOnAction(e -> {
@@ -348,6 +349,7 @@ public class GameRoomController {
             phase1List = new ArrayList<>();
             phase2List = new ArrayList<>();
         });
+
         activatePhase1.setOnAction(e -> {
             highlightType = 1;
             cardClicked = -1;
@@ -355,6 +357,7 @@ public class GameRoomController {
                     i.setOpacity(1.0);
             }
         });
+
         activatePhase2.setOnAction(e -> {
             highlightType = 2;
             cardClicked = -1;
@@ -362,9 +365,19 @@ public class GameRoomController {
                 i.setOpacity(1.0);
             }
         });
+
         playPhase.setOnAction(e -> {
             try {
-                gameRoomStub.playPhase(App.getCurrentLobby().host, App.getCurrentUser(), buildPhaseList());
+                Result<Integer> playPhaseResult = gameRoomStub.playPhase(App.getCurrentLobby().host, App.getCurrentUser(), buildPhaseList());
+
+                if (playPhaseResult.isSuccess()) {
+                    for (ImageView i : imageViewCardList) {
+                        i.setOpacity(1.0);
+                        i.setEffect(normal);
+                    }
+                } else {
+                    logger.log(Level.INFO, playPhaseResult.getError());
+                }
             } catch (RemoteException exception) {
                 logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
                 exception.printStackTrace();
@@ -457,6 +470,11 @@ public class GameRoomController {
                     exception.printStackTrace();
 
                 }
+            }
+
+            cardClicked = -1;
+            for (ImageView i : imageViewCardList) {
+                i.setOpacity(1.0);
             }
         }
     }
@@ -623,7 +641,6 @@ public class GameRoomController {
                     ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
                 }
             } else {
-
                 File phase1First = new File(imageFolder, "back.png");
                 File phase1Second = new File(imageFolder, "back.png");
 
@@ -634,8 +651,8 @@ public class GameRoomController {
                 ownPhase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
             }
         }
-        for (StatePlayer opponent : opponentList
-        ) {
+
+        for (StatePlayer opponent : opponentList) {
             List<List<String>> currentPhase = opponent.phase();
 
             String phase1 = translateCurrentPhase(opponent.currentPhase()).get(0);
@@ -651,11 +668,11 @@ public class GameRoomController {
             }
             if (!currentPhase.get(1).isEmpty()) {
                 phase2first = new File(imageFolder, currentPhase.get(1).get(0));
-                phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(0).size() - 1));
+                phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(1).size() - 1));
             }
             int playerNumber = -1;
             for (int i = 0; i < playerList.size(); i++) {
-                if (opponent.username().equals(playerList.get(i))) {
+                if (opponent.username().equals(playerList.get(i).username())) {
                     playerNumber = i;
                     break;
                 }
@@ -725,6 +742,7 @@ public class GameRoomController {
                 player5Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
                 player5Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
             }
+            default -> logger.log(Level.WARNING, "Invalide Spieler-Nummer");
         }
     }
 
@@ -889,8 +907,8 @@ public class GameRoomController {
                 cardClicked = imageViewCardList.indexOf(imageView);
             }
             case 1 -> {
-                if (!imageView.getEffect().equals(blackout)) {
-                    if (imageView.getEffect().equals(monochrome)) {
+                if (imageView.getEffect() == null || !imageView.getEffect().equals(blackout)) {
+                    if (imageView.getEffect() != null && imageView.getEffect().equals(monochrome)) {
                         phase2List.remove(currentState.ownHand().get(cardNumber));
                     }
 
@@ -903,8 +921,8 @@ public class GameRoomController {
 
             }
             case 2 -> {
-                if (!imageView.getEffect().equals(monochrome)) {
-                    if (imageView.getEffect().equals(blackout)) {
+                if (imageView.getEffect() == null || !imageView.getEffect().equals(monochrome)) {
+                    if (imageView.getEffect() != null && imageView.getEffect().equals(blackout)) {
                         phase1List.remove(currentState.ownHand().get(cardNumber));
                     }
 
@@ -917,9 +935,6 @@ public class GameRoomController {
             }
             default -> logger.log(Level.WARNING, "Invalider Highlight-Typ aufgerufen");
         }
-
-        System.out.println(phase1List);
-        System.out.println(phase2List);
     }
 
     protected void resetPhase() {
