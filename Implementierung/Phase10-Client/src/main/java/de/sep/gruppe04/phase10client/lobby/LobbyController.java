@@ -87,6 +87,8 @@ public class LobbyController {
 
         playerListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("lobby/list-cell.css")).toString());
 
+        chatArea.textProperty().addListener((observable, oldValue, newValue) -> chatArea.setScrollTop(Double.MAX_VALUE));
+
         // Listener für Enter-Taste im Text-Eingabe-Feld
         messageField.setOnKeyPressed(keyEvent -> {
             if (keyEvent.getCode().equals(KeyCode.ENTER)) {

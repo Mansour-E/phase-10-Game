@@ -143,7 +143,20 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label fx:id="namePlayer1" alignment="CENTER" text="Player1" GridPane.halignment="CENTER"/>
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0">
+                            <children>
+                                <Label fx:id="namePlayer1" alignment="CENTER" text="Player1">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </Label>
+                                <CheckBox fx:id="checkSkipPlayer1" mnemonicParsing="false" text="Skip">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </CheckBox>
+                            </children>
+                        </VBox>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Button fx:id="player1Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -180,7 +193,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer1Phase2" text="Phase1"/>
+                                <Label fx:id="labelPlayer1Phase2" text="Phase1"/>
                                 <ImageView fx:id="player1Phase2RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -198,7 +211,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer1Phase1" text="Phase1"/>
+                                <Label fx:id="labelPlayer1Phase1" text="Phase1"/>
                                 <ImageView fx:id="player1Phase1RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -226,7 +239,20 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label fx:id="namePlayer4" text="Player4" GridPane.halignment="CENTER"/>
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0">
+                            <children>
+                                <Label fx:id="namePlayer4" alignment="CENTER" text="Player4">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </Label>
+                                <CheckBox fx:id="checkSkipPlayer4" mnemonicParsing="false" text="Skip">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </CheckBox>
+                            </children>
+                        </VBox>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Button fx:id="player4Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -263,7 +289,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer4Phase2" text="Phase1"/>
+                                <Label fx:id="labelPlayer4Phase2" text="Phase1"/>
                                 <ImageView fx:id="player4Phase2RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -281,7 +307,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer4Phase1" text="Phase1"/>
+                                <Label fx:id="labelPlayer4Phase1" text="Phase1"/>
                                 <ImageView fx:id="player4Phase1RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -309,7 +335,20 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label fx:id="namePlayer2" text="Player2" GridPane.halignment="CENTER"/>
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0">
+                            <children>
+                                <Label fx:id="namePlayer2" alignment="CENTER" text="Player2">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </Label>
+                                <CheckBox fx:id="checkSkipPlayer2" mnemonicParsing="false" text="Skip">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </CheckBox>
+                            </children>
+                        </VBox>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Button fx:id="player2Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -346,7 +385,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer2Phase1" text="Phase1"/>
+                                <Label fx:id="labelPlayer2Phase1" text="Phase1"/>
                                 <ImageView fx:id="player2Phase1RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -364,7 +403,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer2Phase2" text="Phase1"/>
+                                <Label fx:id="labelPlayer2Phase2" text="Phase1"/>
                                 <ImageView fx:id="player2Phase2RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -392,7 +431,20 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label fx:id="namePlayer5" text="Player5" GridPane.halignment="CENTER"/>
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0">
+                            <children>
+                                <Label fx:id="namePlayer5" alignment="CENTER" text="Player5">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </Label>
+                                <CheckBox fx:id="checkSkipPlayer5" mnemonicParsing="false" text="Skip">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </CheckBox>
+                            </children>
+                        </VBox>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Button fx:id="player5Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -429,7 +481,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer5Phase1" text="Phase1"/>
+                                <Label fx:id="labelPlayer5Phase1" text="Phase1"/>
                                 <ImageView fx:id="player5Phase1RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -447,7 +499,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer5Phase2" text="Phase1"/>
+                                <Label fx:id="labelPlayer5Phase2" text="Phase1"/>
                                 <ImageView fx:id="player5Phase2RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -475,7 +527,20 @@
                         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label fx:id="namePlayer3" text="Player3" GridPane.halignment="CENTER"/>
+                        <VBox alignment="CENTER_LEFT" prefHeight="200.0" prefWidth="100.0">
+                            <children>
+                                <Label fx:id="namePlayer3" alignment="CENTER" text="Player3">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </Label>
+                                <CheckBox fx:id="checkSkipPlayer3" mnemonicParsing="false" text="Skip">
+                                    <VBox.margin>
+                                        <Insets left="5.0"/>
+                                    </VBox.margin>
+                                </CheckBox>
+                            </children>
+                        </VBox>
                         <ButtonBar prefHeight="40.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Button fx:id="player3Phase1DockUp" mnemonicParsing="false" text="Oben anlegen"
                                 GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="TOP">
@@ -506,13 +571,13 @@
                         <HBox fx:id="player3Phase1" alignment="CENTER" prefHeight="100.0" prefWidth="200.0"
                               GridPane.rowIndex="1">
                             <children>
-                                <ImageView fx:id="player3Phase3LeftImageView" fitHeight="65.0" fitWidth="40.0"
+                                <ImageView fx:id="player3Phase1LeftImageView" fitHeight="65.0" fitWidth="40.0"
                                            pickOnBounds="true" preserveRatio="true">
                                     <image>
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer3Phase1" text="Phase1"/>
+                                <Label fx:id="labelPlayer3Phase1" text="Phase1"/>
                                 <ImageView fx:id="player3Phase1RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -530,7 +595,7 @@
                                         <Image url="@../../../../../images/back.png"/>
                                     </image>
                                 </ImageView>
-                                <Label fx:id="labelplayer3Phase2" text="Phase1"/>
+                                <Label fx:id="labelPlayer3Phase2" text="Phase1"/>
                                 <ImageView fx:id="player3Phase2RightImageView" fitHeight="65.0" fitWidth="40.0"
                                            nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
                                     <image>
