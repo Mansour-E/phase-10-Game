@@ -457,6 +457,7 @@ public class GameRoomController {
                 updateDiscardPile();
                 updateHands();
                 updatePhases();
+                System.out.print(highlightType);
                 updatePoints(); // TODO
             }
         });
@@ -870,8 +871,8 @@ public class GameRoomController {
 
         switch (highlightType) {
             case 0 -> {
-                phase1List = new ArrayList<>();
-                phase2List = new ArrayList<>();
+                phase1List.clear();
+                phase2List.clear();
             }
             case 1 -> {
                 if (imageView.getEffect() != null || imageView.getEffect() == normal) {
@@ -891,7 +892,7 @@ public class GameRoomController {
         List<List<String>> combinedPhase = new ArrayList<>();
         combinedPhase.add(phase1List);
         combinedPhase.add(phase2List);
-
+        System.out.println(combinedPhase);
         return combinedPhase;
     }
 
