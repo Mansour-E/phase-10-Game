@@ -593,6 +593,7 @@ public class ServerGameRoom {
                     Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, userToSkip + " muss seinen nächsten Zug aussetzen", getTimestamp(), "Server")));
                     playerToSkip.updateOwnTurn(Turn.SKIPPED);
                 }
+                break;
             }
         } else {
             discardPile.push(card);
