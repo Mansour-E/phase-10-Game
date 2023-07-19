@@ -582,18 +582,12 @@ public class ServerGameRoom {
     @ExcludeFromCoverage
     private void checkForSkip(Card card, String userToSkip) {
         if (card.type() == CardType.SKIP) {
-            Player playerToSkip = null;
-
             for (Player p : players) {
                 if (p.username.equals(userToSkip)) {
-                    playerToSkip = p;
-                }
-
-                if (playerToSkip != null) {
                     Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, new Message(this.host, userToSkip + " muss seinen nächsten Zug aussetzen", getTimestamp(), "Server")));
-                    playerToSkip.updateOwnTurn(Turn.SKIPPED);
+                    p.updateOwnTurn(Turn.SKIPPED);
+                    break;
                 }
-                break;
             }
         } else {
             discardPile.push(card);
