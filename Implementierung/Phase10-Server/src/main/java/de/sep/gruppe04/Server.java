@@ -42,7 +42,7 @@ public class Server {
     private static void initializeRMI() {
         String methodSource = "Server - initializeRMI";
 
-        System.setProperty("java.rmi.server.hostname", "127.0.0.1"); //45.131.66.123
+        System.setProperty("java.rmi.server.hostname", "45.131.66.123"); //45.131.66.123
 
         try {
             LocateRegistry.createRegistry(Registry.REGISTRY_PORT);
