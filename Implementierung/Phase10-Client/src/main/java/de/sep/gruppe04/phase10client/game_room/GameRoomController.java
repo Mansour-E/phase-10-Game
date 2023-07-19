@@ -11,14 +11,9 @@ import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.*;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import javafx.application.Platform;
-import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -37,6 +32,9 @@ import java.util.logging.Logger;
 public class GameRoomController {
     private static final Logger logger = Logger.getLogger("GameRoomController");
     private static IGameRoom gameRoomStub = null;
+    private final ColorAdjust blackout = new ColorAdjust();
+    private final ColorAdjust monochrome = new ColorAdjust();
+    private final ColorAdjust normal = new ColorAdjust();
     @FXML
     public Label lobbyLabel;
     @FXML
@@ -47,20 +45,15 @@ public class GameRoomController {
     public Label ownNameLabel;
     @FXML
     public Label ownPhaseLabel;
-
     // Buttons für Phasenspiel
     @FXML
     public Button playPhase;
-
     @FXML
     public Button reset;
-
     @FXML
     public Button activatePhase1;
-
     @FXML
     public Button activatePhase2;
-
     // Spieler1
     @FXML
     public Button player1Phase1DockUp;
@@ -72,7 +65,6 @@ public class GameRoomController {
     public Button player1Phase2DockDown;
     @FXML
     public Label player1HandCards;
-
     // Spieler2
     @FXML
     public Button player2Phase1DockUp;
@@ -88,7 +80,6 @@ public class GameRoomController {
     public HBox player2Phase2;
     @FXML
     public Label player2HandCards;
-
     // Spieler3
     @FXML
     public Button player3Phase1DockUp;
@@ -104,7 +95,6 @@ public class GameRoomController {
     public HBox player3Phase2;
     @FXML
     public Label player3HandCards;
-
     // Spieler4
     @FXML
     public Button player4Phase1DockUp;
@@ -120,7 +110,6 @@ public class GameRoomController {
     public HBox player4Phase2;
     @FXML
     public Label player4HandCards;
-
     // Spieler5
     @FXML
     public Button player5Phase1DockUp;
@@ -136,7 +125,6 @@ public class GameRoomController {
     public HBox player5Phase2;
     @FXML
     public Label player5HandCards;
-
     // Handkarten und Host
     @FXML
     public HBox hostPhase1;
@@ -164,20 +152,16 @@ public class GameRoomController {
     public ImageView card9;
     @FXML
     public ImageView card10;
-
     // DrawPile
     @FXML
     public Button drawPileDraw;
-
     // DiscardPile
     @FXML
     public ImageView discardPileToImage;
     @FXML
     public Button discardPileDraw;
-
     @FXML
     public Button discardCard;
-
     // Label der Namen
     @FXML
     public Label namePlayer1;
@@ -189,7 +173,17 @@ public class GameRoomController {
     public Label namePlayer4;
     @FXML
     public Label namePlayer5;
-
+    // Checkboxen für Skip
+    @FXML
+    public CheckBox checkSkipPlayer1;
+    @FXML
+    public CheckBox checkSkipPlayer2;
+    @FXML
+    public CheckBox checkSkipPlayer3;
+    @FXML
+    public CheckBox checkSkipPlayer4;
+    @FXML
+    public CheckBox checkSkipPlayer5;
     // GridPane Player
     @FXML
     public GridPane gridPanePlayer1;
@@ -201,8 +195,6 @@ public class GameRoomController {
     public GridPane gridPanePlayer4;
     @FXML
     public GridPane gridPanePlayer5;
-
-
     // Player Phases
     @FXML
     public Label labelPlayer1Phase1;
@@ -224,7 +216,6 @@ public class GameRoomController {
     public Label labelPlayer5Phase1;
     @FXML
     public Label labelPlayer5Phase2;
-
     // User Objects
     @FXML
     public Label ownPhase1;
@@ -278,7 +269,6 @@ public class GameRoomController {
     public ImageView player5Phase2LeftImageView;
     @FXML
     public ImageView player5Phase2RightImageView;
-
     // Liste aller Punkte labels
     @FXML
     public Label player1Points;
@@ -290,39 +280,26 @@ public class GameRoomController {
     public Label player4Points;
     @FXML
     public Label player5Points;
-
-
     private List<ImageView> imageViewCardList = null;
     private List<Label> namePlayerList = null;
+    private List<CheckBox> skipCheckBoxList = null;
     private List<GridPane> playerGrids = null;
     private List<Label> handLabel = null;
-    private List<ImageView> phaseCards = null;
     private List<Label> pointLabels = null;
-
     private GameState currentState = null;
-
     private int cardClicked = -1;
-
     // Objekte für Phasen
-
     private List<String> phase1List = new ArrayList<>();
     private List<String> phase2List = new ArrayList<>();
     private Integer highlightType = 0;
-
-    private final ColorAdjust blackout = new ColorAdjust();
-
-    private final ColorAdjust monochrome = new ColorAdjust();
-
-    private final ColorAdjust normal = new ColorAdjust();
-
 
     @FXML
     protected void initialize() {
         imageViewCardList = Arrays.asList(card0, card1, card2, card3, card4, card5, card6, card7, card8, card9, card10);
         namePlayerList = Arrays.asList(namePlayer1, namePlayer2, namePlayer3, namePlayer4, namePlayer5);
+        skipCheckBoxList = Arrays.asList(checkSkipPlayer1, checkSkipPlayer2, checkSkipPlayer3, checkSkipPlayer4, checkSkipPlayer5);
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
         handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
-        phaseCards = Arrays.asList(player1Phase1LeftImageView, player1Phase1RightImageView, player1Phase2LeftImageView, player1Phase2RightImageView);
         pointLabels = Arrays.asList(player1Points, player2Points, player3Points, player4Points, player5Points);
 
         //ActionHandler Karten
@@ -330,6 +307,11 @@ public class GameRoomController {
             card.setOnMousePressed(e -> highlight(card));
         }
 
+        for (CheckBox skipBox : skipCheckBoxList) {
+            skipBox.setOnAction(e -> skipPlayerSelected(skipBox));
+        }
+
+        skipSelected(false);
 
         //ActionHandler Buttons und stuff
         drawPileDraw.setOnAction(e -> drawCardPressed(false));
@@ -354,8 +336,9 @@ public class GameRoomController {
             highlightType = 1;
             cardClicked = -1;
             for (ImageView i : imageViewCardList) {
-                    i.setOpacity(1.0);
+                i.setOpacity(1.0);
             }
+            skipSelected(false);
         });
 
         activatePhase2.setOnAction(e -> {
@@ -364,6 +347,7 @@ public class GameRoomController {
             for (ImageView i : imageViewCardList) {
                 i.setOpacity(1.0);
             }
+            skipSelected(false);
         });
 
         playPhase.setOnAction(e -> {
@@ -375,6 +359,7 @@ public class GameRoomController {
                         i.setOpacity(1.0);
                         i.setEffect(normal);
                     }
+                    skipSelected(false);
                 } else {
                     logger.log(Level.INFO, playPhaseResult.getError());
                 }
@@ -457,13 +442,22 @@ public class GameRoomController {
             String currentUser = App.getCurrentUser();
             String card = currentState.ownHand().get(cardClicked);
             if (currentState.user().equals(currentUser)) {
-                try {
-                    Result<Integer> dockCardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, "");
+                String userToSkip = "";
 
-                    if (dockCardResult.isSuccess()) {
-                        cardClicked = -1;
-                    } else {
-                        logger.log(Level.WARNING, dockCardResult.getError());
+                if (card.equals("skip.png")) {
+                    for (CheckBox skipBox : skipCheckBoxList) {
+                        if (skipBox.isSelected()) {
+                            userToSkip = namePlayerList.get(skipCheckBoxList.indexOf(skipBox)).getText();
+                            break;
+                        }
+                    }
+                }
+
+                try {
+                    Result<Integer> discardResult = gameRoomStub.discardCard(App.getCurrentLobby().host, currentUser, card, userToSkip);
+
+                    if (!discardResult.isSuccess()) {
+                        logger.log(Level.WARNING, discardResult.getError());
                     }
                 } catch (RemoteException exception) {
                     logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
@@ -476,6 +470,7 @@ public class GameRoomController {
             for (ImageView i : imageViewCardList) {
                 i.setOpacity(1.0);
             }
+            skipSelected(false);
         }
     }
 
@@ -904,7 +899,9 @@ public class GameRoomController {
                     }
                 }
 
-                cardClicked = imageViewCardList.indexOf(imageView);
+                cardClicked = cardNumber;
+
+                skipSelected(currentState.ownHand().get(cardNumber).equals("skip.png"));
             }
             case 1 -> {
                 if (imageView.getEffect() == null || !imageView.getEffect().equals(blackout)) {
@@ -934,6 +931,28 @@ public class GameRoomController {
                 }
             }
             default -> logger.log(Level.WARNING, "Invalider Highlight-Typ aufgerufen");
+        }
+    }
+
+    private void skipSelected(boolean visible) {
+        if (currentState != null && visible) {
+            for (int i = 0; i < currentState.opponents().size(); i++) {
+                skipCheckBoxList.get(i).setVisible(true);
+            }
+        } else {
+            for (CheckBox skipBox : skipCheckBoxList) {
+                skipBox.setVisible(false);
+            }
+        }
+    }
+
+    private void skipPlayerSelected(CheckBox skipBox) {
+        if (skipBox.isSelected()) {
+            for (CheckBox otherSkipBox : skipCheckBoxList) {
+                if (!otherSkipBox.equals(skipBox)) {
+                    otherSkipBox.setSelected(false);
+                }
+            }
         }
     }
 
