@@ -301,17 +301,17 @@ public class GameRoomController {
 
     private int cardClicked = -1;
 
-    //Objekte fuer Phasen
+    // Objekte für Phasen
 
     private List<String> phase1List = new ArrayList<>();
     private List<String> phase2List = new ArrayList<>();
     private Integer highlightType = 0;
 
-    private ColorAdjust blackout = new ColorAdjust();
+    private final ColorAdjust blackout = new ColorAdjust();
 
-    private ColorAdjust monochrome = new ColorAdjust();
+    private final ColorAdjust monochrome = new ColorAdjust();
 
-    private ColorAdjust normal = new ColorAdjust();
+    private final ColorAdjust normal = new ColorAdjust();
 
 
     @FXML
@@ -327,7 +327,6 @@ public class GameRoomController {
         for (ImageView card : imageViewCardList) {
             card.setOnMousePressed(e -> {
                 highlight(card);
-                setPhases(card);
             });
         }
 
@@ -343,15 +342,32 @@ public class GameRoomController {
 
 
         //PhaseButtons
-        reset.setOnAction(e -> highlightType = 0);
-        reset.setOnAction(e -> resetPhase());
-        activatePhase1.setOnAction(e -> highlightType = 1);
-        activatePhase2.setOnAction(e -> highlightType = 2);
+        reset.setOnAction(e -> {
+            highlightType = 0;
+            resetPhase();
+            phase1List = new ArrayList<>();
+            phase2List = new ArrayList<>();
+        });
+        activatePhase1.setOnAction(e -> {
+            highlightType = 1;
+            cardClicked = -1;
+            for (ImageView i : imageViewCardList) {
+                    i.setOpacity(1.0);
+            }
+        });
+        activatePhase2.setOnAction(e -> {
+            highlightType = 2;
+            cardClicked = -1;
+            for (ImageView i : imageViewCardList) {
+                i.setOpacity(1.0);
+            }
+        });
         playPhase.setOnAction(e -> {
             try {
                 gameRoomStub.playPhase(App.getCurrentLobby().host, App.getCurrentUser(), buildPhaseList());
-            } catch (RemoteException ex) {
-                throw new RuntimeException(ex);
+            } catch (RemoteException exception) {
+                logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+                exception.printStackTrace();
             }
         });
 
@@ -857,8 +873,7 @@ public class GameRoomController {
      */
     @FXML
     protected void highlight(ImageView imageView) {
-        cardClicked = imageViewCardList.indexOf(imageView);
-
+        int cardNumber = imageViewCardList.indexOf(imageView);
 
         switch (highlightType) {
             case 0 -> {
@@ -870,10 +885,41 @@ public class GameRoomController {
                         i.setOpacity(0.5);
                     }
                 }
+
+                cardClicked = imageViewCardList.indexOf(imageView);
             }
-            case 1 -> imageView.setEffect(blackout);
-            case 2 -> imageView.setEffect(monochrome);
+            case 1 -> {
+                if (!imageView.getEffect().equals(blackout)) {
+                    if (imageView.getEffect().equals(monochrome)) {
+                        phase2List.remove(currentState.ownHand().get(cardNumber));
+                    }
+
+                    imageView.setEffect(blackout);
+                    phase1List.add(currentState.ownHand().get(cardNumber));
+                } else {
+                    imageView.setEffect(normal);
+                    phase1List.remove(currentState.ownHand().get(cardNumber));
+                }
+
+            }
+            case 2 -> {
+                if (!imageView.getEffect().equals(monochrome)) {
+                    if (imageView.getEffect().equals(blackout)) {
+                        phase1List.remove(currentState.ownHand().get(cardNumber));
+                    }
+
+                    imageView.setEffect(monochrome);
+                    phase2List.add(currentState.ownHand().get(cardNumber));
+                } else {
+                    imageView.setEffect(normal);
+                    phase2List.remove(currentState.ownHand().get(cardNumber));
+                }
+            }
+            default -> logger.log(Level.WARNING, "Invalider Highlight-Typ aufgerufen");
         }
+
+        System.out.println(phase1List);
+        System.out.println(phase2List);
     }
 
     protected void resetPhase() {
@@ -882,29 +928,6 @@ public class GameRoomController {
         ) {
             i.setEffect(normal);
             i.setOpacity(1.0);
-        }
-    }
-
-    protected void setPhases(ImageView imageView) {
-
-        int cardNumber = imageViewCardList.indexOf(imageView);
-
-        switch (highlightType) {
-            case 0 -> {
-                phase1List = new ArrayList<>();
-                phase2List = new ArrayList<>();
-            }
-            case 1 -> {
-                if (imageView.getEffect() != null || imageView.getEffect() == normal) {
-                    phase1List.add(currentState.ownHand().get(cardNumber));
-                }
-            }
-
-            case 2 -> {
-                if (imageView.getEffect() != null || imageView.getEffect() == normal) {
-                    phase2List.add(currentState.ownHand().get(cardNumber));
-                }
-            }
         }
     }
 
