@@ -6,6 +6,7 @@ import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
 import de.sep.gruppe04.phase10client.util.ReadyUpThread;
+import de.sep.gruppe04.phase10client.util.StatePlayerStatsComparator;
 import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
 import de.sep.gruppe04.phase10shared.objects.*;
@@ -37,6 +38,9 @@ public class GameRoomController {
     private final ColorAdjust normal = new ColorAdjust();
     @FXML
     public Label lobbyLabel;
+
+    @FXML
+    public Button leaderBoardButton;
     @FXML
     public TextArea chatArea;
     @FXML
@@ -301,6 +305,8 @@ public class GameRoomController {
         playerGrids = Arrays.asList(gridPanePlayer1, gridPanePlayer2, gridPanePlayer3, gridPanePlayer4, gridPanePlayer5);
         handLabel = Arrays.asList(player1HandCards, player2HandCards, player3HandCards, player4HandCards, player5HandCards);
         pointLabels = Arrays.asList(player1Points, player2Points, player3Points, player4Points, player5Points);
+        //ActionHandler scoreBoard
+        leaderBoardButton.setOnAction(e -> leaderBoard());
 
         //ActionHandler Karten
         for (ImageView card : imageViewCardList) {
@@ -988,6 +994,29 @@ public class GameRoomController {
             } else {
                 logger.log(Level.WARNING, leaveResult.getError());
             }
+        } catch (RemoteException exception) {
+            logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
+            exception.printStackTrace();
+        }
+    }
+
+    private void leaderBoard(){
+        StatePlayer userStatePlayer = new StatePlayer(App.getCurrentUser(), 10, currentState.ownPhase(), currentState.ownCurrentPhase(), currentState.ownPoints());
+        List<StatePlayer> statePlayerList = currentState.opponents();
+        statePlayerList.add(userStatePlayer);
+
+        statePlayerList.sort(new StatePlayerStatsComparator());
+
+        String scores = "";
+
+        for (int i = 0; i < statePlayerList.size(); i++) {
+            scores.concat("Platz" + String.valueOf(i) + " ");
+        }
+
+        String timestamp = new SimpleDateFormat("HH:mm:ss").format(Calendar.getInstance().getTime());
+
+        try {
+            gameRoomStub.sendMessage(new Message(App.getCurrentLobby().host, scores, timestamp, App.getCurrentUser()));
         } catch (RemoteException exception) {
             logger.log(Level.WARNING, "Fehler bei Kommunikation mit Server:");
             exception.printStackTrace();
