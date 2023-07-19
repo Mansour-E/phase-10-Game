@@ -21,8 +21,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 public class ServerGameRoomTest {
-    // TODO: QueueMessages überprüfen
-
     private static DBPlayerManager dbPlayerManagerMocked;
     private static MockedStatic<Logger> loggerMockedStatic;
     private static MockedStatic<PhaseValidator> phaseValidatorMockedStatic;

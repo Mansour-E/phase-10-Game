@@ -1,0 +1,749 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Bot</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: Bot (de.sep.gruppe04.objects)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Bot</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/170)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/273)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Bot$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/170)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/274)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.objects;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Phase;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+&nbsp;/**
+&nbsp; * Die Class &quot;Bot&quot; steht für den Bot-Spieler (nicht menschlicher Spieler) im Phase10.
+&nbsp; * Der Bot-Spieler kann die Spielregeln simulieren und Entscheidungen auf dem aktuellen Spielzustand treffen.
+&nbsp; * Bot erbt von Class &quot;Player&quot;
+&nbsp; */
+&nbsp;public class Bot extends Player {
+&nbsp;    private final boolean isHard;
+&nbsp;    private final int botStupidChance;
+<b class="nc">&nbsp;    private final Random random = new Random();</b>
+&nbsp;    private ServerGameRoom gameRoom;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt einen neuen Bot
+&nbsp;     *
+&nbsp;     * @param username Name des Bots
+&nbsp;     * @param isHard   Schwierigkeitslevel
+&nbsp;     */
+&nbsp;    public Bot(String username, boolean isHard) {
+<b class="nc">&nbsp;        super(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        this.isHard = isHard;</b>
+<b class="nc">&nbsp;        this.botStupidChance = 50; // Wahrscheinlichkeit in %, dass der leichte Bot nur eine Karte aufnimmt und abwirft</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Legt den Spielraum, in dem sich dieser Bot befindet fest
+&nbsp;     *
+&nbsp;     * @param gameRoom Der Spielraum des Bots
+&nbsp;     */
+&nbsp;    public void setGameRoom(ServerGameRoom gameRoom) {
+<b class="nc">&nbsp;        this.gameRoom = gameRoom;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt den Bot seinen Zug durchführen
+&nbsp;     */
+&nbsp;
+&nbsp;    public void doTurn() {
+<b class="nc">&nbsp;        int randomNr = random.nextInt(100);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (isHard || randomNr &gt;= botStupidChance) {</b>
+<b class="nc">&nbsp;            doTurnHard();</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            doTurnEasy();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Zieht eine Karte vom Aufnahmestapel und wirft eine zufällige Karte ab (leichter Bot)
+&nbsp;     */
+&nbsp;    private void doTurnEasy() {
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, false);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            gameRoom.handleDraw(false, drawResult.getValue());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        discard(this.getHand());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Betrachtet Ablagestapel zum Aufnehmen und spielt ggf. Phasen aus (schwerer Bot)
+&nbsp;     */
+&nbsp;    private void doTurnHard() {
+<b class="nc">&nbsp;        List&lt;Card&gt; hand = this.getHand();</b>
+<b class="nc">&nbsp;        List&lt;List&lt;Card&gt;&gt; ownPhase = this.getPhase();</b>
+<b class="nc">&nbsp;        Phase currentPhase = this.getCurrentPhase();</b>
+&nbsp;
+&nbsp;        // Falls Phase bereits ausgelegt, ziehe vom Aufnahmestapel und versuche, anzulegen
+<b class="nc">&nbsp;        if (!ownPhase.get(0).isEmpty()) {</b>
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, false);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handleDraw(false, drawResult.getValue());</b>
+&nbsp;            }
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            tryToDock();</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            Result&lt;Player&gt; discardResult = gameRoom.discardCard(username);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (discardResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handleDiscard(discardResult.getValue(), hand.get(0), &quot;&quot;);</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;        // Sonst betrachte auch Ablagestapel und versuche, Phase auszuspielen
+&nbsp;        else {
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            switch (currentPhase) {</b>
+<b class="nc">&nbsp;                case ONE -&gt; doTurnMultipleMultiple(hand, 3, 3);</b>
+<b class="nc">&nbsp;                case TWO -&gt; doTurnMultipleSequence(hand, 3, 4);</b>
+<b class="nc">&nbsp;                case THREE -&gt; doTurnMultipleSequence(hand, 4, 4);</b>
+<b class="nc">&nbsp;                case FOUR -&gt; doTurnSequence(hand, 7);</b>
+<b class="nc">&nbsp;                case FIVE -&gt; doTurnSequence(hand, 8);</b>
+<b class="nc">&nbsp;                case SIX -&gt; doTurnSequence(hand, 9);</b>
+<b class="nc">&nbsp;                case SEVEN -&gt; doTurnMultipleMultiple(hand, 4, 4);</b>
+<b class="nc">&nbsp;                case EIGHT -&gt; doTurnSameColor(hand, 7);</b>
+<b class="nc">&nbsp;                case NINE -&gt; doTurnMultipleMultiple(hand, 5, 2);</b>
+<b class="nc">&nbsp;                case TEN -&gt; doTurnMultipleMultiple(hand, 5, 3);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt einen Zug angepasst auf Phase 3 aus (1 Vierling + 1 Viererfolge)
+&nbsp;     *
+&nbsp;     * @param hand           Die Handkarten des Bots
+&nbsp;     * @param multipleCount  Die geforderte Anzahl des ersten Viellings
+&nbsp;     * @param sequenceLength Die geforderte Länge der Folge
+&nbsp;     */
+&nbsp;    private void doTurnMultipleSequence(List&lt;Card&gt; hand, int multipleCount, int sequenceLength) {
+&nbsp;        List&lt;Card&gt; multiple;
+&nbsp;        List&lt;Card&gt; sequence;
+<b class="nc">&nbsp;        List&lt;List&lt;Card&gt;&gt; phase = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Viellinge finden
+<b class="nc">&nbsp;        multiple = extractMultiple(hand, multipleCount);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Card card : multiple) {</b>
+<b class="nc">&nbsp;            hand.remove(card);</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        sequence = extractSequence(hand, sequenceLength);</b>
+&nbsp;
+&nbsp;        // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand oder in Folge passt, ziehe diese
+<b class="nc">&nbsp;        boolean fromDiscard = multiple.size() &lt; multipleCount &amp;&amp; multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()</b>
+<b class="nc">&nbsp;                || (sequence.size() &lt; sequenceLength &amp;&amp; (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())));</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, fromDiscard);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            gameRoom.handleDraw(fromDiscard, drawResult.getValue());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;
+&nbsp;        // Handkarten aktualisieren
+<b class="nc">&nbsp;        hand = this.getHand();</b>
+&nbsp;
+&nbsp;        // Viellinge finden
+<b class="nc">&nbsp;        multiple = extractMultiple(hand, multipleCount);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Card card : multiple) {</b>
+<b class="nc">&nbsp;            hand.remove(card);</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        sequence = extractSequence(hand, sequenceLength);</b>
+&nbsp;
+&nbsp;        // Falls passende Karte gezogen, Phase ausspielen
+<b class="nc">&nbsp;        if (multiple.size() == multipleCount &amp;&amp; sequence.size() == sequenceLength) {</b>
+<b class="nc">&nbsp;            phase.add(multiple);</b>
+<b class="nc">&nbsp;            phase.add(sequence);</b>
+&nbsp;
+<b class="nc">&nbsp;            Result&lt;PhaseWithUser&gt; playPhaseResult = gameRoom.playPhase(username, phase);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (playPhaseResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            tryToDock();</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;        // &quot;Brauchbare&quot; Karten aussortieren
+&nbsp;        else {
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;            for (Card card : multiple) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;            for (Card card : sequence) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        discard(hand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt einen Zug angepasst auf Phasen mit einer Zahlenfolge durch
+&nbsp;     *
+&nbsp;     * @param hand           Die Handkarten des Bots
+&nbsp;     * @param sequenceLength Die geforderte Länge der Folge
+&nbsp;     */
+&nbsp;    private void doTurnSequence(List&lt;Card&gt; hand, int sequenceLength) {
+&nbsp;        List&lt;Card&gt; longestSequence;
+&nbsp;
+<b class="nc">&nbsp;        List&lt;List&lt;Card&gt;&gt; phase = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Karte ziehen:
+&nbsp;        // Bestimme längste Sequenz.
+&nbsp;        // Falls oberste Karte auf Ablagestapel an die Sequenz passt, ziehe diese.
+&nbsp;        // Sonst ziehe vom Aufnahmestapel.
+<b class="nc">&nbsp;        longestSequence = extractSequence(hand, sequenceLength);</b>
+&nbsp;
+<b class="nc">&nbsp;        boolean fromDiscard = longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())</b>
+<b class="nc">&nbsp;                || longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number());</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, fromDiscard);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            gameRoom.handleDraw(fromDiscard, drawResult.getValue());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Handkarten aktualisieren
+<b class="nc">&nbsp;        hand = this.getHand();</b>
+&nbsp;
+&nbsp;        // Falls aufgenommene Karte die Folge vervollständigt, spiele sie aus
+<b class="nc">&nbsp;        longestSequence = extractSequence(hand, sequenceLength);</b>
+<b class="nc">&nbsp;        if (longestSequence.size() == sequenceLength) {</b>
+<b class="nc">&nbsp;            phase.add(longestSequence);</b>
+<b class="nc">&nbsp;            Result&lt;PhaseWithUser&gt; playPhaseResult = gameRoom.playPhase(username, phase);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (playPhaseResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            tryToDock();</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;        // Sonst Karte abwerfen
+&nbsp;        else {
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+&nbsp;            // &quot;Brauchbare&quot; Karten aussortieren
+<b class="nc">&nbsp;            for (Card card : longestSequence) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        discard(hand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt einen Zug angepasst auf Phasen mit Karten einer Farbe durch
+&nbsp;     *
+&nbsp;     * @param hand       Die Handkarten des Bots
+&nbsp;     * @param colorCount Die geforderte Anzahl der Karten einer Farbe
+&nbsp;     */
+&nbsp;    private void doTurnSameColor(List&lt;Card&gt; hand, int colorCount) {
+&nbsp;        // Ermittle die meisten Karten einer Farbe auf der Hand
+&nbsp;        List&lt;Card&gt; mostCardsOfSameColor;
+&nbsp;
+<b class="nc">&nbsp;        List&lt;List&lt;Card&gt;&gt; phase = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;        mostCardsOfSameColor = extractColor(hand, colorCount);</b>
+&nbsp;
+&nbsp;        // Falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
+<b class="nc">&nbsp;        boolean fromDiscard = mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color();</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, fromDiscard);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            gameRoom.handleDraw(fromDiscard, drawResult.getValue());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Handkarten aktualisieren
+<b class="nc">&nbsp;        hand = this.getHand();</b>
+<b class="nc">&nbsp;        mostCardsOfSameColor = extractColor(hand, colorCount);</b>
+&nbsp;
+&nbsp;        // Falls passende Karte gezogen, Phase ausspielen
+<b class="nc">&nbsp;        if (mostCardsOfSameColor.size() == colorCount) {</b>
+<b class="nc">&nbsp;            phase.add(mostCardsOfSameColor);</b>
+<b class="nc">&nbsp;            Result&lt;PhaseWithUser&gt; playPhaseResult = gameRoom.playPhase(username, phase);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (playPhaseResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            tryToDock();</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;        // Sonst Karte abwerfen
+&nbsp;        else {
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+&nbsp;            // &quot;Brauchbare&quot; Karten aussortieren
+<b class="nc">&nbsp;            for (Card card : mostCardsOfSameColor) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        discard(hand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt einen Zug angepasst auf Phasen mit zwei Viellingen durch (1, 9, 10)
+&nbsp;     *
+&nbsp;     * @param hand      Die Handkarten des Bots
+&nbsp;     * @param multiple1 Die geforderte Anzahl des ersten Viellings
+&nbsp;     * @param multiple2 Die geforderte Anzahl des zweiten Viellings
+&nbsp;     */
+&nbsp;    private void doTurnMultipleMultiple(List&lt;Card&gt; hand, int multiple1, int multiple2) {
+&nbsp;        List&lt;Card&gt; bigMultiple;
+&nbsp;        List&lt;Card&gt; smallMultiple;
+&nbsp;
+<b class="nc">&nbsp;        List&lt;List&lt;Card&gt;&gt; phase = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Viellinge finden
+<b class="nc">&nbsp;        bigMultiple = extractMultiple(hand, multiple1);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Card card : bigMultiple) {</b>
+<b class="nc">&nbsp;            hand.remove(card);</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        smallMultiple = extractMultiple(hand, multiple2);</b>
+&nbsp;
+&nbsp;        // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
+<b class="nc">&nbsp;        boolean fromDiscard = (bigMultiple.size() &lt; multiple1 &amp;&amp; bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())</b>
+<b class="nc">&nbsp;                || (smallMultiple.size() &lt; multiple2 &amp;&amp; smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number());</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, fromDiscard);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            gameRoom.handleDraw(fromDiscard, drawResult.getValue());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Handkarten aktualisieren
+<b class="nc">&nbsp;        hand = this.getHand();</b>
+&nbsp;
+&nbsp;        // Viellinge finden
+<b class="nc">&nbsp;        bigMultiple = extractMultiple(hand, multiple1);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Card card : bigMultiple) {</b>
+<b class="nc">&nbsp;            hand.remove(card);</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        smallMultiple = extractMultiple(hand, multiple2);</b>
+&nbsp;
+&nbsp;        // falls passende Karte gezogen, Phase ausspielen
+<b class="nc">&nbsp;        if (bigMultiple.size() == multiple1 &amp;&amp; smallMultiple.size() == multiple2) {</b>
+<b class="nc">&nbsp;            phase.add(bigMultiple.subList(0, multiple1));</b>
+<b class="nc">&nbsp;            phase.add(smallMultiple.subList(0, multiple2));</b>
+<b class="nc">&nbsp;            Result&lt;PhaseWithUser&gt; playPhaseResult = gameRoom.playPhase(username, phase);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (playPhaseResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                gameRoom.handlePlayPhase(playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            waitTwoSeconds();</b>
+<b class="nc">&nbsp;            tryToDock();</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;        // &quot;Brauchbare&quot; Karten aussortieren
+&nbsp;        else {
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;            for (Card card : bigMultiple) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;            for (Card card : smallMultiple) {</b>
+<b class="nc">&nbsp;                hand.remove(card);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        waitTwoSeconds();</b>
+<b class="nc">&nbsp;        discard(hand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Extrahiert den groessten Vielling aus einer Liste von Karten
+&nbsp;     *
+&nbsp;     * @param cards Die Liste an Karten
+&nbsp;     * @param max   maximale Anzahl Karten des gesuchten Viellings
+&nbsp;     * @return den extrahierten Vielling
+&nbsp;     */
+&nbsp;    private List&lt;Card&gt; extractMultiple(List&lt;Card&gt; cards, int max) {
+<b class="nc">&nbsp;        List&lt;Card&gt; result = new ArrayList&lt;&gt;();</b>
+&nbsp;        int jokerCount;
+<b class="nc">&nbsp;        jokerCount = (int) cards.stream().filter(c -&gt; CardType.JOKER.equals(c.type())).count();</b>
+&nbsp;
+&nbsp;        // Aussetzen und Joker aussortieren
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.JOKER));</b>
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.SKIP));</b>
+&nbsp;
+<b class="nc">&nbsp;        for (CardNumber c : CardNumber.values()) {</b>
+<b class="nc">&nbsp;            List&lt;Card&gt; cardsWithSameNumber = new ArrayList&lt;&gt;(cards.stream().filter(card -&gt; card.number().equals(c)).toList());</b>
+<b class="nc">&nbsp;            if (cardsWithSameNumber.size() &gt; result.size()) {</b>
+<b class="nc">&nbsp;                result = cardsWithSameNumber;</b>
+<b class="nc">&nbsp;                if (result.size() + jokerCount &gt;= max) {</b>
+<b class="nc">&nbsp;                    for (int i = 0; i &lt; jokerCount; i++) {</b>
+<b class="nc">&nbsp;                        result.add(new Card(CardType.JOKER, result.get(0).color(), result.get(0).number()));</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    return result.subList(0, max);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;        for (int i = 0; i &lt; jokerCount; i++) {</b>
+<b class="nc">&nbsp;            result.add(new Card(CardType.JOKER, result.get(0).color(), result.get(0).number()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Extrahiert die längste Folge aus einer Liste von Karten
+&nbsp;     *
+&nbsp;     * @param cards Die Liste an Karten
+&nbsp;     * @param max   maximale Anzahl Karten der gesuchten Folge
+&nbsp;     * @return die extrahierte Folge
+&nbsp;     */
+&nbsp;    private List&lt;Card&gt; extractSequence(List&lt;Card&gt; cards, int max) {
+<b class="nc">&nbsp;        String methodSource = &quot;Bot - extractSequence&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        List&lt;Card&gt; result = new ArrayList&lt;&gt;();</b>
+&nbsp;        int jokerCount;
+<b class="nc">&nbsp;        jokerCount = (int) cards.stream().filter(c -&gt; CardType.JOKER.equals(c.type())).count();</b>
+&nbsp;
+&nbsp;        // Aussetzen und Joker aussortieren
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.JOKER));</b>
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.SKIP));</b>
+&nbsp;
+&nbsp;        // Gleiche Zahlen entfernen, dann sortieren
+<b class="nc">&nbsp;        HashSet&lt;CardNumber&gt; seen = new HashSet&lt;&gt;();</b>
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; !seen.add(c.number()));</b>
+<b class="nc">&nbsp;        cards.sort(Comparator.comparingInt(a -&gt; a.number().getValue()));</b>
+&nbsp;
+&nbsp;
+<b class="nc">&nbsp;        for (int i = 0; i &lt; cards.size(); i++) {</b>
+<b class="nc">&nbsp;            int x = jokerCount;</b>
+<b class="nc">&nbsp;            List&lt;Card&gt; sequence = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;            sequence.add(cards.get(i));</b>
+&nbsp;
+<b class="nc">&nbsp;            int j = i + 1;</b>
+<b class="nc">&nbsp;            int k = 0;</b>
+<b class="nc">&nbsp;            while (j &lt; cards.size()) {</b>
+<b class="nc">&nbsp;                if (cards.get(j).number().isSuccTo(sequence.get(k).number())) {</b>
+<b class="nc">&nbsp;                    sequence.add(cards.get(j));</b>
+<b class="nc">&nbsp;                    j++;</b>
+<b class="nc">&nbsp;                    k++;</b>
+<b class="nc">&nbsp;                } else if (x &gt; 0) {</b>
+<b class="nc">&nbsp;                    switch (sequence.get(k).number().getValue() + 1) {</b>
+<b class="nc">&nbsp;                        case 1 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ONE));</b>
+<b class="nc">&nbsp;                        case 2 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWO));</b>
+<b class="nc">&nbsp;                        case 3 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.THREE));</b>
+<b class="nc">&nbsp;                        case 4 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FOUR));</b>
+<b class="nc">&nbsp;                        case 5 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.FIVE));</b>
+<b class="nc">&nbsp;                        case 6 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SIX));</b>
+<b class="nc">&nbsp;                        case 7 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.SEVEN));</b>
+<b class="nc">&nbsp;                        case 8 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.EIGHT));</b>
+<b class="nc">&nbsp;                        case 9 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.NINE));</b>
+<b class="nc">&nbsp;                        case 10 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TEN));</b>
+<b class="nc">&nbsp;                        case 11 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.ELEVEN));</b>
+<b class="nc">&nbsp;                        case 12 -&gt; sequence.add(new Card(CardType.JOKER, CardColor.GREEN, CardNumber.TWELVE));</b>
+<b class="nc">&nbsp;                        default -&gt; Logger.log(Level.WARNING, methodSource, &quot;Keine Karte mit Wert &quot; + j + &quot; vorhanden&quot;);</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    x--;</b>
+<b class="nc">&nbsp;                    k++;</b>
+&nbsp;                } else {
+&nbsp;                    break;
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            if (sequence.size() &gt; result.size()) {</b>
+<b class="nc">&nbsp;                result = sequence;</b>
+<b class="nc">&nbsp;                if (result.size() &gt;= max) {</b>
+<b class="nc">&nbsp;                    return result.subList(0, max);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Extrahiert die meisten Karten einer Farbe (inklusive Joker)
+&nbsp;     *
+&nbsp;     * @param cards Die Liste an Karten
+&nbsp;     * @param max   maximale Anzahl Karten derselben Farbe
+&nbsp;     * @return Eine Liste mit den meisten Karten einer Farbe (inklusive Joker)
+&nbsp;     */
+&nbsp;    private List&lt;Card&gt; extractColor(List&lt;Card&gt; cards, int max) {
+<b class="nc">&nbsp;        List&lt;Card&gt; result = new ArrayList&lt;&gt;();</b>
+&nbsp;        int jokerCount;
+<b class="nc">&nbsp;        jokerCount = (int) cards.stream().filter(c -&gt; CardType.JOKER.equals(c.type())).count();</b>
+&nbsp;
+&nbsp;        // Aussetzen und Joker aussortieren
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.JOKER));</b>
+<b class="nc">&nbsp;        cards.removeIf(c -&gt; c.type().equals(CardType.SKIP));</b>
+&nbsp;
+<b class="nc">&nbsp;        for (CardColor c : CardColor.values()) {</b>
+<b class="nc">&nbsp;            List&lt;Card&gt; cardsWithSameColor = new ArrayList&lt;&gt;(cards.stream().filter(card -&gt; card.color().equals(c)).toList());</b>
+<b class="nc">&nbsp;            if (cardsWithSameColor.size() &gt; result.size()) {</b>
+<b class="nc">&nbsp;                result = cardsWithSameColor;</b>
+<b class="nc">&nbsp;                if (result.size() + jokerCount &gt;= max) {</b>
+<b class="nc">&nbsp;                    for (int i = 0; i &lt; jokerCount; i++) {</b>
+<b class="nc">&nbsp;                        result.add(new Card(CardType.JOKER, result.get(0).color(), result.get(0).number()));</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    return result.subList(0, max);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;        for (int i = 0; i &lt; jokerCount; i++) {</b>
+<b class="nc">&nbsp;            result.add(new Card(CardType.JOKER, result.get(0).color(), result.get(0).number()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Wirft die Karte ab und wählt ggf. einen Spieler aus, falls es sich um eine &quot;Aussetzen&quot;-Karte handelt.
+&nbsp;     * Versucht, Joker nicht abzuwerfen
+&nbsp;     * Default: Erste Karte (mit Index 0)
+&nbsp;     *
+&nbsp;     * @param cards Liste an Karten, die für das Abwerfen infrage kommen
+&nbsp;     */
+&nbsp;    private void discard(List&lt;Card&gt; cards) {
+<b class="nc">&nbsp;        List&lt;Player&gt; players = gameRoom.getPlayers();</b>
+&nbsp;
+<b class="nc">&nbsp;        for (int i = 0; i &lt; cards.size(); i++) {</b>
+<b class="nc">&nbsp;            if (cards.get(i).type() == CardType.SKIP) {</b>
+&nbsp;                // falls ein Spieler bereits eine Phase ausgelegt hat, wähle diesen als Ziel
+<b class="nc">&nbsp;                for (Player p : players) {</b>
+<b class="nc">&nbsp;                    if (!p.getPhase().get(0).isEmpty() &amp;&amp; !p.username.equals(this.username)) {</b>
+<b class="nc">&nbsp;                        Result&lt;Player&gt; discardResult = gameRoom.discardCard(username);</b>
+&nbsp;
+<b class="nc">&nbsp;                        if (discardResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                            gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), p.username);</b>
+&nbsp;                        }
+&nbsp;
+&nbsp;                        return;
+&nbsp;                    }
+<b class="nc">&nbsp;                }</b>
+&nbsp;                // Sonst wähle zufälligen Spieler als Ziel aus
+&nbsp;                while (true) {
+<b class="nc">&nbsp;                    int randomNr = random.nextInt(players.size());</b>
+<b class="nc">&nbsp;                    if (!players.get(randomNr).username.equals(this.username)) {</b>
+<b class="nc">&nbsp;                        Result&lt;Player&gt; discardResult = gameRoom.discardCard(username);</b>
+&nbsp;
+<b class="nc">&nbsp;                        if (discardResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                            gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), players.get(randomNr).username);</b>
+&nbsp;                        }
+&nbsp;
+&nbsp;                        return;
+&nbsp;                    }
+<b class="nc">&nbsp;                }</b>
+<b class="nc">&nbsp;            } else if (cards.get(i).type() == CardType.NUMBER_CARD) {</b>
+<b class="nc">&nbsp;                Result&lt;Player&gt; discardResult = gameRoom.discardCard(username);</b>
+&nbsp;
+<b class="nc">&nbsp;                if (discardResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                    gameRoom.handleDiscard(discardResult.getValue(), this.getHand().get(i), &quot;&quot;);</b>
+&nbsp;                }
+&nbsp;                return;
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Versucht, verbliebene Handkarten an bereits ausgelegte Phasen anzulegen.
+&nbsp;     * Läuft ggf. solange, bis nur noch eine Karte auf der Hand verbleibt
+&nbsp;     */
+&nbsp;    private void tryToDock() {
+<b class="nc">&nbsp;        List&lt;Card&gt; hand = this.getHand();</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Card c : hand) {</b>
+<b class="nc">&nbsp;            hand = this.getHand();</b>
+<b class="nc">&nbsp;            if (hand.size() == 1) {</b>
+<b class="nc">&nbsp;                break;</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            boolean[][] possibleDockPositions = new boolean[][]{new boolean[]{true, true}, new boolean[]{true, false}, new boolean[]{false, true}, new boolean[]{false, false}};</b>
+&nbsp;
+&nbsp;            // Versuchen, an die Phasen aller Spieler anzulegen
+&nbsp;            playerLoop:
+<b class="nc">&nbsp;            for (Player p : gameRoom.getPlayers()) {</b>
+<b class="nc">&nbsp;                for (boolean[] dockPosition : possibleDockPositions) {</b>
+<b class="nc">&nbsp;                    Result&lt;DockWithPlayers&gt; dockResult = gameRoom.dockCard(username, c, p.username, dockPosition[0], dockPosition[1]);</b>
+&nbsp;
+<b class="nc">&nbsp;                    if (dockResult.isSuccess()) {</b>
+<b class="nc">&nbsp;                        gameRoom.handleDock(dockResult.getValue().player(), dockResult.getValue().otherPlayer(), c, dockPosition[0], dockPosition[1]);</b>
+<b class="nc">&nbsp;                        break playerLoop;</b>
+&nbsp;                    }
+&nbsp;                }
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void waitTwoSeconds() {
+<b class="nc">&nbsp;        String methodSource = &quot;Bot - waitTwoSeconds&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();</b>
+&nbsp;
+&nbsp;        // Während den Tests soll nicht
+<b class="nc">&nbsp;        if (!stackTrace[stackTrace.length - 1].toString().contains(&quot;JUnit&quot;)) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                Thread.sleep(2000);</b>
+<b class="nc">&nbsp;            } catch (InterruptedException e) {</b>
+<b class="nc">&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Sleep interrupted&quot;);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

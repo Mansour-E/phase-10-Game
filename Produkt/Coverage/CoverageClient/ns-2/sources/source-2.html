@@ -1,0 +1,289 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > DBPlayerManager</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.database</a>
+</div>
+
+<h1>Coverage Summary for Class: DBPlayerManager (de.sep.gruppe04.database)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">DBPlayerManager</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/55)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.database;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Stat;
+&nbsp;import de.sep.gruppe04.utils.Hashing;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+&nbsp;public class DBPlayerManager {
+<b class="nc">&nbsp;    private JDBCPlayerDAO jdbcPlayerDAO = null;</b>
+&nbsp;
+<b class="nc">&nbsp;    public DBPlayerManager(JDBCPlayerDAO jdbcPlayerDAO) {</b>
+<b class="nc">&nbsp;        this.jdbcPlayerDAO = jdbcPlayerDAO;</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    public DBPlayerManager() {</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Vergleicht ein eingegebenes Passwort mit dem Passwort in der Datenbank, für den eingegebenen Nutzernamen
+&nbsp;     *
+&nbsp;     * @param username Nutzername, des Nutzers, der sich anmelden möchte
+&nbsp;     * @param password Das eingegebene Passwort
+&nbsp;     * @return True, falls Daten korrekt waren
+&nbsp;     */
+&nbsp;    public boolean verifyPassword(String username, String password) {
+<b class="nc">&nbsp;        String methodSource = &quot;DBPlayerManager - verifyPassword&quot;;</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Überprüfe Passwort für Nutzername \&quot;&quot; + username + &quot;\&quot;&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.startConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        DBPlayer player = jdbcPlayerDAO.select(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.closeConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        return player != null &amp;&amp; Hashing.verifyPassword(password, player.getPassword());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Legt einen neuen Nutzer in der Datenbank an, falls Nutzername nicht vergeben ist
+&nbsp;     *
+&nbsp;     * @param username Nutzername, des Nutzers, der sich registrieren möchte
+&nbsp;     * @param password Das eingegebene Passwort
+&nbsp;     * @return Result, welches angibt, ob der Nutzer angelegt wurde
+&nbsp;     */
+&nbsp;    public Result&lt;Integer&gt; registerNewUser(String username, String password) {
+<b class="nc">&nbsp;        String methodSource = &quot;DBPlayerManager - registerNewUser&quot;;</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Neuer Nutzer wird angelegt&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.startConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        DBPlayer player = jdbcPlayerDAO.select(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (player != null) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Der Nutzername \&quot;&quot; + username + &quot;\&quot; war bereits vergeben&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Dieser Nutzername ist bereits vergeben&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.insert(new DBPlayer(username, password));</b>
+&nbsp;
+<b class="nc">&nbsp;        player = jdbcPlayerDAO.select(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (player == null) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + username + &quot;\&quot; konnte nicht angelegt werden&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Es ist ein Fehler beim Erstellen aufgetreten. Bitte versuchen Sie es später noch einmal&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.closeConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + username + &quot;\&quot; wurde angelegt&quot;);</b>
+<b class="nc">&nbsp;        return new Result&lt;&gt;(0);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Löscht einen Nutzer aus der Datenbank
+&nbsp;     *
+&nbsp;     * @param username name des Nutzers, der gelöscht werden soll
+&nbsp;     * @return True, falls Nutzer gelöscht wurde
+&nbsp;     */
+&nbsp;    public boolean deleteUser(String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;DBPlayerManager - deleteUser&quot;;</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Nutzer wird gelöscht&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.startConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.delete(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        DBPlayer player = jdbcPlayerDAO.select(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        return player == null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Liest die Stats eines Nutzers aus der Datenbank aus
+&nbsp;     *
+&nbsp;     * @param username Name des Nutzers, dessen Stats geladen werden sollen
+&nbsp;     * @return Result, welches angibt, ob die Stats geladen werden konnten (Beinhaltet die Stats bei Erfolg)
+&nbsp;     */
+&nbsp;    public Result&lt;Stat&gt; getStats(String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;DBPlayerManager - getStats&quot;;</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Stats werden abgerufen&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.startConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        DBPlayer player = jdbcPlayerDAO.select(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO.closeConnection();</b>
+&nbsp;
+<b class="nc">&nbsp;        jdbcPlayerDAO = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        if (player == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Nutzer \&quot;&quot; + username + &quot;\&quot; ist nicht in der Datenbank vorhanden&quot;);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            int hours = player.getTimePlayed() / 3600;</b>
+<b class="nc">&nbsp;            int minutes = (player.getTimePlayed() % 3600) / 60;</b>
+<b class="nc">&nbsp;            int seconds = player.getTimePlayed() % 60;</b>
+&nbsp;
+<b class="nc">&nbsp;            return new Result&lt;&gt;(new Stat(</b>
+<b class="nc">&nbsp;                    player.getGamesPlayed(),</b>
+<b class="nc">&nbsp;                    player.getGamesWon(),</b>
+<b class="nc">&nbsp;                    player.getGamesPlayed() - player.getGamesWon(),</b>
+<b class="nc">&nbsp;                    player.getGamesPlayed() &gt; 0 ? (double) player.getGamesWon() / player.getGamesPlayed() : 0,</b>
+<b class="nc">&nbsp;                    String.format(&quot;%02d:%02d:%02d&quot;, hours, minutes, seconds)</b>
+&nbsp;            ));
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Aktualisiert die Stats eines users
+&nbsp;     *
+&nbsp;     * @param username   Name des Nutzers, dessen Stats aktualisiert werden sollen
+&nbsp;     * @param won        Der Status, ob der Spieler gewonnen hat
+&nbsp;     * @param timePlayed Die Zeit, die addiert werden muss (in Sekunden)
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void updateStats(String username, boolean won, int timePlayed) {
+&nbsp;        String methodSource = &quot;DBPlayerManager - updateStats&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Stats für Nutzer \&quot;&quot; + username + &quot;\&quot; werden aktualisiert&quot;);
+&nbsp;
+&nbsp;        if (jdbcPlayerDAO == null) jdbcPlayerDAO = new JDBCPlayerDAO();
+&nbsp;
+&nbsp;        jdbcPlayerDAO.startConnection();
+&nbsp;
+&nbsp;        DBPlayer player = jdbcPlayerDAO.select(username);
+&nbsp;
+&nbsp;        if (player != null) {
+&nbsp;            player.addGame();
+&nbsp;            if (won) player.addWin();
+&nbsp;            player.addTimePlayed(timePlayed);
+&nbsp;
+&nbsp;            jdbcPlayerDAO.update(player);
+&nbsp;        }
+&nbsp;
+&nbsp;        jdbcPlayerDAO.closeConnection();
+&nbsp;
+&nbsp;        jdbcPlayerDAO = null;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

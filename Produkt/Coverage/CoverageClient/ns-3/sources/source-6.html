@@ -1,0 +1,232 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Queue</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.implementations</a>
+</div>
+
+<h1>Coverage Summary for Class: Queue (de.sep.gruppe04.implementations)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Queue</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/40)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.implementations;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IQueue;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.GameState;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+<b class="nc">&nbsp;public class Queue implements IQueue {</b>
+<b class="nc">&nbsp;    private static final HashMap&lt;String, QueueMessage&lt;?&gt;[]&gt; queueData = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    public static HashMap&lt;String, QueueMessage&lt;?&gt;[]&gt; getQueueData() {
+<b class="nc">&nbsp;        return queueData;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt eine neue Nachricht für die Queues
+&nbsp;     *
+&nbsp;     * @param message Die Nachricht, welche versendet werden soll
+&nbsp;     */
+&nbsp;    public static void addMessage(QueueMessage&lt;?&gt; message) {
+<b class="nc">&nbsp;        String methodSource = &quot;Queue - addMessage&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Neue Nachricht vom Typ &quot; + message.queueMessageType() + &quot; mit Sub-Typ &quot; + message.subType() + &quot; wird in die Queue geladen&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (message.queueMessageType() == QueueMessageType.GAME_ROOM &amp;&amp; message.subType() == GameRoomListenerType.GAME_STATE_CHANGED) {</b>
+&nbsp;            // Hier erhält jeder Spieler eine persönliche Nachricht, sodass jeder Spieler nur seine eigenen Handkarten erhält
+<b class="nc">&nbsp;            for (String user : queueData.keySet()) {</b>
+<b class="nc">&nbsp;                GameState state = (GameState) message.data();</b>
+&nbsp;
+<b class="nc">&nbsp;                if (user.equals(state.user())) {</b>
+<b class="nc">&nbsp;                    addMessageToUserQueue(user, message);</b>
+&nbsp;                }
+<b class="nc">&nbsp;            }</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            for (String user : queueData.keySet()) {</b>
+<b class="nc">&nbsp;                addMessageToUserQueue(user, message);</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private static void addMessageToUserQueue(String user, QueueMessage&lt;?&gt; message) {
+<b class="nc">&nbsp;        QueueMessage&lt;?&gt;[] messages = queueData.get(user);</b>
+&nbsp;
+<b class="nc">&nbsp;        QueueMessage&lt;?&gt;[] messagesExpanded = new QueueMessage[messages.length + 1];</b>
+&nbsp;
+<b class="nc">&nbsp;        System.arraycopy(messages, 0, messagesExpanded, 0, messages.length);</b>
+&nbsp;
+<b class="nc">&nbsp;        messagesExpanded[messages.length] = message;</b>
+&nbsp;
+<b class="nc">&nbsp;        queueData.put(user, messagesExpanded);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erzeugt eine neue Queue
+&nbsp;     *
+&nbsp;     * @param username Der Nutzername für den die Queue erstellt wird
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void create(String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;Queue - create&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        queueData.put(username, new QueueMessage[0]);</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Neue Queue für Nutzer \&quot;&quot; + username + &quot;\&quot; kreiert&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Client die Queue auf neue Nachrichten abfragen
+&nbsp;     *
+&nbsp;     * @param username Der Nutzername für den die Queue abgefragt werden soll
+&nbsp;     * @return Das Array an neuen Nachrichten
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public QueueMessage&lt;?&gt;[] listen(String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;Queue - listen&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (String user : queueData.keySet()) {</b>
+<b class="nc">&nbsp;            QueueMessage&lt;?&gt;[] messages = queueData.get(user);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (user.equals(username)) {</b>
+<b class="nc">&nbsp;                queueData.put(user, new QueueMessage[0]);</b>
+&nbsp;
+<b class="nc">&nbsp;                if (messages.length &gt; 0) {</b>
+<b class="nc">&nbsp;                    Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + username + &quot;\&quot; hat neue Nachrichten abgerufen&quot;);</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                return messages;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return new QueueMessage[0];</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt eine Queue
+&nbsp;     *
+&nbsp;     * @param username der Nutzername der Queue der entfernt wird
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void destroy(String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;Queue - destroy&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        String userToRemove = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (String user : queueData.keySet()) {</b>
+<b class="nc">&nbsp;            if (user.equals(username)) {</b>
+<b class="nc">&nbsp;                userToRemove = user;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Die Queue für den Nutzer \&quot;&quot; + username + &quot;\&quot; wurde zerstört&quot;);</b>
+<b class="nc">&nbsp;        queueData.remove(userToRemove);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

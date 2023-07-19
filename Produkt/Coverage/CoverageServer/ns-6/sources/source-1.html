@@ -1,0 +1,156 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > AfterGameController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.game_room</a>
+</div>
+
+<h1>Coverage Summary for Class: AfterGameController (de.sep.gruppe04.phase10client.game_room)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AfterGameController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.game_room;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
+&nbsp;import de.sep.gruppe04.phase10client.objects.PlayerStatsListCell;
+&nbsp;import de.sep.gruppe04.phase10client.util.PlayerGameStatsComparator;
+&nbsp;import javafx.collections.FXCollections;
+&nbsp;import javafx.collections.ObservableList;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ListView;
+&nbsp;
+&nbsp;import java.util.Objects;
+&nbsp;
+<b class="nc">&nbsp;public class AfterGameController {</b>
+<b class="nc">&nbsp;    private final ObservableList&lt;PlayerStatsListCell&gt; listViewData = FXCollections.observableArrayList();</b>
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public Label nameLabel;
+&nbsp;    @FXML
+&nbsp;    public ListView&lt;PlayerStatsListCell&gt; playerListView;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    protected void initialize() {
+&nbsp;        // Titel-Text setzten
+&nbsp;        nameLabel.setText(&quot;Spielraum von &quot; + App.getCurrentLobby().host);
+&nbsp;
+&nbsp;        // Spieler füllen
+&nbsp;        for (PlayerGameStats player : App.getPlayerGameStatsList()) {
+&nbsp;            PlayerStatsListCell cell = new PlayerStatsListCell(player);
+&nbsp;            listViewData.add(cell);
+&nbsp;        }
+&nbsp;
+&nbsp;        listViewData.sort(new PlayerGameStatsComparator());
+&nbsp;
+&nbsp;        for (int i = 0; i &lt; listViewData.size(); i++) {
+&nbsp;            PlayerStatsListCell cell = listViewData.get(i);
+&nbsp;
+&nbsp;            cell.updateItem((i + 1) + &quot;. &quot; + cell.player.username() + &quot; | Phase: &quot; + cell.player.phase() + &quot; | Punkte: &quot; + cell.player.points(), false);
+&nbsp;        }
+&nbsp;
+&nbsp;        playerListView.setItems(listViewData);
+&nbsp;
+&nbsp;        playerListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource(&quot;lobby/list-cell.css&quot;)).toString());
+&nbsp;    }
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    protected void onBackPressed() {
+&nbsp;        App.setPlayerGameStatsList(null);
+&nbsp;
+&nbsp;        App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

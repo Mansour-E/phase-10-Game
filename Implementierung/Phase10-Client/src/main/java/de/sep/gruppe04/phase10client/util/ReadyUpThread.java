@@ -15,6 +15,10 @@ public class ReadyUpThread implements Runnable {
 
     private static IGameRoom gameRoomStub;
 
+    /**
+     * Sendet eine "Ready"-Message an den ServerGameRoom
+     * @param stub Die Schnittstelle zum ServerGameRoom
+     */
     public static void readyUp(IGameRoom stub) {
         gameRoomStub = stub;
 
@@ -22,6 +26,9 @@ public class ReadyUpThread implements Runnable {
         readyUpThread.start();
     }
 
+    /**
+     * Sendet die eigentliche Nachricht (in einem eigenen Thread)
+     */
     @Override
     public void run() {
         if (gameRoomStub != null) {

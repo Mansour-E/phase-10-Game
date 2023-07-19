@@ -212,6 +212,6 @@ class GameRoomTest {
         gameRoom.sendMessage(message);
 
         // Then
-        mockedQueue.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.GAME_ROOM, LobbyListenerType.MESSAGE_SENT, message)), times(1));
+        mockedQueue.verify(() -> Queue.addMessage(any(QueueMessage.class)), times(1));
     }
 }

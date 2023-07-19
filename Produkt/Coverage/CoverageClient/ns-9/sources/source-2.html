@@ -1,0 +1,148 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > LobbyButtonListCell</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyButtonListCell (de.sep.gruppe04.phase10client.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">LobbyButtonListCell</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.objects;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import javafx.scene.control.Button;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ListCell;
+&nbsp;import javafx.scene.layout.GridPane;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class LobbyButtonListCell extends ListCell&lt;String&gt; {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;LobbyButtonListCell&quot;);
+&nbsp;
+&nbsp;    public final Lobby lobby;
+&nbsp;    private final ILobbies lobbiesStub;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Konstruktor für eine List-Cell, die eine Lobby mit &quot;Beitreten&quot; Knopf repräsentiert
+&nbsp;     *
+&nbsp;     * @param lobby       Objekt der Lobby, welche repräsentiert werden soll
+&nbsp;     * @param lobbiesStub Die Verbindung zum Server, mit der man beitreten kann
+&nbsp;     */
+&nbsp;    public LobbyButtonListCell(Lobby lobby, ILobbies lobbiesStub) {
+&nbsp;        super();
+&nbsp;
+&nbsp;        this.lobby = lobby;
+&nbsp;        this.lobbiesStub = lobbiesStub;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt den Text des Labels, in welchem Host und Nutzeranzahl der Lobby stehen
+&nbsp;     *
+&nbsp;     * @param text  Text, der im Label stehen soll
+&nbsp;     * @param empty Gibt an, ob die Zelle leer ist
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void updateItem(String text, boolean empty) {
+&nbsp;        super.updateItem(text, empty);
+&nbsp;
+&nbsp;        setEditable(false);
+&nbsp;
+&nbsp;        if (text != null) {
+&nbsp;            Label label = new Label(text);
+&nbsp;
+&nbsp;            Button lobbyButton = new Button(&quot;Beitreten&quot;);
+&nbsp;            lobbyButton.setOnAction(actionEvent -&gt; {
+&nbsp;                try {
+&nbsp;                    Result&lt;Lobby&gt; joinResult = lobbiesStub.join(lobby.host, App.getCurrentUser());
+&nbsp;
+&nbsp;                    if (joinResult.isSuccess()) {
+&nbsp;                        App.setCurrentLobby(lobby);
+&nbsp;                        App.setCurrentLobby(joinResult.getValue());
+&nbsp;
+&nbsp;                        App.switchScene(&quot;lobby/lobby.fxml&quot;);
+&nbsp;                    } else {
+&nbsp;                        logger.log(Level.WARNING, joinResult.getError());
+&nbsp;                    }
+&nbsp;                } catch (RemoteException exception) {
+&nbsp;                    logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;                    exception.printStackTrace();
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            GridPane pane = new GridPane();
+&nbsp;            pane.getStyleClass().add(&quot;gridpane&quot;);
+&nbsp;            pane.add(label, 0, 0);
+&nbsp;            pane.add(lobbyButton, 1, 0);
+&nbsp;            setGraphic(pane);
+&nbsp;        } else {
+&nbsp;            setText(null);
+&nbsp;            setGraphic(null);
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

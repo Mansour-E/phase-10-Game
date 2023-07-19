@@ -1,0 +1,156 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > MainMenuController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.main_menu</a>
+</div>
+
+<h1>Coverage Summary for Class: MainMenuController (de.sep.gruppe04.phase10client.main_menu)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">MainMenuController</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.main_menu;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.QueueController;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class MainMenuController {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;MainMenuController&quot;);
+&nbsp;    static ILobbies lobbiesStub = null;
+&nbsp;    @FXML
+&nbsp;    public Label errorLabel;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public void initialize() {
+&nbsp;        lobbiesStub = RMIConnection.connectToLobbies();
+&nbsp;
+&nbsp;        if (lobbiesStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Lobbies): Stub geladen&quot;);
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Lobbies): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Spielräume durchsuchen&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer landet im Spielräume-Fenster
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onSearchLobbiesPressed() {
+&nbsp;        App.switchScene(&quot;main_menu/search_lobbies.fxml&quot;);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Spiel erstellen&quot; Knopf wurde gedrückt.
+&nbsp;     * Dem Server wird mitgeteilt, dass eine neue Lobby erstellt wurde.
+&nbsp;     * Der Nutzer landet im Lobby-Fenster (als Host)
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onCreateLobbyPressed() {
+&nbsp;        try {
+&nbsp;            Result&lt;Lobby&gt; createResult = lobbiesStub.createLobby(App.getCurrentUser());
+&nbsp;
+&nbsp;            if (createResult.isSuccess()) {
+&nbsp;                App.setCurrentLobby(createResult.getValue());
+&nbsp;
+&nbsp;                App.switchScene(&quot;lobby/lobby.fxml&quot;);
+&nbsp;            } else {
+&nbsp;                logger.log(Level.INFO, &quot;Fehler beim Erstellen der Lobby: {0}&quot;, createResult.getError());
+&nbsp;                errorLabel.setText(createResult.getError());
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server&quot;);
+&nbsp;            errorLabel.setText(&quot;Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Einstellungen&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer landet in den Einstellungen
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onSettingsPressed() {
+&nbsp;        App.switchScene(&quot;main_menu/settings.fxml&quot;);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Abmelden&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer wird abgemeldet und landet im Login-Fenster
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onLogoutPressed() {
+&nbsp;        QueueController.destroy();
+&nbsp;
+&nbsp;        App.setCurrentUser(&quot;&quot;);
+&nbsp;
+&nbsp;        App.switchScene(&quot;login/login.fxml&quot;);
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

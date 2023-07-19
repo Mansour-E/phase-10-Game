@@ -1,0 +1,322 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > JDBCPlayerDAO</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.database</a>
+</div>
+
+<h1>Coverage Summary for Class: JDBCPlayerDAO (de.sep.gruppe04.database)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">JDBCPlayerDAO</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.database;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;import io.github.cdimascio.dotenv.Dotenv;
+&nbsp;
+&nbsp;import java.sql.Connection;
+&nbsp;import java.sql.DriverManager;
+&nbsp;import java.sql.PreparedStatement;
+&nbsp;import java.sql.SQLException;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+<b class="fc">&nbsp;public class JDBCPlayerDAO implements PlayerDAO {</b>
+<b class="fc">&nbsp;    private Connection connection = null;</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Baut die Verbindung zur Datenbank auf
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void startConnection() {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - startConnection&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Verbinde mit Datenbank&quot;);
+&nbsp;
+&nbsp;        Dotenv dotenv = Dotenv.load();
+&nbsp;
+&nbsp;        try {
+&nbsp;            Class.forName(&quot;org.mariadb.jdbc.Driver&quot;);
+&nbsp;
+&nbsp;            if (connection == null) {
+&nbsp;                connection = DriverManager.getConnection(&quot;jdbc:mariadb://45.131.66.123/sepPhaseZehn&quot;, &quot;phaseZehnBackend&quot;, dotenv.get(&quot;DB_PW&quot;));
+&nbsp;            }
+&nbsp;        } catch (ClassNotFoundException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Treiber für die Datenbank nicht gefunden: &quot; + exception);
+&nbsp;        } catch (SQLException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Unbekannter Fehler beim Verbinden mit der Datenbank: &quot; + exception);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Legt einen neuen Nutzer in der Datenbank an
+&nbsp;     *
+&nbsp;     * @param dbPlayer Der Nutzer der angelegt werden soll
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void insert(DBPlayer dbPlayer) {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - insert&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Füge neuen Spieler in Datenbank ein&quot;);
+&nbsp;
+&nbsp;        PreparedStatement statement = null;
+&nbsp;
+&nbsp;        try {
+&nbsp;            statement = connection.prepareStatement(&quot;INSERT INTO players (username, password, gamesPlayed, gamesWon, timePlayed) VALUES (?, ?, ?, ?, ?)&quot;);
+&nbsp;            fillStatement(statement, dbPlayer);
+&nbsp;
+&nbsp;            statement.executeUpdate();
+&nbsp;
+&nbsp;        } catch (SQLException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Einfügen eines Spielers in die Datenbank: &quot; + exception);
+&nbsp;
+&nbsp;        } finally {
+&nbsp;            try {
+&nbsp;                if (statement != null) {
+&nbsp;                    statement.close();
+&nbsp;                }
+&nbsp;
+&nbsp;            } catch (SQLException exception) {
+&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Schließen des Statements, um einen Spieler einzufügen: &quot; + exception);
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Wählt einen Nutzer aus der Datenbank
+&nbsp;     *
+&nbsp;     * @param username Name des Nutzers, der ausgewählt werden soll
+&nbsp;     * @return Den ausgewählten Nutzer
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public DBPlayer select(String username) {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - select&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Wähle Spieler aus Datenbank&quot;);
+&nbsp;
+&nbsp;        DBPlayer dbPlayer = null;
+&nbsp;        PreparedStatement statement = null;
+&nbsp;
+&nbsp;        try {
+&nbsp;            statement = connection.prepareStatement(&quot;SELECT * FROM players WHERE username = ?&quot;);
+&nbsp;            statement.setString(1, username);
+&nbsp;
+&nbsp;            var resultSet = statement.executeQuery();
+&nbsp;            if (resultSet.next()) {
+&nbsp;                dbPlayer = new DBPlayer(
+&nbsp;                        resultSet.getString(&quot;username&quot;),
+&nbsp;                        resultSet.getString(&quot;password&quot;),
+&nbsp;                        resultSet.getInt(&quot;gamesPlayed&quot;),
+&nbsp;                        resultSet.getInt(&quot;gamesWon&quot;),
+&nbsp;                        resultSet.getInt(&quot;timePlayed&quot;)
+&nbsp;                );
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (SQLException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Auswählen eines Spielers aus der Datenbank: &quot; + exception);
+&nbsp;
+&nbsp;        } finally {
+&nbsp;            try {
+&nbsp;                if (statement != null) {
+&nbsp;                    statement.close();
+&nbsp;                }
+&nbsp;
+&nbsp;            } catch (SQLException exception) {
+&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Schließen des Statements, um einen Spieler auszuwählen: &quot; + exception);
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        return dbPlayer;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt Änderungen an einem Nutzer durch
+&nbsp;     *
+&nbsp;     * @param dbPlayer Der geänderte Nutzer
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void update(DBPlayer dbPlayer) {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - update&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Update Spieler in Datenbank&quot;);
+&nbsp;
+&nbsp;        PreparedStatement statement = null;
+&nbsp;
+&nbsp;        try {
+&nbsp;            statement = connection.prepareStatement(&quot;UPDATE players SET username = ?, password = ?, gamesPlayed = ?, gamesWon = ?, timePlayed = ?&quot;);
+&nbsp;            fillStatement(statement, dbPlayer);
+&nbsp;
+&nbsp;            statement.executeUpdate();
+&nbsp;
+&nbsp;        } catch (SQLException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Updaten eines Spielers in der Datenbank: &quot; + exception);
+&nbsp;
+&nbsp;        } finally {
+&nbsp;            try {
+&nbsp;                if (statement != null) {
+&nbsp;                    statement.close();
+&nbsp;                }
+&nbsp;
+&nbsp;            } catch (SQLException exception) {
+&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Schließen des Statements, um einen Spieler zu updaten: &quot; + exception);
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Löscht einen Nutzer aus der Datenbank
+&nbsp;     *
+&nbsp;     * @param username Der Name des Nutzers, welcher gelöscht werden soll
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void delete(String username) {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - delete&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lösche Spieler aus Datenbank&quot;);
+&nbsp;
+&nbsp;        PreparedStatement statement = null;
+&nbsp;
+&nbsp;        try {
+&nbsp;            statement = connection.prepareStatement(&quot;DELETE FROM players WHERE username = ?&quot;);
+&nbsp;            statement.setString(1, username);
+&nbsp;            statement.executeUpdate();
+&nbsp;
+&nbsp;        } catch (SQLException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Löschen eines Spielers aus der Datenbank: &quot; + exception);
+&nbsp;
+&nbsp;        } finally {
+&nbsp;            try {
+&nbsp;                if (statement != null) {
+&nbsp;                    statement.close();
+&nbsp;                }
+&nbsp;
+&nbsp;            } catch (SQLException exception) {
+&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Schließen des Statements, um einen Spieler zu löschen: &quot; + exception);
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Schließt die Verbindung zur Datenbank
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public void closeConnection() {
+&nbsp;        String methodSource = &quot;JDBCPlayerDAO - closeConnection&quot;;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Schließe Verbindung&quot;);
+&nbsp;
+&nbsp;        if (connection != null) {
+&nbsp;            try {
+&nbsp;                connection.close();
+&nbsp;            } catch (SQLException exception) {
+&nbsp;                Logger.log(Level.WARNING, methodSource, &quot;Fehler beim Schließen der Verbindung: &quot; + exception);
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Füllt ein Statement mit allen Parametern, die ein DBPlayer hat
+&nbsp;     *
+&nbsp;     * @param statement Das Statement, das befüllt werden soll
+&nbsp;     * @param dbPlayer  Der Nutzer, mit dem das Statement befüllt werden soll
+&nbsp;     * @throws SQLException Tritt auf, falls das Statement oder die Daten fehlerhaft sind
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private void fillStatement(PreparedStatement statement, DBPlayer dbPlayer) throws SQLException {
+&nbsp;        statement.setString(1, dbPlayer.getUsername());
+&nbsp;        statement.setString(2, dbPlayer.getPassword());
+&nbsp;        statement.setInt(3, dbPlayer.getGamesPlayed());
+&nbsp;        statement.setInt(4, dbPlayer.getGamesWon());
+&nbsp;        statement.setInt(5, dbPlayer.getTimePlayed());
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

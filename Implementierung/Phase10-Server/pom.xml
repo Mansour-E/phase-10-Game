@@ -6,7 +6,7 @@
 
     <groupId>de.sep.gruppe04</groupId>
     <artifactId>Phase10-Server</artifactId>
-    <version>0.7.4</version>
+    <version>1.0.0</version>
 
     <packaging>jar</packaging>
 
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>de.sep.gruppe04</groupId>
             <artifactId>Phase10-Shared</artifactId>
-            <version>0.3.0</version>
+            <version>1.0.0</version>
         </dependency>
         <dependency>
             <groupId>org.mariadb.jdbc</groupId>

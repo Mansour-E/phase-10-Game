@@ -15,3 +15,10 @@ Um diese dann auszuführen, muss man in der Konsole (in dem Ordner in dem die Da
 java -jar Phase10-Client-jar-with-dependencies.jar
 ```
 eingeben und der Phase10-Client sollte sich starten und mit dem Server verbinden.
+
+## Server .jar
+Die ```.jar```-Datei des Servers befindet sich im ```target```-Ordner im Server-Modul. Diese wird aber nicht benötigt, da der Server zentral läuft.
+
+
+### Alternative Dateien
+Alternativ sind die ```.jar```-Dateien auch im ```jarDateien```-Ordner zu finden.

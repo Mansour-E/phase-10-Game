@@ -1,0 +1,176 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Lobby</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10shared.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: Lobby (de.sep.gruppe04.phase10shared.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Lobby</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (15/15)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10shared.objects;
+&nbsp;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class Lobby implements Serializable {
+&nbsp;    public final String gameRoomName;
+&nbsp;    public final String host;
+<b class="fc">&nbsp;    private final List&lt;LobbyPlayer&gt; player = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt eine neue Lobby
+&nbsp;     *
+&nbsp;     * @param host Nutzer, der die Lobby geöffnet hat
+&nbsp;     */
+<b class="fc">&nbsp;    public Lobby(String host) {</b>
+<b class="fc">&nbsp;        this.gameRoomName = &quot;Spielraum von &quot; + host;</b>
+<b class="fc">&nbsp;        this.host = host;</b>
+&nbsp;
+<b class="fc">&nbsp;        player.add(new LobbyPlayer(host, false, false));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Fügt einen Spieler der Lobby hinzu
+&nbsp;     *
+&nbsp;     * @param username Nutzer, der beigetreten ist
+&nbsp;     */
+&nbsp;    public void addPlayer(String username, boolean isBot, boolean isHard) {
+<b class="fc">&nbsp;        player.add(new LobbyPlayer(username, isBot, isHard));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt einen Spieler, aus der Lobby
+&nbsp;     *
+&nbsp;     * @param username Nutzer, der die Lobby verlassen hat
+&nbsp;     */
+&nbsp;    public void removePlayer(String username) {
+<b class="fc">&nbsp;        LobbyPlayer playerToRemove = null;</b>
+&nbsp;
+<b class="pc">&nbsp;        for (LobbyPlayer p : player) {</b>
+<b class="fc">&nbsp;            if (p.username().equals(username)) {</b>
+<b class="fc">&nbsp;                playerToRemove = p;</b>
+<b class="fc">&nbsp;                break;</b>
+&nbsp;            }
+<b class="fc">&nbsp;        }</b>
+&nbsp;
+<b class="pc">&nbsp;        if (playerToRemove != null) {</b>
+<b class="fc">&nbsp;            player.remove(playerToRemove);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt die Spieler in der Lobby aus
+&nbsp;     *
+&nbsp;     * @return Die Spieler in der Lobby
+&nbsp;     */
+&nbsp;    public List&lt;LobbyPlayer&gt; getPlayer() {
+<b class="fc">&nbsp;        return player;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,229 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Player</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: Player (de.sep.gruppe04.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Player</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.objects;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Phase;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Turn;
+&nbsp;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/**
+&nbsp; * Die Klasse &quot;Player&quot; repräsentiert alle Spieler im ServerGameRoom (einschließlich Bots und menschliche Spieler).
+&nbsp; * Player enthält die Attribute: &quot;username&quot;,&quot;isBot&quot;,&quot;ownTurn&quot;,&quot;hand&quot;,&quot;phase&quot;,&quot;currentPhase&quot; und &quot;points&quot;.
+&nbsp; * &quot;hand&quot; bezeichnet die Karten im Besitz des Spielers.
+&nbsp; * &quot;phase&quot; repräsentiert die Karten, welche der Spieler gerade auf dem Tisch liegen hat.
+&nbsp; * &quot;currentPhase&quot; gibt an, in welcher &quot;Phase&quot; sich der Spieler gerade befindet.
+&nbsp; * &quot;points&quot; gibt die Anzahl der Punkte an, die der Spieler bisher erhalten hat.
+&nbsp; */
+&nbsp;public class Player implements Serializable {
+&nbsp;    public final String username;
+&nbsp;    private Turn ownTurn;
+&nbsp;    private List&lt;Card&gt; hand;
+&nbsp;    private List&lt;List&lt;Card&gt;&gt; phase;
+&nbsp;    private Phase currentPhase;
+&nbsp;    private int points;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt ein neues Spieler-Objekt, für einen Spielraum
+&nbsp;     *
+&nbsp;     * @param username Name des Spielers
+&nbsp;     */
+<b class="nc">&nbsp;    public Player(String username) {</b>
+<b class="nc">&nbsp;        this.username = username;</b>
+<b class="nc">&nbsp;        this.ownTurn = Turn.WAIT_FOR_TURN;</b>
+<b class="nc">&nbsp;        this.hand = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        this.phase = List.of(new ArrayList&lt;&gt;(), new ArrayList&lt;&gt;());</b>
+<b class="nc">&nbsp;        this.currentPhase = Phase.ONE;</b>
+<b class="nc">&nbsp;        this.points = 0;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt eine Änderung des Status des Zugs durch
+&nbsp;     *
+&nbsp;     * @param ownTurn Der neue Status
+&nbsp;     */
+&nbsp;    public void updateOwnTurn(Turn ownTurn) {
+<b class="nc">&nbsp;        this.ownTurn = ownTurn;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt eine Änderung der Handkarten durch
+&nbsp;     *
+&nbsp;     * @param newHand Die neue Hand
+&nbsp;     */
+&nbsp;    public void updateHand(List&lt;Card&gt; newHand) {
+<b class="nc">&nbsp;        this.hand = new ArrayList&lt;&gt;(newHand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt eine Änderung der ausgelegten Phase durch
+&nbsp;     *
+&nbsp;     * @param newPhase Die neue Phase
+&nbsp;     */
+&nbsp;    public void updatePhase(List&lt;List&lt;Card&gt;&gt; newPhase) {
+<b class="nc">&nbsp;        this.phase = new ArrayList&lt;&gt;(newPhase);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt den Spieler in die nächste Phase wechseln
+&nbsp;     */
+&nbsp;    public void advancePhase() {
+<b class="nc">&nbsp;        Phase[] phases = Phase.values();</b>
+<b class="nc">&nbsp;        int index = currentPhase.ordinal();</b>
+<b class="nc">&nbsp;        int nextIndex = (index + 1) % phases.length;</b>
+&nbsp;
+<b class="nc">&nbsp;        currentPhase = phases[nextIndex];</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Fügt dem Spieler Punkte hinzu
+&nbsp;     *
+&nbsp;     * @param pointsToAdd Punkte, die hinzugefügt werden sollen
+&nbsp;     */
+&nbsp;    public void addPoints(int pointsToAdd) {
+<b class="nc">&nbsp;        points += pointsToAdd;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Turn getOwnTurn() {
+<b class="nc">&nbsp;        return ownTurn;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt die aktuelle Hand des Spielers aus
+&nbsp;     *
+&nbsp;     * @return Aktuelle Hand
+&nbsp;     */
+&nbsp;    public List&lt;Card&gt; getHand() {
+<b class="nc">&nbsp;        return new ArrayList&lt;&gt;(hand);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt die aktuelle Phase des Spielers aus
+&nbsp;     *
+&nbsp;     * @return Aktuelle Phase (Liste)
+&nbsp;     */
+&nbsp;    public List&lt;List&lt;Card&gt;&gt; getPhase() {
+<b class="nc">&nbsp;        return List.of(new ArrayList&lt;&gt;(phase.get(0)), new ArrayList&lt;&gt;(phase.get(1)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt an in welcher Phase, sich der Spieler befindet
+&nbsp;     *
+&nbsp;     * @return Aktuelle Phase (Zahl)
+&nbsp;     */
+&nbsp;    public Phase getCurrentPhase() {
+<b class="nc">&nbsp;        return currentPhase;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt die aktuellen Punkte des Spielers aus
+&nbsp;     *
+&nbsp;     * @return Aktuelle Punkte
+&nbsp;     */
+&nbsp;    public int getPoints() {
+<b class="nc">&nbsp;        return points;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

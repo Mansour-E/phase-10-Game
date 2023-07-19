@@ -1,0 +1,146 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > PlayerButtonListCell</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: PlayerButtonListCell (de.sep.gruppe04.phase10client.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">PlayerButtonListCell</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.objects;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import javafx.scene.control.Button;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ListCell;
+&nbsp;import javafx.scene.layout.GridPane;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class PlayerButtonListCell extends ListCell&lt;String&gt; {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;PlayerButtonListCell&quot;);
+&nbsp;
+&nbsp;    public final LobbyPlayer player;
+&nbsp;    private final boolean isHost;
+&nbsp;    private final ILobbyActions lobbyStub;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Konstruktor für eine List-Cell, die einen Spieler oder Bot mit &quot;Kicken&quot; Knopf (falls Host) repräsentiert
+&nbsp;     *
+&nbsp;     * @param player    Objekt des Spielers, welcher repräsentiert werden soll
+&nbsp;     * @param isHost    Gibt an, ob die Cells für den Host zu sehen sind oder für einen normalen Spieler
+&nbsp;     * @param lobbyStub Die Verbindung zum Server, mit der die Nutzer entfernen kann
+&nbsp;     */
+&nbsp;    public PlayerButtonListCell(LobbyPlayer player, boolean isHost, ILobbyActions lobbyStub) {
+&nbsp;        super();
+&nbsp;
+&nbsp;        this.player = player;
+&nbsp;        this.isHost = isHost;
+&nbsp;        this.lobbyStub = lobbyStub;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt den Text des Labels, in welchem der Nutzername steht
+&nbsp;     *
+&nbsp;     * @param text  Text, der im Label stehen soll
+&nbsp;     * @param empty Gibt an, ob die Zelle leer ist
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void updateItem(String text, boolean empty) {
+&nbsp;        super.updateItem(text, empty);
+&nbsp;
+&nbsp;        setEditable(false);
+&nbsp;
+&nbsp;        if (text != null) {
+&nbsp;            Label label = new Label(text);
+&nbsp;
+&nbsp;            Button kickButton = new Button(player.isBot() ? &quot;Entfernen&quot; : &quot;Kicken&quot;);
+&nbsp;            kickButton.setOnAction(actionEvent -&gt; {
+&nbsp;                try {
+&nbsp;                    Result&lt;Integer&gt; kickResult = lobbyStub.kick(player.username(), player.isBot(), player.isHard(), App.getCurrentLobby().host);
+&nbsp;
+&nbsp;                    if (!kickResult.isSuccess()) {
+&nbsp;                        logger.log(Level.WARNING, kickResult.getError());
+&nbsp;                    }
+&nbsp;                } catch (RemoteException exception) {
+&nbsp;                    logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;                    exception.printStackTrace();
+&nbsp;                }
+&nbsp;            });
+&nbsp;
+&nbsp;            GridPane pane = new GridPane();
+&nbsp;            pane.getStyleClass().add(&quot;gridpane&quot;);
+&nbsp;            pane.add(label, 0, 0);
+&nbsp;            if (isHost &amp;&amp; !player.username().equals(App.getCurrentLobby().host)) pane.add(kickButton, 1, 0);
+&nbsp;            setGraphic(pane);
+&nbsp;        } else {
+&nbsp;            setText(null);
+&nbsp;            setGraphic(null);
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,296 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > LobbyActions</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.implementations</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyActions (de.sep.gruppe04.implementations)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbyActions</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/51)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.implementations;
+&nbsp;
+&nbsp;import de.sep.gruppe04.Server;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Message;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.*;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Random;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+<b class="nc">&nbsp;public class LobbyActions implements ILobbyActions {</b>
+<b class="nc">&nbsp;    private final String[] botNames = new String[]{&quot;Botty&quot;, &quot;Wilhelm van Botingen&quot;, &quot;Botman&quot;, &quot;Sir Bottingham&quot;, &quot;Botzilla&quot;, &quot;Botimus Prime&quot;, &quot;Botthoven&quot;, &quot;Botta&quot;, &quot;RoboBotnik&quot;, &quot;Botch Skywalker&quot;, &quot;Harry Botter&quot;};</b>
+&nbsp;
+<b class="nc">&nbsp;    private final Random random = new Random();</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Fügt der Lobby einen Bot hinzu
+&nbsp;     *
+&nbsp;     * @param hard Gibt an, ob der Bot schwer oder leicht ist
+&nbsp;     * @return Ein Result, welches angibt, ob das Hinzufügen erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; addBot(boolean hard, String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - addBot&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        String botName = generateBotName(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Integer&gt; result = Server.addPlayer(host, new LobbyPlayer(botName, true, hard));</b>
+&nbsp;
+<b class="nc">&nbsp;        if (result.isSuccess()) {</b>
+<b class="nc">&nbsp;            Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_JOINED, new LobbyMessage(host, botName, true, hard)));</b>
+<b class="nc">&nbsp;            Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));</b>
+&nbsp;
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Bot \&quot;&quot; + botName + &quot;\&quot; wurde der Lobby von \&quot;&quot; + host + &quot;\&quot; hinzugefügt&quot;);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Bot \&quot;&quot; + botName + &quot;\&quot; konnte der Lobby von \&quot;&quot; + host + &quot;\&quot; nicht hinzugefügt werden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Kickt einen Spieler aus der Lobby
+&nbsp;     *
+&nbsp;     * @param username Name des Nutzers, der gekickt werden soll
+&nbsp;     * @return Ein Result, welches angibt, ob das Kicken erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; kick(String username, boolean isBot, boolean isHard, String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - kick&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Integer&gt; result = Server.removePlayer(host, username);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (result.isSuccess()) {</b>
+<b class="nc">&nbsp;            Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_LEFT, new LobbyMessage(host, username, isBot, isHard)));</b>
+<b class="nc">&nbsp;            Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));</b>
+&nbsp;
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Nutzer/Bot \&quot;&quot; + username + &quot;\&quot; aus Lobby von \&quot;&quot; + host + &quot;\&quot; entfernt&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Nutzer/Bot \&quot;&quot; + username + &quot;\&quot; konnte nicht aus Lobby von \&quot;&quot; + host + &quot;\&quot; entfernt werden&quot;);</b>
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Startet das Spiel und schließt somit die Lobby
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; startGame(String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - startGame&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Lobby lobby = Server.getLobby(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (lobby == null) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Spiel von \&quot;&quot; + host + &quot;\&quot; konnte nicht gestartet werden, da die Lobby nicht gefunden wurde&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Lobby konnte nicht gefunden werden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (lobby.getPlayer().size() &lt; 2) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Spiel von \&quot;&quot; + host + &quot;\&quot; konnte nicht gestartet werden, da nicht genug Spieler in der Lobby sind&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Nicht genug Spieler in der Lobby, um das Spiel zu starten&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (lobby.getPlayer().size() &gt; 6) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Spiel von \&quot;&quot; + host + &quot;\&quot; konnte nicht gestartet werden, da zu viele Spieler in der Lobby sind&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Zu viele Spieler in der Lobby&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, host));</b>
+&nbsp;
+<b class="nc">&nbsp;        Server.createGameRoomFromLobby(lobby);</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Spiel von \&quot;&quot; + host + &quot;\&quot; wurde gestartet&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(0);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer, das Spiel verlassen
+&nbsp;     *
+&nbsp;     * @param username Name des Nutzers, der das Spiel verlassen will
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; leave(String username, String host, boolean wasHost) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - leave&quot;;</b>
+&nbsp;
+&nbsp;        Result&lt;Integer&gt; result;
+&nbsp;
+<b class="nc">&nbsp;        if (wasHost) {</b>
+<b class="nc">&nbsp;            result = Server.removeLobby(username);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (result.isSuccess()) {</b>
+<b class="nc">&nbsp;                Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.HOST_LEFT, host));</b>
+<b class="nc">&nbsp;                Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBIES, LobbiesListenerType.LOBBY_CLOSED, host));</b>
+&nbsp;
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;Der Host hat die Lobby von \&quot;&quot; + host + &quot;\&quot; verlassen&quot;);</b>
+&nbsp;            }
+&nbsp;        } else {
+<b class="nc">&nbsp;            result = Server.removePlayer(host, username);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (result.isSuccess()) {</b>
+<b class="nc">&nbsp;                Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.PLAYER_LEFT, new LobbyMessage(host, username, false, false)));</b>
+<b class="nc">&nbsp;                Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBIES, LobbiesListenerType.NR_PLAYER_CHANGED, Server.getLobby(host)));</b>
+&nbsp;
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + username + &quot;\&quot; hat die Lobby von \&quot;&quot; + host + &quot;\&quot; verlassen&quot;);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return result;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Nachricht versenden
+&nbsp;     *
+&nbsp;     * @param message Nachricht bestehend aus dem Host der Lobby, der eigentlichen Nachricht, einem Time-Stamp und dem Absender
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void sendMessage(Message message) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - sendMessage&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.LOBBY, LobbyListenerType.MESSAGE_SENT, message));</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + message.sender() + &quot;\&quot; hat eine Nachricht in die Lobby von \&quot;&quot; + message.host() + &quot;\&quot; gesendet&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Wählt einen zufälligen, aber freien Namen für einen Bot
+&nbsp;     *
+&nbsp;     * @param host Der Host der Lobby, in die der Bot hinzugefügt werden soll
+&nbsp;     * @return Den Namen des Bots
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private String generateBotName(String host) {
+&nbsp;        String methodSource = &quot;LobbyActions - generateBotName&quot;;
+&nbsp;
+&nbsp;        String name = botNames[random.nextInt(botNames.length)];
+&nbsp;
+&nbsp;        Lobby lobby = Server.getLobby(host);
+&nbsp;
+&nbsp;        if (lobby != null) {
+&nbsp;            List&lt;LobbyPlayer&gt; player = lobby.getPlayer();
+&nbsp;
+&nbsp;            for (LobbyPlayer p : player) {
+&nbsp;                if (p.username().equals(name)) {
+&nbsp;                    return generateBotName(host);
+&nbsp;                }
+&nbsp;            }
+&nbsp;        } else {
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Die Lobby von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);
+&nbsp;        }
+&nbsp;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Name des Bots ist: \&quot;&quot; + name + &quot;\&quot;&quot;);
+&nbsp;
+&nbsp;        return name;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>
