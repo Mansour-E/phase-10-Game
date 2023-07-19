@@ -21,6 +21,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Fügt der Lobby einen Bot hinzu
+     *
      * @param hard Gibt an, ob der Bot schwer oder leicht ist
      * @return Ein Result, welches angibt, ob das Hinzufügen erfolgreich war
      */
@@ -46,6 +47,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Kickt einen Spieler aus der Lobby
+     *
      * @param username Name des Nutzers, der gekickt werden soll
      * @return Ein Result, welches angibt, ob das Kicken erfolgreich war
      */
@@ -71,11 +73,37 @@ public class LobbyActions implements ILobbyActions {
      */
     @Override
     public Result<Integer> startGame(String host) {
-        return new Result<>("Nicht implementiert");
+        String methodSource = "LobbyActions - startGame";
+
+        Lobby lobby = Server.getLobby(host);
+
+        if (lobby == null) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da die Lobby nicht gefunden wurde");
+            return new Result<>("Lobby konnte nicht gefunden werden");
+        }
+
+        if (lobby.getPlayer().size() < 2) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da nicht genug Spieler in der Lobby sind");
+            return new Result<>("Nicht genug Spieler in der Lobby, um das Spiel zu starten");
+        }
+
+        if (lobby.getPlayer().size() > 6) {
+            Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" konnte nicht gestartet werden, da zu viele Spieler in der Lobby sind");
+            return new Result<>("Zu viele Spieler in der Lobby");
+        }
+
+        Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, host));
+
+        Server.createGameRoomFromLobby(lobby);
+
+        Logger.log(Level.INFO, methodSource, "Spiel von \"" + host + "\" wurde gestartet");
+
+        return new Result<>(0);
     }
 
     /**
      * Lässt einen Nutzer, das Spiel verlassen
+     *
      * @param username Name des Nutzers, der das Spiel verlassen will
      */
     @Override
@@ -109,6 +137,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Lässt einen Nutzer eine Nachricht versenden
+     *
      * @param message Nachricht bestehend aus dem Host der Lobby, der eigentlichen Nachricht, einem Time-Stamp und dem Absender
      */
     @Override
@@ -121,6 +150,7 @@ public class LobbyActions implements ILobbyActions {
 
     /**
      * Wählt einen zufälligen, aber freien Namen für einen Bot
+     *
      * @param host Der Host der Lobby, in die der Bot hinzugefügt werden soll
      * @return Den Namen des Bots
      */

@@ -1,0 +1,401 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Server</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04</a>
+</div>
+
+<h1>Coverage Summary for Class: Server (de.sep.gruppe04)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Server</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/74)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04;
+&nbsp;
+&nbsp;import de.sep.gruppe04.implementations.*;
+&nbsp;import de.sep.gruppe04.objects.Bot;
+&nbsp;import de.sep.gruppe04.objects.HumanPlayer;
+&nbsp;import de.sep.gruppe04.objects.Player;
+&nbsp;import de.sep.gruppe04.objects.ServerGameRoom;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.*;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.net.MalformedURLException;
+&nbsp;import java.rmi.AlreadyBoundException;
+&nbsp;import java.rmi.Naming;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.rmi.registry.LocateRegistry;
+&nbsp;import java.rmi.registry.Registry;
+&nbsp;import java.rmi.server.UnicastRemoteObject;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+<b class="nc">&nbsp;public class Server {</b>
+<b class="nc">&nbsp;    private static final List&lt;ServerGameRoom&gt; gameRooms = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;    private static List&lt;Lobby&gt; lobbies = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public static void main(String[] args) {
+&nbsp;        Logger.createLogFile();
+&nbsp;
+&nbsp;        initializeRMI();
+&nbsp;        startRMI();
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt den RMI Server
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private static void initializeRMI() {
+&nbsp;        String methodSource = &quot;Server - initializeRMI&quot;;
+&nbsp;
+&nbsp;        System.setProperty(&quot;java.rmi.server.hostname&quot;, &quot;45.131.66.123&quot;); //45.131.66.123
+&nbsp;
+&nbsp;        try {
+&nbsp;            LocateRegistry.createRegistry(Registry.REGISTRY_PORT);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Registry kreiert&quot;);
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Server exception:\n &quot; + exception);
+&nbsp;        }
+&nbsp;
+&nbsp;        System.gc();
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Startet den RMI Server
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private static void startRMI() {
+&nbsp;        String methodSource = &quot;Server - startRMI&quot;;
+&nbsp;
+&nbsp;        Logger.log(Level.INFO, methodSource, &quot;RMI Server wird gestartet&quot;);
+&nbsp;
+&nbsp;        try {
+&nbsp;            // Erstelle Stubs
+&nbsp;            IQueue queueStub = (IQueue) UnicastRemoteObject.exportObject(new Queue(), 0);
+&nbsp;            IAccount accountStub = (IAccount) UnicastRemoteObject.exportObject(new Account(), 0);
+&nbsp;            IGameRoom gameRoomStub = (IGameRoom) UnicastRemoteObject.exportObject(new GameRoom(), 0);
+&nbsp;            ILobbyActions lobbyStub = (ILobbyActions) UnicastRemoteObject.exportObject(new LobbyActions(), 0);
+&nbsp;            ILobbies lobbiesStub = (ILobbies) UnicastRemoteObject.exportObject(new Lobbies(), 0);
+&nbsp;            ILogin loginStub = (ILogin) UnicastRemoteObject.exportObject(new Login(), 0);
+&nbsp;
+&nbsp;            // Registrierung der Dienste
+&nbsp;            Naming.bind(&quot;Queue&quot;, queueStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Queue registriert&quot;);
+&nbsp;            Naming.bind(&quot;Account&quot;, accountStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Account registriert&quot;);
+&nbsp;            Naming.bind(&quot;GameRoom&quot;, gameRoomStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;GameRoom registriert&quot;);
+&nbsp;            Naming.bind(&quot;Lobby&quot;, lobbyStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Lobby registriert&quot;);
+&nbsp;            Naming.bind(&quot;Lobbies&quot;, lobbiesStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Lobbies registriert&quot;);
+&nbsp;            Naming.bind(&quot;Login&quot;, loginStub);
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Login registriert&quot;);
+&nbsp;
+&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Server gestartet&quot;);
+&nbsp;
+&nbsp;        } catch (MalformedURLException | RemoteException | AlreadyBoundException exception) {
+&nbsp;            Logger.log(Level.WARNING, methodSource, &quot;Server exception:\n &quot; + exception);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Fügt eine neue Lobby hinzu
+&nbsp;     *
+&nbsp;     * @param lobby Lobby, die hinzugefügt wird
+&nbsp;     */
+&nbsp;    public static void addLobby(Lobby lobby) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - addLobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        lobbies.add(lobby);</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + lobby.host + &quot;\&quot; hinzugefügt&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt eine Lobby
+&nbsp;     *
+&nbsp;     * @param host Name des Host der Lobby, die entfernt werden soll
+&nbsp;     */
+&nbsp;    public static Result&lt;Integer&gt; removeLobby(String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - removeLobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Lobby lobbyElement : lobbies) {</b>
+<b class="nc">&nbsp;            if (lobbyElement.host.equals(host)) {</b>
+<b class="nc">&nbsp;                lobbies.remove(lobbyElement);</b>
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + host + &quot;\&quot; entfernt&quot;);</b>
+<b class="nc">&nbsp;                return new Result&lt;&gt;(0);</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+<b class="nc">&nbsp;        return new Result&lt;&gt;(&quot;Lobby konnte nicht gefunden werden&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Fügt einen Spieler einer Lobby hinzu
+&nbsp;     *
+&nbsp;     * @param host   Host der Lobby, der der Spieler hinzugefügt werden soll
+&nbsp;     * @param player Spieler, der hinzugefügt werden soll
+&nbsp;     */
+&nbsp;    public static Result&lt;Integer&gt; addPlayer(String host, LobbyPlayer player) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - addPlayer&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Lobby lobby : lobbies) {</b>
+<b class="nc">&nbsp;            if (lobby.host.equals(host)) {</b>
+<b class="nc">&nbsp;                lobby.addPlayer(player.username(), player.isBot(), player.isHard());</b>
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;Spieler \&quot;&quot; + player.username() + &quot;\&quot; zur Lobby von \&quot;&quot; + host + &quot;\&quot; hinzugefügt&quot;);</b>
+<b class="nc">&nbsp;                return new Result&lt;&gt;(0);</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+<b class="nc">&nbsp;        return new Result&lt;&gt;(&quot;Lobby konnte nicht gefunden werden&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt einen Spieler aus einer Lobby
+&nbsp;     *
+&nbsp;     * @param host     Host der Lobby, aus der der Spieler entfernt werden soll
+&nbsp;     * @param username Name des Nutzers, der entfernt werden soll
+&nbsp;     */
+&nbsp;    public static Result&lt;Integer&gt; removePlayer(String host, String username) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - removePlayer&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Lobby lobby : lobbies) {</b>
+<b class="nc">&nbsp;            if (lobby.host.equals(host)) {</b>
+<b class="nc">&nbsp;                lobby.removePlayer(username);</b>
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;Spieler \&quot;&quot; + username + &quot;\&quot; aus der Lobby von \&quot;&quot; + host + &quot;\&quot; entfernt&quot;);</b>
+<b class="nc">&nbsp;                return new Result&lt;&gt;(0);</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+<b class="nc">&nbsp;        return new Result&lt;&gt;(&quot;Lobby konnte nicht gefunden werden&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt alle offenen Lobbies aus
+&nbsp;     *
+&nbsp;     * @return Alle offenen Lobbies als Liste
+&nbsp;     */
+&nbsp;    public static List&lt;Lobby&gt; getLobbies() {
+<b class="nc">&nbsp;        return lobbies;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt eine Lobby für einen Host aus
+&nbsp;     *
+&nbsp;     * @param host Der Name des Hosts dem die Lobby gehört
+&nbsp;     * @return Die Lobby des Hosts (null, falls Host keine Lobby hat)
+&nbsp;     */
+&nbsp;    public static Lobby getLobby(String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - getLobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Lobby lobbyElement : lobbies) {</b>
+<b class="nc">&nbsp;            if (lobbyElement.host.equals(host)) {</b>
+<b class="nc">&nbsp;                return lobbyElement;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Lobby von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt die Liste der offenen Lobbies zurück.
+&nbsp;     * Aktuell nur für Testzwecke.
+&nbsp;     */
+&nbsp;    public static void resetLobbies() {
+<b class="nc">&nbsp;        lobbies = new ArrayList&lt;&gt;();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt einen neuen Spielraum anhand einer gegebenen Lobby
+&nbsp;     *
+&nbsp;     * @param lobby Die Lobby die zu einem Spielraum konvertiert werden soll
+&nbsp;     */
+&nbsp;    public static void createGameRoomFromLobby(Lobby lobby) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - createGameRoomFromLobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (ServerGameRoom gameRoom : gameRooms) {</b>
+<b class="nc">&nbsp;            if (gameRoom.host.equals(lobby.host)) {</b>
+<b class="nc">&nbsp;                gameRooms.remove(gameRoom);</b>
+<b class="nc">&nbsp;                break;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = new ServerGameRoom(lobby.host, convertLobbyPlayersToGameRoomPlayers(lobby.getPlayer()));</b>
+&nbsp;
+<b class="nc">&nbsp;        gameRooms.add(gameRoom);</b>
+<b class="nc">&nbsp;        removeLobby(lobby.host);</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;GameRoom von \&quot;&quot; + gameRoom.host + &quot;\&quot; hinzugefügt&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt einen Spielraum für einen Host aus
+&nbsp;     *
+&nbsp;     * @param host Der Name des Hosts dem der Spielraum gehört
+&nbsp;     * @return Der Spielraum des Hosts (null, falls Host keinen Spielraum hat)
+&nbsp;     */
+&nbsp;    public static ServerGameRoom getGameRoom(String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - getGameRoom&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (ServerGameRoom gameRoom : gameRooms) {</b>
+<b class="nc">&nbsp;            if (gameRoom.host.equals(host)) {</b>
+<b class="nc">&nbsp;                return gameRoom;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;GameRoom von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt einen GameRoom
+&nbsp;     *
+&nbsp;     * @param host ame des Host des GameRooms, welcher entfernt werden soll
+&nbsp;     */
+&nbsp;    public static void removeGameRoom(String host) {
+<b class="nc">&nbsp;        String methodSource = &quot;Server - removeLobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (ServerGameRoom gameRoom : gameRooms) {</b>
+<b class="nc">&nbsp;            if (gameRoom.host.equals(host)) {</b>
+<b class="nc">&nbsp;                gameRooms.remove(gameRoom);</b>
+<b class="nc">&nbsp;                Logger.log(Level.INFO, methodSource, &quot;GameRoom von \&quot;&quot; + host + &quot;\&quot; entfernt&quot;);</b>
+<b class="nc">&nbsp;                break;</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;GameRoom von \&quot;&quot; + host + &quot;\&quot; konnte nicht gefunden werden&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Konvertiert eine Liste von Spielern einer Lobby zu einer Liste von Spielern eines Spielraums
+&nbsp;     *
+&nbsp;     * @param lobbyPlayers Die Liste der Lobby-Spieler
+&nbsp;     * @return Eine Liste mit Spielraum-Spielern
+&nbsp;     */
+&nbsp;    private static List&lt;Player&gt; convertLobbyPlayersToGameRoomPlayers(List&lt;LobbyPlayer&gt; lobbyPlayers) {
+<b class="nc">&nbsp;        List&lt;Player&gt; players = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;        for (LobbyPlayer lobbyPlayer : lobbyPlayers) {</b>
+<b class="nc">&nbsp;            if (lobbyPlayer.isBot()) {</b>
+<b class="nc">&nbsp;                players.add(new Bot(lobbyPlayer.username(), lobbyPlayer.isHard()));</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                players.add(new HumanPlayer(lobbyPlayer.username()));</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        return players;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

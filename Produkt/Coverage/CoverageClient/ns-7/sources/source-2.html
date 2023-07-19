@@ -1,0 +1,190 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > LobbiesListener</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.listeners</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbiesListener (de.sep.gruppe04.phase10client.listeners)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LobbiesListener</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    88,9%
+  </span>
+  <span class="absValue">
+    (8/9)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">LobbiesListener$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (4/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.listeners;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.main_menu.SearchLobbiesController;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.LobbiesListenerType;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+&nbsp;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+<b class="nc">&nbsp;public class LobbiesListener {</b>
+<b class="fc">&nbsp;    private static final Logger logger = Logger.getLogger(&quot;LobbiesListener&quot;);</b>
+&nbsp;
+&nbsp;    private static SearchLobbiesController controller;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Bestimmt, welche Funktion anhand des Typs ausgeführt werden muss
+&nbsp;     *
+&nbsp;     * @param message Nachricht, welche bearbeitet werden soll
+&nbsp;     */
+&nbsp;    public static void processMessage(QueueMessage&lt;?&gt; message) {
+<b class="fc">&nbsp;        if (controller != null) {</b>
+<b class="fc">&nbsp;            logger.log(Level.INFO, &quot;Neue Nachricht vom Typ \&quot;{0}\&quot; wird verarbeitet&quot;, message.subType());</b>
+&nbsp;
+<b class="pc">&nbsp;            switch ((LobbiesListenerType) message.subType()) {</b>
+<b class="fc">&nbsp;                case LOBBY_OPENED -&gt; controller.lobbyOpened((Lobby) message.data());</b>
+<b class="fc">&nbsp;                case NR_PLAYER_CHANGED -&gt; controller.nrUserInLobbyChanged((Lobby) message.data());</b>
+<b class="fc">&nbsp;                case LOBBY_CLOSED -&gt; controller.lobbyClosed((String) message.data());</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt die Controller-Klasse für den Listener
+&nbsp;     *
+&nbsp;     * @param controller Referenz der Controller-Klasse
+&nbsp;     */
+&nbsp;    public static void setController(SearchLobbiesController controller) {
+<b class="fc">&nbsp;        LobbiesListener.controller = controller;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

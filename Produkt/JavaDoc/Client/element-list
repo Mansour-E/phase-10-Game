@@ -1,0 +1,10 @@
+module:de.sep.gruppe04.phase10client
+de.sep.gruppe04.phase10client
+de.sep.gruppe04.phase10client.game_room
+de.sep.gruppe04.phase10client.listeners
+de.sep.gruppe04.phase10client.lobby
+de.sep.gruppe04.phase10client.login
+de.sep.gruppe04.phase10client.main_menu
+de.sep.gruppe04.phase10client.objects
+de.sep.gruppe04.phase10client.rmi
+de.sep.gruppe04.phase10client.util

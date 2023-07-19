@@ -6,6 +6,7 @@
       <excludeFolder url="file://$MODULE_DIR$/.idea/sonarlint" />
       <excludeFolder url="file://$MODULE_DIR$/.idea/sonarlint/issuestore" />
       <excludeFolder url="file://$MODULE_DIR$/.idea/sonarlint/securityhotspotstore" />
+      <excludeFolder url="file://$MODULE_DIR$/htmlReport" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

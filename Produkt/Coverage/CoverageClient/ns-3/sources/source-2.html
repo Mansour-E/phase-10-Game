@@ -1,0 +1,312 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > GameRoom</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.implementations</a>
+</div>
+
+<h1>Coverage Summary for Class: GameRoom (de.sep.gruppe04.implementations)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameRoom</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/46)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.implementations;
+&nbsp;
+&nbsp;import de.sep.gruppe04.Server;
+&nbsp;import de.sep.gruppe04.objects.*;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Message;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.GameRoomListenerType;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;import de.sep.gruppe04.utils.threads.*;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+<b class="nc">&nbsp;public class GameRoom implements IGameRoom {</b>
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; readyUp(String host) throws RemoteException {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        gameRoom.readyUp();</b>
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(0);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Karte ziehen
+&nbsp;     *
+&nbsp;     * @param username        Nutzername, des Nutzers, der zieht
+&nbsp;     * @param fromDiscardPile Gibt an, ob vom Ablagestapel gezogen wird
+&nbsp;     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; drawCard(String host, String username, boolean fromDiscardPile) {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; drawResult = gameRoom.drawCard(username, fromDiscardPile);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (drawResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            DrawCardThread.draw(gameRoom, drawResult.getValue(), fromDiscardPile);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(0);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(drawResult.getError());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Phase ausspielen
+&nbsp;     *
+&nbsp;     * @param username Nutzername, des Nutzers, der eine Phase spielt
+&nbsp;     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; playPhase(String host, String username, List&lt;List&lt;String&gt;&gt; cards) {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;PhaseWithUser&gt; playPhaseResult = gameRoom.playPhase(username, convertPhaseToCardsList(cards));</b>
+&nbsp;
+<b class="nc">&nbsp;        if (playPhaseResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            PlayPhaseThread.play(gameRoom, playPhaseResult.getValue().player(), playPhaseResult.getValue().phaseToPlay());</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(0);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(playPhaseResult.getError());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Karte an eine Phase anlegen
+&nbsp;     *
+&nbsp;     * @param username       Nutzername, des Nutzers, der eine Karte an eine Phase anlegen will
+&nbsp;     * @param usernameToDock Nutzername, des Nutzers, an wessen Phase die Karte angelegt werden soll
+&nbsp;     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; dockCard(String host, String username, String cardString, String usernameToDock, boolean appendToPart1, boolean appendToFront) {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;DockWithPlayers&gt; dockResult = gameRoom.dockCard(username, convertToCard(cardString), usernameToDock, appendToPart1, appendToFront);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (dockResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            DockCardThread.dock(gameRoom, dockResult.getValue().player(), dockResult.getValue().otherPlayer(), convertToCard(cardString), appendToPart1, appendToFront);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(0);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(dockResult.getError());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Karte ablegen
+&nbsp;     *
+&nbsp;     * @param username Nutzername, des Nutzers, der eine Karte ablegt
+&nbsp;     * @return Ein Result, welches angibt, ob der Zug erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; discardCard(String host, String username, String cardString, String userToSkip) {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Result&lt;Player&gt; discardResult = gameRoom.discardCard(username);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (discardResult.isSuccess()) {</b>
+<b class="nc">&nbsp;            DiscardCardThread.discard(gameRoom, discardResult.getValue(), convertToCard(cardString), userToSkip);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(0);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(discardResult.getError());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; leave(String host, String username) {
+<b class="nc">&nbsp;        ServerGameRoom gameRoom = Server.getGameRoom(host);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (gameRoom == null) {</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;GameRoom nicht gefunden&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        LeaveGameThread.leave(gameRoom, username);</b>
+&nbsp;
+<b class="nc">&nbsp;        return new Result&lt;&gt;(0);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Lässt einen Nutzer eine Nachricht versenden
+&nbsp;     *
+&nbsp;     * @param message Nachricht bestehend aus der eigentlichen Nachricht, einem Time-Stamp und dem Absender
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void sendMessage(Message message) {
+<b class="nc">&nbsp;        String methodSource = &quot;LobbyActions - sendMessage&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Queue.addMessage(new QueueMessage&lt;&gt;(QueueMessageType.GAME_ROOM, GameRoomListenerType.MESSAGE_SENT, message));</b>
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Der Nutzer \&quot;&quot; + message.sender() + &quot;\&quot; hat eine Nachricht in die Lobby von \&quot;&quot; + message.host() + &quot;\&quot; gesendet&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private List&lt;List&lt;Card&gt;&gt; convertPhaseToCardsList(List&lt;List&lt;String&gt;&gt; stringCards) {
+&nbsp;        List&lt;List&lt;Card&gt;&gt; cards = List.of(new ArrayList&lt;&gt;(), new ArrayList&lt;&gt;());
+&nbsp;
+&nbsp;        for (String path : stringCards.get(0)) {
+&nbsp;            Card card = convertToCard(path);
+&nbsp;
+&nbsp;            if (card != null) {
+&nbsp;                cards.get(0).add(card);
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        for (String path : stringCards.get(1)) {
+&nbsp;            Card card = convertToCard(path);
+&nbsp;
+&nbsp;            if (card != null) {
+&nbsp;                cards.get(1).add(card);
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        return cards;
+&nbsp;    }
+&nbsp;
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    private Card convertToCard(String path) {
+&nbsp;        String[] pathParts = path.split(&quot;(?&lt;=/)&quot;);
+&nbsp;
+&nbsp;        if (pathParts.length &gt; 0) {
+&nbsp;            String typePath = pathParts[0];
+&nbsp;            String colorPath = pathParts.length &gt; 1 ? pathParts[1] : null;
+&nbsp;            String numberPath = pathParts.length &gt; 2 ? pathParts[2] : null;
+&nbsp;
+&nbsp;            return new Card(CardType.fromPath(typePath), CardColor.fromPath(colorPath), CardNumber.fromPath(numberPath));
+&nbsp;        }
+&nbsp;
+&nbsp;        return null;
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

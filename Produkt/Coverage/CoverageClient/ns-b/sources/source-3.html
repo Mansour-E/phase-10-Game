@@ -1,0 +1,116 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > ReadyUpThread</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.util</a>
+</div>
+
+<h1>Coverage Summary for Class: ReadyUpThread (de.sep.gruppe04.phase10client.util)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">ReadyUpThread</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.util;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IGameRoom;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class ReadyUpThread implements Runnable {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;ReadyUpThread&quot;);
+&nbsp;
+&nbsp;    private static IGameRoom gameRoomStub;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sendet eine &quot;Ready&quot;-Message an den ServerGameRoom
+&nbsp;     * @param stub Die Schnittstelle zum ServerGameRoom
+&nbsp;     */
+&nbsp;    public static void readyUp(IGameRoom stub) {
+&nbsp;        gameRoomStub = stub;
+&nbsp;
+&nbsp;        Thread readyUpThread = new Thread(new ReadyUpThread());
+&nbsp;        readyUpThread.start();
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Sendet die eigentliche Nachricht (in einem eigenen Thread)
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void run() {
+&nbsp;        if (gameRoomStub != null) {
+&nbsp;            try {
+&nbsp;                Result&lt;Integer&gt; readyResult = gameRoomStub.readyUp(App.getCurrentLobby().host);
+&nbsp;
+&nbsp;                if (!readyResult.isSuccess()) {
+&nbsp;                    logger.log(Level.WARNING, &quot;Fehler beim ReadyUp&quot;);
+&nbsp;                }
+&nbsp;            } catch (RemoteException exception) {
+&nbsp;                logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;                exception.printStackTrace();
+&nbsp;            }
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Der gameRoomStub war null&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

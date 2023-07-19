@@ -3,6 +3,7 @@ package de.sep.gruppe04.phase10client.main_menu;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -13,13 +14,12 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class MainMenuController {
     private static final Logger logger = Logger.getLogger("MainMenuController");
-
+    static ILobbies lobbiesStub = null;
     @FXML
     public Label errorLabel;
-
-    static ILobbies lobbiesStub = null;
 
     @FXML
     public void initialize() {

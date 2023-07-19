@@ -2,6 +2,7 @@ package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.Server;
 import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+import de.sep.gruppe04.phase10shared.objects.Constants;
 import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Result;
@@ -13,7 +14,8 @@ import java.util.logging.Level;
 public class Lobbies implements ILobbies {
     /**
      * Lässt einen Nutzer einer Lobby beitreten
-     * @param host Der Host der Lobby, der beigetreten werden soll
+     *
+     * @param host     Der Host der Lobby, der beigetreten werden soll
      * @param username Der Name, des Nutzers, der beitreten will
      * @return Ein Result, welches angibt, ob das Beitreten erfolgreich war
      */
@@ -24,7 +26,7 @@ public class Lobbies implements ILobbies {
         Lobby lobby = Server.getLobby(host);
 
         if (lobby != null) {
-            if (lobby.getPlayer().size() >= 6) {
+            if (lobby.getPlayer().size() >= Constants.MAX_PLAYER) {
                 Logger.log(Level.INFO, methodSource, "\"" + username + "\" wollte der Lobby von \"" + host + "\" beitreten, aber diese war voll");
                 return new Result<>("Lobby ist bereits voll");
             } else {
@@ -42,6 +44,7 @@ public class Lobbies implements ILobbies {
 
     /**
      * Erstellt eine neue Lobby
+     *
      * @param username Nutzer, der die Lobby erstellt
      * @return Ein Result, welches angibt, ob die Lobby erstellt wurde
      */
@@ -65,6 +68,7 @@ public class Lobbies implements ILobbies {
 
     /**
      * Ruft alle offenen Lobbies ab
+     *
      * @return Ein Result mit den Lobbies
      */
     @Override

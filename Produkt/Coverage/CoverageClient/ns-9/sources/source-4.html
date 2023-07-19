@@ -1,0 +1,114 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > PlayerStatsListCell</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: PlayerStatsListCell (de.sep.gruppe04.phase10client.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">PlayerStatsListCell</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.objects;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ListCell;
+&nbsp;import javafx.scene.layout.GridPane;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class PlayerStatsListCell extends ListCell&lt;String&gt; {
+&nbsp;    public final PlayerGameStats player;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Konstruktor für eine List-Cell, die einen Spieler mit seiner Phase und seinen Punkten anzeigt
+&nbsp;     *
+&nbsp;     * @param player Objekt des Spielers, welcher repräsentiert werden soll
+&nbsp;     */
+&nbsp;    public PlayerStatsListCell(PlayerGameStats player) {
+&nbsp;        super();
+&nbsp;
+&nbsp;        this.player = player;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt den Text des Labels, in welchem der Nutzername steht
+&nbsp;     *
+&nbsp;     * @param text  Text, der im Label stehen soll
+&nbsp;     * @param empty Gibt an, ob die Zelle leer ist
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void updateItem(String text, boolean empty) {
+&nbsp;        super.updateItem(text, empty);
+&nbsp;
+&nbsp;        setEditable(false);
+&nbsp;
+&nbsp;        if (text != null) {
+&nbsp;            Label label = new Label(text);
+&nbsp;
+&nbsp;            GridPane pane = new GridPane();
+&nbsp;            pane.getStyleClass().add(&quot;gridpane&quot;);
+&nbsp;            pane.add(label, 0, 0);
+&nbsp;            setGraphic(pane);
+&nbsp;        } else {
+&nbsp;            setText(null);
+&nbsp;            setGraphic(null);
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

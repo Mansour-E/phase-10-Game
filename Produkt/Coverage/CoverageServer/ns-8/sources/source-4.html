@@ -1,0 +1,133 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > DeleteAccountController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.main_menu</a>
+</div>
+
+<h1>Coverage Summary for Class: DeleteAccountController (de.sep.gruppe04.phase10client.main_menu)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">DeleteAccountController</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.main_menu;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.QueueController;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IAccount;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class DeleteAccountController {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;DeleteAccountController&quot;);
+&nbsp;
+&nbsp;    static IAccount accountStub = null;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public void initialize() {
+&nbsp;        accountStub = RMIConnection.connectToAccount();
+&nbsp;
+&nbsp;        if (accountStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Account): Stub geladen&quot;);
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Account): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Ja&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Account wird aus der Datenbank gelöscht.
+&nbsp;     * Der Nutzer landet im Login-Fenster.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onDeletePressed() {
+&nbsp;        try {
+&nbsp;            boolean deleteResult = accountStub.delete(App.getCurrentUser());
+&nbsp;
+&nbsp;            if (deleteResult) {
+&nbsp;                logger.log(Level.INFO, &quot;Account deleted&quot;);
+&nbsp;
+&nbsp;                QueueController.destroy();
+&nbsp;                logger.log(Level.INFO, &quot;Queue destroyed&quot;);
+&nbsp;
+&nbsp;                App.setCurrentUser(&quot;&quot;);
+&nbsp;
+&nbsp;                App.switchScene(&quot;login/login.fxml&quot;);
+&nbsp;            } else {
+&nbsp;                logger.log(Level.WARNING, &quot;Nutzer konnte nicht gelöscht werden&quot;);
+&nbsp;            }
+&nbsp;        } catch (RemoteException e) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Nein&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer landet im Hauptmenü.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onBackPressed() {
+&nbsp;        App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

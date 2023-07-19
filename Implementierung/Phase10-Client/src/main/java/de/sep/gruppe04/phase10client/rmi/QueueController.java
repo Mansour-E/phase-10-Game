@@ -1,8 +1,10 @@
 package de.sep.gruppe04.phase10client.rmi;
 
 import de.sep.gruppe04.phase10client.App;
+import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
 import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
 import de.sep.gruppe04.phase10client.listeners.LobbyListener;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.IQueue;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
 import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
@@ -45,6 +47,7 @@ public class QueueController implements Runnable {
 
     /**
      * Updated welche Art von Nachrichten gerade vom Client verarbeitet werden
+     *
      * @param type Der neue Typ, der angibt, welche Art von Nachrichten bearbeitet werden
      */
     public static void updateQueueType(QueueMessageType type) {
@@ -64,9 +67,14 @@ public class QueueController implements Runnable {
         }
     }
 
+    public static QueueMessageType getCurrentType() {
+        return currentType;
+    }
+
     /**
      * Startet das Abfragen nach neuen Nachrichten
      */
+    @ExcludeFromCoverage
     @Override
     public void run() {
         while (running) {
@@ -74,18 +82,12 @@ public class QueueController implements Runnable {
                 QueueMessage<?>[] messages = queueStub.listen(App.getCurrentUser());
 
                 for (QueueMessage<?> message : messages) {
-                    if (currentType.equals(message.queueMessageType())) {
+                    if (currentType != null && currentType.equals(message.queueMessageType())) {
                         logger.log(Level.INFO, "Neue Nachricht vom Typ \"{0}\" erhalten", message.queueMessageType());
                         switch (message.queueMessageType()) {
-                            case LOBBIES:
-                                LobbiesListener.processMessage(message);
-                                break;
-                            case LOBBY:
-                                LobbyListener.processMessage(message);
-                                break;
-                            case GAME_ROOM:
-                                //GameRoomListener.processMessage((QueueMessage<>) message));
-                                break;
+                            case LOBBIES -> LobbiesListener.processMessage(message);
+                            case LOBBY -> LobbyListener.processMessage(message);
+                            case GAME_ROOM -> GameRoomListener.processMessage(message);
                         }
                     }
                 }
@@ -102,9 +104,5 @@ public class QueueController implements Runnable {
                 exception.printStackTrace();
             }
         }
-    }
-
-    public static QueueMessageType getCurrentType() {
-        return currentType;
     }
 }

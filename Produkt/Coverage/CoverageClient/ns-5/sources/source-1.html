@@ -1,0 +1,230 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > App</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client</a>
+</div>
+
+<h1>Coverage Summary for Class: App (de.sep.gruppe04.phase10client)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">App</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (8/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    86,7%
+  </span>
+  <span class="absValue">
+    (13/15)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.objects.PlayerGameStats;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import javafx.application.Application;
+&nbsp;import javafx.fxml.FXMLLoader;
+&nbsp;import javafx.fxml.JavaFXBuilderFactory;
+&nbsp;import javafx.scene.Parent;
+&nbsp;import javafx.scene.Scene;
+&nbsp;import javafx.scene.image.Image;
+&nbsp;import javafx.stage.Stage;
+&nbsp;
+&nbsp;import java.io.File;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Objects;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;import java.util.prefs.Preferences;
+&nbsp;
+<b class="fc">&nbsp;public class App extends Application {</b>
+<b class="fc">&nbsp;    private static final Logger logger = Logger.getLogger(&quot;App&quot;);</b>
+<b class="fc">&nbsp;    private static String currentUser = &quot;&quot;;</b>
+<b class="fc">&nbsp;    private static Lobby currentLobby = null;</b>
+<b class="fc">&nbsp;    private static List&lt;PlayerGameStats&gt; playerGameStatsList = null;</b>
+&nbsp;    private static Stage stage;
+<b class="fc">&nbsp;    private final Preferences prefs = Preferences.userNodeForPackage(de.sep.gruppe04.phase10client.App.class);</b>
+&nbsp;
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public static void main(String[] args) {
+&nbsp;        launch();
+&nbsp;    }
+&nbsp;
+&nbsp;    public static String getCurrentUser() {
+<b class="fc">&nbsp;        return currentUser;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static void setCurrentUser(String newCurrentUser) {
+<b class="fc">&nbsp;        currentUser = newCurrentUser;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static Lobby getCurrentLobby() {
+<b class="fc">&nbsp;        return currentLobby;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static void setCurrentLobby(Lobby newCurrentLobby) {
+<b class="fc">&nbsp;        currentLobby = newCurrentLobby;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static List&lt;PlayerGameStats&gt; getPlayerGameStatsList() {
+<b class="nc">&nbsp;        return playerGameStatsList;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static void setPlayerGameStatsList(List&lt;PlayerGameStats&gt; playerGameStatsList) {
+<b class="nc">&nbsp;        App.playerGameStatsList = playerGameStatsList;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Ändert die Auflösung des Programms
+&nbsp;     *
+&nbsp;     * @param resolution Die neue Auflösung
+&nbsp;     */
+&nbsp;    public static void updateResolution(String resolution) {
+<b class="fc">&nbsp;        stage.setWidth(Integer.parseInt(resolution.split(&quot; × &quot;)[0]));</b>
+<b class="fc">&nbsp;        stage.setHeight(Integer.parseInt(resolution.split(&quot; × &quot;)[1]));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt den Vollbildmodus auf an oder aus
+&nbsp;     *
+&nbsp;     * @param fullscreen Gibt an, ob der Vollbildmodus an oder aus ist
+&nbsp;     */
+&nbsp;    public static void updateFullscreen(boolean fullscreen) {
+<b class="fc">&nbsp;        stage.setFullScreen(fullscreen);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Wechselt die Szene
+&nbsp;     *
+&nbsp;     * @param scene Pfad zur Szene, zu der gewechselt werden soll
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    public static void switchScene(String scene) {
+&nbsp;        logger.log(Level.INFO, &quot;Fenster wird zu \&quot;{0}\&quot; gewechselt&quot;, scene);
+&nbsp;
+&nbsp;        try {
+&nbsp;            Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(scene)), null, new JavaFXBuilderFactory());
+&nbsp;            stage.getScene().setRoot(page);
+&nbsp;        } catch (IOException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler beim Wechsel des Fensters:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    @SuppressWarnings(&quot;java:S2696&quot;)
+&nbsp;    public void start(Stage stage) throws IOException {
+&nbsp;        App.stage = stage;
+&nbsp;
+&nbsp;        Parent page = FXMLLoader.load(Objects.requireNonNull(App.class.getResource(&quot;login/login.fxml&quot;)), null, new JavaFXBuilderFactory());
+&nbsp;        Scene scene = stage.getScene();
+&nbsp;
+&nbsp;        if (scene == null) {
+&nbsp;            String resolution = prefs.get(&quot;phase10_resolution&quot;, &quot;1280 × 720&quot;);
+&nbsp;            int width = Integer.parseInt(resolution.split(&quot; × &quot;)[0]);
+&nbsp;            int height = Integer.parseInt(resolution.split(&quot; × &quot;)[1]);
+&nbsp;
+&nbsp;            scene = new Scene(page, width, height);
+&nbsp;            stage.setScene(scene);
+&nbsp;        } else {
+&nbsp;            stage.getScene().setRoot(page);
+&nbsp;        }
+&nbsp;
+&nbsp;        boolean fullscreen = prefs.getBoolean(&quot;phase10_fullscreen&quot;, false);
+&nbsp;        stage.setFullScreen(fullscreen);
+&nbsp;
+&nbsp;        stage.setTitle(&quot;Phase 10&quot;);
+&nbsp;
+&nbsp;        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource(&quot;images&quot;)).getFile());
+&nbsp;        File image = new File(imageFolder, &quot;icon.png&quot;);
+&nbsp;        stage.getIcons().add(new Image(String.valueOf(image.toURI())));
+&nbsp;
+&nbsp;        stage.show();
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

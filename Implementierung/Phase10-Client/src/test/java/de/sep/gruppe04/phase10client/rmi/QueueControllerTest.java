@@ -39,24 +39,21 @@ class QueueControllerTest {
         App.setCurrentUser("TestUser");
     }
 
-    @BeforeEach
-    public void setupEach() {
-        mockQueue = mock(IQueue.class);
-
-        mockConnection = mockStatic(RMIConnection.class);
-
-        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
-    }
-
     @AfterAll
     public static void teardown() {
         mockLobby.close();
         mockLobbies.close();
     }
 
+    @BeforeEach
+    public void setupEach() {
+        mockQueue = mock(IQueue.class);
+
+        mockConnection = mockStatic(RMIConnection.class);
+    }
+
     @AfterEach
     public void teardownEach() {
-        QueueController.destroy();
         reset(mockQueue);
 
         mockConnection.close();
@@ -64,6 +61,49 @@ class QueueControllerTest {
 
     @Test
     void create() {
+        // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+
+        // When
+        QueueController.create();
+
+        // Then
+        try {
+            verify(mockQueue, times(1)).create("TestUser");
+        } catch (RemoteException e) {
+            fail();
+        }
+
+        QueueController.destroy();
+    }
+
+    @Test
+    void createNoQueueStub() {
+        // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(null);
+
+        // When
+        QueueController.create();
+
+        // Then
+        try {
+            verify(mockQueue, times(0)).create("TestUser");
+        } catch (RemoteException e) {
+            fail();
+        }
+    }
+
+    @Test
+    void createConnectionError() {
+        // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+
+        try {
+            doThrow(new RemoteException("Test")).when(mockQueue).create(anyString());
+        } catch (RemoteException ignored) {
+
+        }
+
         // When
         QueueController.create();
 
@@ -78,6 +118,8 @@ class QueueControllerTest {
     @Test
     void updateQueueType() {
         // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+
         QueueController.create();
 
         // When
@@ -85,11 +127,15 @@ class QueueControllerTest {
 
         // Then
         assertEquals(LOBBY, QueueController.getCurrentType());
+
+        QueueController.destroy();
     }
 
     @Test
     void destroy() {
         // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+
         QueueController.create();
 
         try {
@@ -99,7 +145,31 @@ class QueueControllerTest {
             // Then
             verify(mockQueue).destroy("TestUser");
         } catch (RemoteException e) {
-            fail("failed to destroy");
+            fail();
+        }
+    }
+
+    @Test
+    void destroyConnectionError() {
+        // Given
+        mockConnection.when(RMIConnection::connectToQueue).thenReturn(mockQueue);
+
+        try {
+            doThrow(new RemoteException("Test")).when(mockQueue).destroy(anyString());
+        } catch (RemoteException ignored) {
+
+        }
+
+        QueueController.create();
+
+        try {
+            // When
+            QueueController.destroy();
+
+            // Then
+            verify(mockQueue).destroy("TestUser");
+        } catch (RemoteException e) {
+            fail();
         }
     }
 }

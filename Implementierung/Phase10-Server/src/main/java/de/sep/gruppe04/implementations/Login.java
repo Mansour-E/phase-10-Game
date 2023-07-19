@@ -1,7 +1,6 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
-import de.sep.gruppe04.database.JDBCPlayerDAO;
 import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.utils.Hashing;
@@ -10,10 +9,11 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class Login implements ILogin {
-    DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
+    DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Konstruktor zum Testen
+     *
      * @param manager Gemockter Manager
      */
     public Login(DBPlayerManager manager) {
@@ -29,6 +29,7 @@ public class Login implements ILogin {
 
     /**
      * Führt eine Anmeldung für einen Nutzer durch
+     *
      * @param username Nutzername, der angemeldet werden soll
      * @param password Passwort für die Anmeldung
      * @return Ein Result, welches angibt, ob die Anmeldung erfolgreich war
@@ -48,6 +49,7 @@ public class Login implements ILogin {
 
     /**
      * Registriert einen neuen Nutzer
+     *
      * @param username Nutzername, der registriert werden soll
      * @param password Passwort für die Registrierung
      * @return Ein Result, welches angibt, ob die Registrierung erfolgreich war

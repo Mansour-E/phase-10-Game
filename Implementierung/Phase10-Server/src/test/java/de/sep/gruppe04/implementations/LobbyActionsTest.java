@@ -5,7 +5,9 @@ import de.sep.gruppe04.phase10shared.objects.Lobby;
 import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
 import de.sep.gruppe04.phase10shared.objects.Message;
 import de.sep.gruppe04.phase10shared.objects.Result;
-import de.sep.gruppe04.phase10shared.objects.queue.*;
+import de.sep.gruppe04.phase10shared.objects.queue.LobbyListenerType;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
 import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
@@ -28,15 +30,15 @@ class LobbyActionsTest {
         loggerMockedStatic = mockStatic(Logger.class);
     }
 
-    @BeforeEach
-    public void setupEach() {
-        queueMockedStatic = mockStatic(Queue.class);
-    }
-
     @AfterAll
     public static void teardown() {
         serverMockedStatic.close();
         loggerMockedStatic.close();
+    }
+
+    @BeforeEach
+    public void setupEach() {
+        queueMockedStatic = mockStatic(Queue.class);
     }
 
     @AfterEach
@@ -128,6 +130,22 @@ class LobbyActionsTest {
     }
 
     @Test
+    void startGameWithoutLobby() {
+        // Lobby ist nicht vorhanden -> Result.isSuccess() == false
+
+        // Given
+        serverMockedStatic.when(() -> Server.getLobby("host")).thenReturn(null);
+
+        // When
+        Result<Integer> startResult = lobbyActions.startGame("host");
+
+        // Then
+        assertFalse(startResult.isSuccess());
+        assertEquals("Lobby konnte nicht gefunden werden", startResult.getError());
+        queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, "host")), times(0));
+    }
+
+    @Test
     void startGameWithoutEnoughPlayers() {
         // Nicht genug Spieler in der Lobby -> Result.isSuccess() == false
 
@@ -140,7 +158,31 @@ class LobbyActionsTest {
 
         // Then
         assertFalse(startResult.isSuccess());
-        assertEquals("Nicht genug Spieler in der Lobby", startResult.getError());
+        assertEquals("Nicht genug Spieler in der Lobby, um das Spiel zu starten", startResult.getError());
+        queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, "host")), times(0));
+    }
+
+    @Test
+    void startGameWithToManyPlayers() {
+        // Zu viele Spieler in der Lobby -> Result.isSuccess() == false
+
+        // Given
+        Lobby lobby = new Lobby("host");
+        lobby.addPlayer("user1", false, false);
+        lobby.addPlayer("user2", false, false);
+        lobby.addPlayer("user3", false, false);
+        lobby.addPlayer("user4", false, false);
+        lobby.addPlayer("user5", false, false);
+        lobby.addPlayer("user6", false, false);
+
+        serverMockedStatic.when(() -> Server.getLobby("host")).thenReturn(lobby);
+
+        // When
+        Result<Integer> startResult = lobbyActions.startGame("host");
+
+        // Then
+        assertFalse(startResult.isSuccess());
+        assertEquals("Zu viele Spieler in der Lobby", startResult.getError());
         queueMockedStatic.verify(() -> Queue.addMessage(new QueueMessage<>(QueueMessageType.LOBBY, LobbyListenerType.GAME_STARTED, "host")), times(0));
     }
 

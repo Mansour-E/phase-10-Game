@@ -1,0 +1,5 @@
+module:de.sep.gruppe04.phase10shared
+de.sep.gruppe04.phase10shared.annotations
+de.sep.gruppe04.phase10shared.interfaces
+de.sep.gruppe04.phase10shared.objects
+de.sep.gruppe04.phase10shared.objects.queue

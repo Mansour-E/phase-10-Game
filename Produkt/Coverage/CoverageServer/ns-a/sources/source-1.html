@@ -1,0 +1,257 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > QueueController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.rmi</a>
+</div>
+
+<h1>Coverage Summary for Class: QueueController (de.sep.gruppe04.phase10client.rmi)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">QueueController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/26)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">QueueController$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/27)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.rmi;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.listeners.GameRoomListener;
+&nbsp;import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
+&nbsp;import de.sep.gruppe04.phase10client.listeners.LobbyListener;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IQueue;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+<b class="nc">&nbsp;public class QueueController implements Runnable {</b>
+<b class="nc">&nbsp;    private static final Logger logger = Logger.getLogger(&quot;QueueController&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;    private static IQueue queueStub = null;</b>
+<b class="nc">&nbsp;    private static volatile boolean running = true;</b>
+<b class="nc">&nbsp;    private static volatile QueueMessageType currentType = null;</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Erstellt eine neue Queue, um Nachrichten vom Server zu empfangen
+&nbsp;     */
+&nbsp;    public static void create() {
+<b class="nc">&nbsp;        queueStub = RMIConnection.connectToQueue();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (queueStub != null) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                logger.log(Level.INFO, &quot;Client(Queue): Stub geladen&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                queueStub.create(App.getCurrentUser());</b>
+&nbsp;
+<b class="nc">&nbsp;                logger.log(Level.INFO, &quot;Queue-Thread wird gestartet&quot;);</b>
+<b class="nc">&nbsp;                QueueController queueController = new QueueController();</b>
+<b class="nc">&nbsp;                Thread queueThread = new Thread(queueController);</b>
+<b class="nc">&nbsp;                queueThread.start();</b>
+<b class="nc">&nbsp;            } catch (RemoteException exception) {</b>
+<b class="nc">&nbsp;                logger.log(Level.INFO, &quot;Fehler bei Kommunikation mit Server:&quot;);</b>
+<b class="nc">&nbsp;                exception.printStackTrace();</b>
+<b class="nc">&nbsp;            }</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Client(Queue): Stub konnte nicht geladen werden&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Updated welche Art von Nachrichten gerade vom Client verarbeitet werden
+&nbsp;     *
+&nbsp;     * @param type Der neue Typ, der angibt, welche Art von Nachrichten bearbeitet werden
+&nbsp;     */
+&nbsp;    public static void updateQueueType(QueueMessageType type) {
+<b class="nc">&nbsp;        currentType = type;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt die Queue wieder vom Server
+&nbsp;     */
+&nbsp;    public static void destroy() {
+<b class="nc">&nbsp;        running = false;</b>
+&nbsp;        try {
+<b class="nc">&nbsp;            queueStub.destroy(App.getCurrentUser());</b>
+<b class="nc">&nbsp;            logger.log(Level.INFO, &quot;Queue wird beendet&quot;);</b>
+<b class="nc">&nbsp;        } catch (RemoteException e) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Client(Queue): Stub ist nicht geladen&quot;);</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static QueueMessageType getCurrentType() {
+<b class="nc">&nbsp;        return currentType;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Startet das Abfragen nach neuen Nachrichten
+&nbsp;     */
+&nbsp;    @ExcludeFromCoverage
+&nbsp;    @Override
+&nbsp;    public void run() {
+&nbsp;        while (running) {
+&nbsp;            try {
+&nbsp;                QueueMessage&lt;?&gt;[] messages = queueStub.listen(App.getCurrentUser());
+&nbsp;
+&nbsp;                for (QueueMessage&lt;?&gt; message : messages) {
+&nbsp;                    if (currentType != null &amp;&amp; currentType.equals(message.queueMessageType())) {
+&nbsp;                        logger.log(Level.INFO, &quot;Neue Nachricht vom Typ \&quot;{0}\&quot; erhalten&quot;, message.queueMessageType());
+<b class="nc">&nbsp;                        switch (message.queueMessageType()) {</b>
+&nbsp;                            case LOBBIES -&gt; LobbiesListener.processMessage(message);
+&nbsp;                            case LOBBY -&gt; LobbyListener.processMessage(message);
+&nbsp;                            case GAME_ROOM -&gt; GameRoomListener.processMessage(message);
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+&nbsp;                // IntelliJ schmeißt hier eine Warnung, welche aber nicht richtig ist.
+&nbsp;                // Hier soll alle 0,5 Sekunden überprüft werden, ob eine neue Nachricht vorliegt
+&nbsp;                // noinspection BusyWait
+&nbsp;                Thread.sleep(500);
+&nbsp;            } catch (RemoteException exception) {
+&nbsp;                logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server&quot;);
+&nbsp;                exception.printStackTrace();
+&nbsp;            } catch (InterruptedException exception) {
+&nbsp;                logger.log(Level.WARNING, &quot;Fehler während des Sleepens des Threads&quot;);
+&nbsp;                exception.printStackTrace();
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

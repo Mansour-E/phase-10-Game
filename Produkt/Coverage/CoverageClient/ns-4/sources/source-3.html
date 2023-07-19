@@ -1,0 +1,152 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Card</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: Card (de.sep.gruppe04.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Card</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/11)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.objects;
+&nbsp;
+&nbsp;/**
+&nbsp; * Die Class Card bezeichnet Karten einer bestimmten Art, Farbe und Anzahl
+&nbsp; *
+&nbsp; * @param type   Nummer-Karte, Aussetzen (Skip) Karte und Joker (Wild) Karte
+&nbsp; * @param color  Red, Green, Purple, Yellow
+&nbsp; * @param number Von 1 bis 12
+&nbsp; */
+<b class="nc">&nbsp;public record Card(CardType type, CardColor color, CardNumber number) {</b>
+&nbsp;    @Override
+&nbsp;    public boolean equals(Object obj) {
+<b class="nc">&nbsp;        if (obj == null) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (obj.getClass() != this.getClass()) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Card otherCard = (Card) obj;</b>
+&nbsp;
+<b class="nc">&nbsp;        return this.type == otherCard.type &amp;&amp; this.color == otherCard.color &amp;&amp; this.number == otherCard.number;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt zurück wie viele Punkte die Karte Wert ist
+&nbsp;     *
+&nbsp;     * @return Den Wert der Karte
+&nbsp;     */
+&nbsp;    public int getValue() {
+<b class="nc">&nbsp;        if (type == CardType.JOKER) return 20;</b>
+<b class="nc">&nbsp;        if (type == CardType.SKIP) return 15;</b>
+<b class="nc">&nbsp;        if (number.getValue() &gt;= 10) return 10;</b>
+<b class="nc">&nbsp;        return 5;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

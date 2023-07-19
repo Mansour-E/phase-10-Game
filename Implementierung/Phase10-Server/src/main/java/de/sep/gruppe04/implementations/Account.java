@@ -1,7 +1,6 @@
 package de.sep.gruppe04.implementations;
 
 import de.sep.gruppe04.database.DBPlayerManager;
-import de.sep.gruppe04.database.JDBCPlayerDAO;
 import de.sep.gruppe04.phase10shared.interfaces.IAccount;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import de.sep.gruppe04.phase10shared.objects.Stat;
@@ -10,10 +9,11 @@ import de.sep.gruppe04.utils.Logger;
 import java.util.logging.Level;
 
 public class Account implements IAccount {
-    DBPlayerManager manager = new DBPlayerManager(new JDBCPlayerDAO());
+    DBPlayerManager manager = new DBPlayerManager();
 
     /**
      * Konstruktor zum Testen
+     *
      * @param manager Gemockter Manager
      */
     public Account(DBPlayerManager manager) {
@@ -29,6 +29,7 @@ public class Account implements IAccount {
 
     /**
      * Löscht den Account des Nutzers
+     *
      * @param username Der Nutzername des Nutzers, dessen Account gelöscht werden soll
      * @return Ein Result, welches angibt, ob das Löschen geklappt hat
      */
@@ -42,6 +43,7 @@ public class Account implements IAccount {
 
     /**
      * Liest die Stats eines Nutzers aus der Datenbank
+     *
      * @param username Der Nutzername des Nutzers, dessen Stats gelesen werden sollen
      * @return Ein Result mit den Stats
      */

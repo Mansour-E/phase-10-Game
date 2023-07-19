@@ -1,0 +1,7 @@
+module:de.sep.gruppe04
+de.sep.gruppe04
+de.sep.gruppe04.database
+de.sep.gruppe04.implementations
+de.sep.gruppe04.objects
+de.sep.gruppe04.utils
+de.sep.gruppe04.utils.threads

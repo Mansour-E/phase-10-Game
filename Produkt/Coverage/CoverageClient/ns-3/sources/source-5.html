@@ -1,0 +1,180 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Login</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.implementations</a>
+</div>
+
+<h1>Coverage Summary for Class: Login (de.sep.gruppe04.implementations)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Branch, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Login</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/13)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.implementations;
+&nbsp;
+&nbsp;import de.sep.gruppe04.database.DBPlayerManager;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILogin;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.utils.Hashing;
+&nbsp;import de.sep.gruppe04.utils.Logger;
+&nbsp;
+&nbsp;import java.util.logging.Level;
+&nbsp;
+&nbsp;public class Login implements ILogin {
+<b class="nc">&nbsp;    DBPlayerManager manager = new DBPlayerManager();</b>
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Konstruktor zum Testen
+&nbsp;     *
+&nbsp;     * @param manager Gemockter Manager
+&nbsp;     */
+<b class="nc">&nbsp;    public Login(DBPlayerManager manager) {</b>
+<b class="nc">&nbsp;        this.manager = manager;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Normaler Konstruktor
+&nbsp;     */
+<b class="nc">&nbsp;    public Login() {</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Führt eine Anmeldung für einen Nutzer durch
+&nbsp;     *
+&nbsp;     * @param username Nutzername, der angemeldet werden soll
+&nbsp;     * @param password Passwort für die Anmeldung
+&nbsp;     * @return Ein Result, welches angibt, ob die Anmeldung erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; login(String username, String password) {
+<b class="nc">&nbsp;        String methodSource = &quot;Login - login&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        if (manager.verifyPassword(username, password)) {</b>
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Login erfolgreich&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(0);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            Logger.log(Level.INFO, methodSource, &quot;Falsche Anmeldedaten&quot;);</b>
+<b class="nc">&nbsp;            return new Result&lt;&gt;(&quot;Der Nutzername oder das Passwort sind falsch&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Registriert einen neuen Nutzer
+&nbsp;     *
+&nbsp;     * @param username Nutzername, der registriert werden soll
+&nbsp;     * @param password Passwort für die Registrierung
+&nbsp;     * @return Ein Result, welches angibt, ob die Registrierung erfolgreich war
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public Result&lt;Integer&gt; registerUser(String username, String password) {
+<b class="nc">&nbsp;        String methodSource = &quot;Login - registerUser&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        Logger.log(Level.INFO, methodSource, &quot;Nutzer wird registriert&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return manager.registerNewUser(username, Hashing.hashPassword(password));</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

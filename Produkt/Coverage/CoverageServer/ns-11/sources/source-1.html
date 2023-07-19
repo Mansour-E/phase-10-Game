@@ -1,0 +1,390 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > LobbyController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.lobby</a>
+</div>
+
+<h1>Coverage Summary for Class: LobbyController (de.sep.gruppe04.phase10client.lobby)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">LobbyController</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.lobby;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.listeners.LobbyListener;
+&nbsp;import de.sep.gruppe04.phase10client.objects.PlayerButtonListCell;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.QueueController;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbyActions;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Constants;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.LobbyPlayer;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Message;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.LobbyMessage;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+&nbsp;import javafx.application.Platform;
+&nbsp;import javafx.collections.FXCollections;
+&nbsp;import javafx.collections.ObservableList;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.*;
+&nbsp;import javafx.scene.input.KeyCode;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.text.SimpleDateFormat;
+&nbsp;import java.util.Calendar;
+&nbsp;import java.util.Objects;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class LobbyController {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;LobbyController&quot;);
+&nbsp;    static ILobbyActions lobbyStub = null;
+&nbsp;    private final ObservableList&lt;PlayerButtonListCell&gt; listViewData = FXCollections.observableArrayList();
+&nbsp;    @FXML
+&nbsp;    public Label lobbyLabel;
+&nbsp;    @FXML
+&nbsp;    public TextArea chatArea;
+&nbsp;    @FXML
+&nbsp;    public Button addBotButton;
+&nbsp;    @FXML
+&nbsp;    public Button startButton;
+&nbsp;    @FXML
+&nbsp;    public TextField messageField;
+&nbsp;    @FXML
+&nbsp;    public CheckBox hardCheckBox;
+&nbsp;    @FXML
+&nbsp;    public ListView&lt;PlayerButtonListCell&gt; playerListView;
+&nbsp;    @FXML
+&nbsp;    public Label errorLabel;
+&nbsp;    private boolean isHost = false;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    protected void initialize() {
+&nbsp;        // Titel-Text setzten
+&nbsp;        lobbyLabel.setText(&quot;Spielraum von &quot; + App.getCurrentLobby().host);
+&nbsp;
+&nbsp;        // Festlegen ob aktueller Nutzer, der Host ist
+&nbsp;        isHost = App.getCurrentLobby().host.equals(App.getCurrentUser());
+&nbsp;
+&nbsp;        // Host-Buttons (nicht) anzeigen
+&nbsp;        addBotButton.setVisible(isHost);
+&nbsp;        startButton.setVisible(isHost);
+&nbsp;        hardCheckBox.setVisible(isHost);
+&nbsp;
+&nbsp;        // Queue anpassen
+&nbsp;        QueueController.updateQueueType(QueueMessageType.LOBBY);
+&nbsp;        LobbyListener.setController(this);
+&nbsp;
+&nbsp;        // Stub laden
+&nbsp;        lobbyStub = RMIConnection.connectToLobby();
+&nbsp;
+&nbsp;        if (lobbyStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Lobby): Stub geladen&quot;);
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Lobby): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;
+&nbsp;        // Spieler füllen
+&nbsp;        for (LobbyPlayer player : App.getCurrentLobby().getPlayer()) {
+&nbsp;            PlayerButtonListCell cell = new PlayerButtonListCell(player, isHost, lobbyStub);
+&nbsp;            cell.updateItem(player.username(), false);
+&nbsp;            listViewData.add(cell);
+&nbsp;        }
+&nbsp;
+&nbsp;        playerListView.setItems(listViewData);
+&nbsp;
+&nbsp;        playerListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource(&quot;lobby/list-cell.css&quot;)).toString());
+&nbsp;
+&nbsp;        chatArea.textProperty().addListener((observable, oldValue, newValue) -&gt; chatArea.setScrollTop(Double.MAX_VALUE));
+&nbsp;
+&nbsp;        // Listener für Enter-Taste im Text-Eingabe-Feld
+&nbsp;        messageField.setOnKeyPressed(keyEvent -&gt; {
+&nbsp;            if (keyEvent.getCode().equals(KeyCode.ENTER)) {
+&nbsp;                String timestamp = new SimpleDateFormat(&quot;HH:mm:ss&quot;).format(Calendar.getInstance().getTime());
+&nbsp;
+&nbsp;                try {
+&nbsp;                    lobbyStub.sendMessage(new Message(App.getCurrentLobby().host, messageField.getText(), timestamp, App.getCurrentUser()));
+&nbsp;
+&nbsp;                    messageField.setText(&quot;&quot;);
+&nbsp;                } catch (RemoteException exception) {
+&nbsp;                    logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;                    exception.printStackTrace();
+&nbsp;                }
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Bot hinzufügen&quot; Knopf wurde gedrückt.
+&nbsp;     * Nachricht, dass ein Bot hinzugefügt werden soll wird an den Server gesendet
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void addBotPressed() {
+&nbsp;        try {
+&nbsp;            Result&lt;Integer&gt; addBotResult = lobbyStub.addBot(hardCheckBox.isSelected(), App.getCurrentLobby().host);
+&nbsp;
+&nbsp;            if (!addBotResult.isSuccess()) {
+&nbsp;                logger.log(Level.WARNING, addBotResult.getError());
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Start&quot; Knopf wurde gedrückt.
+&nbsp;     * Dem Server wird der Start des Spiels mitgeteilt.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void startPressed() {
+&nbsp;        try {
+&nbsp;            Result&lt;Integer&gt; startGameResult = lobbyStub.startGame(App.getCurrentUser());
+&nbsp;
+&nbsp;            if (!startGameResult.isSuccess()) {
+&nbsp;                errorLabel.setText(startGameResult.getError());
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Trennen&quot; Knopf wurde gedrückt.
+&nbsp;     * Spieler muss entfernt werden, oder falls dieser der Host war, muss die Lobby geschlossen werden.
+&nbsp;     * Spieler wird ins Hauptmenü geworfen
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void disconnectPressed() {
+&nbsp;        try {
+&nbsp;            Result&lt;Integer&gt; leaveResult = lobbyStub.leave(App.getCurrentUser(), App.getCurrentLobby().host, isHost);
+&nbsp;
+&nbsp;            if (leaveResult.isSuccess()) {
+&nbsp;                App.setCurrentLobby(null);
+&nbsp;
+&nbsp;                QueueController.updateQueueType(null);
+&nbsp;                LobbyListener.setController(null);
+&nbsp;
+&nbsp;                App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;            } else {
+&nbsp;                logger.log(Level.WARNING, leaveResult.getError());
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Beenden&quot; Knopf wurde gedrückt.
+&nbsp;     * Spieler muss entfernt werden, oder falls dieser der Host war, muss die Lobby geschlossen werden.
+&nbsp;     * Spiel wird beendet.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void exitPressed() {
+&nbsp;        try {
+&nbsp;            lobbyStub.leave(App.getCurrentUser(), App.getCurrentLobby().host, isHost);
+&nbsp;
+&nbsp;            QueueController.destroy();
+&nbsp;            LobbyListener.setController(null);
+&nbsp;
+&nbsp;            logger.log(Level.WARNING, &quot;Spiel wird beendet&quot;);
+&nbsp;            Platform.exit();
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby betreten hat.
+&nbsp;     *
+&nbsp;     * @param message Nachricht, welche alle Daten über den neuen Spieler beinhaltet
+&nbsp;     */
+&nbsp;    public void playerAdded(LobbyMessage message) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (message.host().equals(App.getCurrentLobby().host) &amp;&amp; !message.username().equals(App.getCurrentUser())) {
+&nbsp;                logger.log(Level.INFO, &quot;Spieler \&quot;{0}\&quot; wird hinzugefügt&quot;, message.username());
+&nbsp;
+&nbsp;                // Lokale Lobby updaten
+&nbsp;                App.getCurrentLobby().addPlayer(message.username(), message.isBot(), message.isHard());
+&nbsp;
+&nbsp;                // Neuen Spieler in der Liste anzeigen
+&nbsp;                PlayerButtonListCell cell = new PlayerButtonListCell(new LobbyPlayer(message.username(), message.isBot(), message.isHard()), isHost, lobbyStub);
+&nbsp;                cell.updateItem(message.username(), false);
+&nbsp;                listViewData.add(cell);
+&nbsp;
+&nbsp;                playerListView.setItems(listViewData);
+&nbsp;
+&nbsp;                // Bots dürfen nur bei max. 5 Spielern noch hinzugefügt werden
+&nbsp;                addBotButton.setDisable(App.getCurrentLobby().getPlayer().size() &gt;= Constants.MAX_PLAYER);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Client hat Nachricht vom Server erhalten, dass ein Spieler die Lobby verlassen hat.
+&nbsp;     *
+&nbsp;     * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
+&nbsp;     */
+&nbsp;    public void playerRemoved(LobbyMessage message) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (message.host().equals(App.getCurrentLobby().host)) {
+&nbsp;                if (message.username().equals(App.getCurrentUser())) {
+&nbsp;                    // Man wurde gekicked
+&nbsp;
+&nbsp;                    App.setCurrentLobby(null);
+&nbsp;
+&nbsp;                    QueueController.updateQueueType(null);
+&nbsp;                    LobbyListener.setController(null);
+&nbsp;
+&nbsp;                    App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;                } else {
+&nbsp;                    // Anderer Spieler hat die Lobby verlassen / wurde gekicked
+&nbsp;
+&nbsp;                    removePlayerFromList(message);
+&nbsp;                }
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Client hat Nachricht vom Server erhalten, dass der Host die Lobby verlassen hat.
+&nbsp;     * Spieler landet im Hauptmenü.
+&nbsp;     */
+&nbsp;    public void hostLeft(String host) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (host.equals(App.getCurrentLobby().host)) {
+&nbsp;                logger.log(Level.INFO, &quot;Der Host hat die Lobby verlassen&quot;);
+&nbsp;
+&nbsp;                App.setCurrentLobby(null);
+&nbsp;
+&nbsp;                QueueController.updateQueueType(null);
+&nbsp;                LobbyListener.setController(null);
+&nbsp;
+&nbsp;                App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Client hat Nachricht vom Server erhalten, dass jemand eine Nachricht in den Chat gesendet hat.
+&nbsp;     *
+&nbsp;     * @param message Nachricht mit Absender, Timestamp und eigentlicher Nachricht
+&nbsp;     */
+&nbsp;    public void messageReceived(Message message) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (message.host().equals(App.getCurrentLobby().host)) {
+&nbsp;                logger.log(Level.INFO, &quot;Nachricht von \&quot;{0}\&quot; wurde erhalten&quot;, message.sender());
+&nbsp;
+&nbsp;                chatArea.setText(chatArea.getText() + &quot;\n&quot; + message.timestamp() + &quot; - &quot; + message.sender() + &quot;\n&quot; + message.messageText() + &quot;\n&quot;);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Wechselt zum GameRoom Fenster
+&nbsp;     *
+&nbsp;     * @param host host, dessen Spiel gestartet wurde
+&nbsp;     */
+&nbsp;    public void gameStarted(String host) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (host.equals(App.getCurrentLobby().host)) {
+&nbsp;                logger.log(Level.INFO, &quot;Spiel wird gestartet&quot;);
+&nbsp;
+&nbsp;                QueueController.updateQueueType(null);
+&nbsp;                LobbyListener.setController(null);
+&nbsp;
+&nbsp;                App.switchScene(&quot;game_room/game_room.fxml&quot;);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Entfernt einen Nutzer aus dem ListView
+&nbsp;     *
+&nbsp;     * @param message Nachricht, welche alle Daten über den Spieler beinhaltet
+&nbsp;     */
+&nbsp;    private void removePlayerFromList(LobbyMessage message) {
+&nbsp;        logger.log(Level.INFO, &quot;Spieler \&quot;{0}\&quot; wird entfernt&quot;, message.username());
+&nbsp;
+&nbsp;        App.getCurrentLobby().removePlayer(message.username());
+&nbsp;
+&nbsp;        PlayerButtonListCell cellToRemove = null;
+&nbsp;
+&nbsp;        for (PlayerButtonListCell playerCell : listViewData) {
+&nbsp;            if (playerCell.player.username().equals(message.username())) {
+&nbsp;                cellToRemove = playerCell;
+&nbsp;                break;
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        if (cellToRemove != null) {
+&nbsp;            listViewData.remove(cellToRemove);
+&nbsp;        }
+&nbsp;
+&nbsp;        playerListView.setItems(listViewData);
+&nbsp;
+&nbsp;        addBotButton.setDisable(App.getCurrentLobby().getPlayer().size() &gt;= Constants.MAX_PLAYER);
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

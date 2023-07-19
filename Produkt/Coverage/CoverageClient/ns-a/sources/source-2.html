@@ -1,0 +1,239 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > RMIConnection</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.rmi</a>
+</div>
+
+<h1>Coverage Summary for Class: RMIConnection (de.sep.gruppe04.phase10client.rmi)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RMIConnection</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    25%
+  </span>
+  <span class="absValue">
+    (2/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    9,1%
+  </span>
+  <span class="absValue">
+    (4/44)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.rmi;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.*;
+&nbsp;
+&nbsp;import java.net.MalformedURLException;
+&nbsp;import java.rmi.Naming;
+&nbsp;import java.rmi.NotBoundException;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+<b class="nc">&nbsp;public class RMIConnection {</b>
+<b class="fc">&nbsp;    private static final Logger logger = Logger.getLogger(&quot;RMIConnection&quot;);</b>
+&nbsp;    private static final String IP_ADDRESS = &quot;45.131.66.123&quot;; //45.131.66.123
+&nbsp;    private static final String BASE_URL = &quot;rmi://&quot; + IP_ADDRESS;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des Queue-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des Queue-Interfaces
+&nbsp;     */
+&nbsp;    public static IQueue connectToQueue() {
+<b class="nc">&nbsp;        String url = BASE_URL + &quot;/Queue&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum Queue-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            return (IQueue) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Queue exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des Login-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des Login-Interfaces
+&nbsp;     */
+&nbsp;    public static ILogin connectToLogin() {
+<b class="fc">&nbsp;        String url = BASE_URL + &quot;/Login&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum Login-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="fc">&nbsp;            return (ILogin) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Login exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des Lobbies-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des Lobbies-Interfaces
+&nbsp;     */
+&nbsp;    public static ILobbies connectToLobbies() {
+<b class="nc">&nbsp;        String url = BASE_URL + &quot;/Lobbies&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            return (ILobbies) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Lobbies exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des Account-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des Account-Interfaces
+&nbsp;     */
+&nbsp;    public static IAccount connectToAccount() {
+<b class="nc">&nbsp;        String url = BASE_URL + &quot;/Account&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum Lobbies-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            return (IAccount) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Account exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des Lobby-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des Lobby-Interfaces
+&nbsp;     */
+&nbsp;    public static ILobbyActions connectToLobby() {
+<b class="nc">&nbsp;        String url = BASE_URL + &quot;/Lobby&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum Lobby-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            return (ILobbyActions) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;Lobby exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Implementierung des GameRoom-Interfaces wird geladen
+&nbsp;     *
+&nbsp;     * @return Implementierung des GameRoom-Interfaces
+&nbsp;     */
+&nbsp;    public static IGameRoom connectToGameRoom() {
+<b class="nc">&nbsp;        String url = BASE_URL + &quot;/GameRoom&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        logger.log(Level.INFO, &quot;Verbindung zum GameRoom-Stub wird hergestellt. URL: {0}&quot;, url);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            return (IGameRoom) Naming.lookup(url);</b>
+<b class="nc">&nbsp;        } catch (NotBoundException | MalformedURLException | RemoteException exception) {</b>
+<b class="nc">&nbsp;            logger.log(Level.WARNING, &quot;GameRoom exception:&quot;);</b>
+<b class="nc">&nbsp;            exception.printStackTrace();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

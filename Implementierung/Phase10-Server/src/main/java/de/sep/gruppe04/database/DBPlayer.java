@@ -44,15 +44,15 @@ public class DBPlayer {
         return timePlayed;
     }
 
-    public void setGamesPlayed(int gamesPlayed) {
-        this.gamesPlayed = gamesPlayed;
+    public void addGame() {
+        this.gamesPlayed++;
     }
 
-    public void setGamesWon(int gamesWon) {
-        this.gamesWon = gamesWon;
+    public void addWin() {
+        this.gamesWon++;
     }
 
-    public void setTimePlayed(int timePlayed) {
-        this.timePlayed = timePlayed;
+    public void addTimePlayed(int timePlayed) {
+        this.timePlayed += timePlayed;
     }
 }

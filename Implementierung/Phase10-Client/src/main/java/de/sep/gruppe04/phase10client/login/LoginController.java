@@ -3,6 +3,7 @@ package de.sep.gruppe04.phase10client.login;
 import de.sep.gruppe04.phase10client.App;
 import de.sep.gruppe04.phase10client.rmi.QueueController;
 import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
 import de.sep.gruppe04.phase10shared.interfaces.ILogin;
 import de.sep.gruppe04.phase10shared.objects.Result;
 import javafx.application.Platform;
@@ -15,17 +16,16 @@ import java.rmi.RemoteException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class LoginController {
     private static final Logger logger = Logger.getLogger("LoginController");
-
+    static ILogin loginStub = null;
     @FXML
     private TextField usernameField;
     @FXML
     private PasswordField pwField;
     @FXML
     private Label errorLabel;
-
-    static ILogin loginStub = null;
 
     @FXML
     public void initialize() {
@@ -48,7 +48,7 @@ public class LoginController {
         try {
             Result<Integer> loginResult = loginStub.login(usernameField.getText(), pwField.getText());
 
-            if(loginResult.isSuccess()) {
+            if (loginResult.isSuccess()) {
                 logger.log(Level.INFO, "Login erfolgreich");
                 App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
                 QueueController.create(); // Startet die Queue für diesen Nutzer

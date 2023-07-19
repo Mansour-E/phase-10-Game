@@ -6,6 +6,7 @@ import de.sep.gruppe04.utils.Hashing;
 import de.sep.gruppe04.utils.Logger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
@@ -14,18 +15,15 @@ import static org.mockito.Mockito.*;
 
 class DBPlayerManagerTest {
     static JDBCPlayerDAO jdbcPlayerDAO;
-    static  DBPlayerManager manager;
+    static DBPlayerManager manager;
 
     private static MockedStatic<Hashing> hashingMockedStatic;
     private static MockedStatic<Logger> loggerMockedStatic;
 
 
     @BeforeAll
-    static void setup(){
+    static void setup() {
         jdbcPlayerDAO = mock(JDBCPlayerDAO.class);
-
-        manager = new DBPlayerManager(jdbcPlayerDAO);
-
         hashingMockedStatic = mockStatic(Hashing.class);
         loggerMockedStatic = mockStatic(Logger.class);
     }
@@ -34,6 +32,11 @@ class DBPlayerManagerTest {
     public static void teardown() {
         hashingMockedStatic.close();
         loggerMockedStatic.close();
+    }
+
+    @BeforeEach
+    void setupEach() {
+        manager = new DBPlayerManager(jdbcPlayerDAO);
     }
 
     @Test
@@ -94,7 +97,7 @@ class DBPlayerManagerTest {
         // Nutzer mit freiem Namen wird registriert
 
         // Given
-        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, new DBPlayer("newUsername", "newPassword", 0, 0,0));
+        when(jdbcPlayerDAO.select("newUsername")).thenReturn(null, new DBPlayer("newUsername", "newPassword", 0, 0, 0));
 
         // When
         Result<Integer> userRegistered = manager.registerNewUser("newUsername", "newPassword");
@@ -162,7 +165,7 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStatsExists(){
+    void getStatsExists() {
         // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
         // Given
@@ -178,7 +181,7 @@ class DBPlayerManagerTest {
     }
 
     @Test
-    void getStatsExistsNoGamesPlayed(){
+    void getStatsExistsNoGamesPlayed() {
         // Nutzer ist in Datenbank vorhanden -> Stats werden abgerufen
 
         // Given

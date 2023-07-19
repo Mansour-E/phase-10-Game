@@ -1,0 +1,159 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > RegisterController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.login</a>
+</div>
+
+<h1>Coverage Summary for Class: RegisterController (de.sep.gruppe04.phase10client.login)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">RegisterController</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.login;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.QueueController;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILogin;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import javafx.application.Platform;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.PasswordField;
+&nbsp;import javafx.scene.control.TextField;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class RegisterController {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;LoginController&quot;);
+&nbsp;    static ILogin loginStub = null;
+&nbsp;    @FXML
+&nbsp;    private TextField usernameField;
+&nbsp;    @FXML
+&nbsp;    private PasswordField pwField;
+&nbsp;    @FXML
+&nbsp;    private PasswordField pwRepeatField;
+&nbsp;    @FXML
+&nbsp;    private Label errorLabel;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public void initialize() {
+&nbsp;        loginStub = RMIConnection.connectToLogin();
+&nbsp;
+&nbsp;        if (loginStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Login): Stub geladen&quot;);
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Login): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Registrieren&quot; Knopf wurde gedrückt.
+&nbsp;     * Eingegebene Daten des Nutzers werden an den Server gesendet.
+&nbsp;     * Der Nutzer wird ggf. registriert und eingeloggt.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onRegisterPressed() {
+&nbsp;        if (!pwField.getText().equals(pwRepeatField.getText())) {
+&nbsp;            errorLabel.setText(&quot;Deine eingegeben Passwörter stimmen nicht überein&quot;);
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        try {
+&nbsp;            Result&lt;Integer&gt; registerResult = loginStub.registerUser(usernameField.getText(), pwField.getText());
+&nbsp;
+&nbsp;            if (registerResult.isSuccess()) {
+&nbsp;                logger.log(Level.INFO, &quot;Registrierung erfolgreich&quot;);
+&nbsp;                App.setCurrentUser(usernameField.getText()); // Setzt den Nutzer
+&nbsp;                QueueController.create(); // Startet die Queue für diesen Nutzer
+&nbsp;
+&nbsp;                App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;            } else {
+&nbsp;                logger.log(Level.INFO, &quot;Fehler beim Registrieren: {0}&quot;, registerResult.getError());
+&nbsp;                errorLabel.setText(registerResult.getError());
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server&quot;);
+&nbsp;            errorLabel.setText(&quot;Fehler bei der Kommunikation mit dem Server. Bitte starte das Spiel neu.&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Login&quot; Knopf wurde gedrückt.
+&nbsp;     * Es wird zum Login-Fenster gewechselt.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onLoginPressed() {
+&nbsp;        App.switchScene(&quot;login/login.fxml&quot;);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Beenden&quot; Knopf wurde gedrückt.
+&nbsp;     * Das Spiel wird beendet.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onExitPressed() {
+&nbsp;        logger.log(Level.INFO, &quot;Spiel wird beendet&quot;);
+&nbsp;        Platform.exit();
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:43</div>
+</div>
+</body>
+</html>

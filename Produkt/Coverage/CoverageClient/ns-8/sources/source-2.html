@@ -1,0 +1,171 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > StatsController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.main_menu</a>
+</div>
+
+<h1>Coverage Summary for Class: StatsController (de.sep.gruppe04.phase10client.main_menu)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">StatsController</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.main_menu;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.IAccount;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Stat;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+<b class="nc">&nbsp;public class StatsController {</b>
+<b class="nc">&nbsp;    private static final Logger logger = Logger.getLogger(&quot;StatsController&quot;);</b>
+<b class="nc">&nbsp;    static IAccount accountStub = null;</b>
+&nbsp;    @FXML
+&nbsp;    public Label playedGamesLabel;
+&nbsp;    @FXML
+&nbsp;    public Label wonGamesLabel;
+&nbsp;    @FXML
+&nbsp;    public Label lostGamesLabel;
+&nbsp;    @FXML
+&nbsp;    public Label winRateLabel;
+&nbsp;    @FXML
+&nbsp;    public Label timePlayedLabel;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public void initialize() {
+&nbsp;        accountStub = RMIConnection.connectToAccount();
+&nbsp;
+&nbsp;        if (accountStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Account): Stub geladen&quot;);
+&nbsp;            try {
+&nbsp;                Result&lt;Stat&gt; statResult = accountStub.stats(App.getCurrentUser());
+&nbsp;
+&nbsp;                if (statResult.isSuccess()) {
+&nbsp;                    logger.log(Level.INFO, &quot;Stats wurden geladen&quot;);
+&nbsp;
+&nbsp;                    Stat stats = statResult.getValue();
+&nbsp;
+&nbsp;                    playedGamesLabel.setText(String.valueOf(stats.nrPlayed()));
+&nbsp;                    wonGamesLabel.setText(String.valueOf(stats.nrWon()));
+&nbsp;                    lostGamesLabel.setText(String.valueOf(stats.nrLost()));
+&nbsp;                    winRateLabel.setText(String.valueOf(stats.winRate()));
+&nbsp;                    timePlayedLabel.setText(stats.timePlayed());
+&nbsp;                } else {
+&nbsp;                    logger.log(Level.WARNING, statResult.getError());
+&nbsp;                }
+&nbsp;            } catch (RemoteException exception) {
+&nbsp;                logger.log(Level.WARNING, &quot;Fehler bei Kommunikation mit Server&quot;);
+&nbsp;                exception.printStackTrace();
+&nbsp;            }
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Account): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Zurück&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer landet im Hauptmenü.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onBackPressed() {
+&nbsp;        App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

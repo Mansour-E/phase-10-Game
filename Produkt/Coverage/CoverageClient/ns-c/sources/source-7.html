@@ -1,0 +1,160 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Result</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10shared.objects</a>
+</div>
+
+<h1>Coverage Summary for Class: Result (de.sep.gruppe04.phase10shared.objects)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat
+">
+  Class, %
+</th>
+<th class="coverageStat
+">
+  Method, %
+</th>
+<th class="coverageStat
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Result</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10shared.objects;
+&nbsp;
+&nbsp;import java.io.Serializable;
+&nbsp;
+&nbsp;public class Result&lt;T extends Serializable&gt; implements Serializable {
+&nbsp;    private final boolean success;
+&nbsp;    private final T value;
+&nbsp;    private String error;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt das Result auf erfolgreich mit der entsprechenden Nachricht
+&nbsp;     *
+&nbsp;     * @param value Erfolgswert
+&nbsp;     */
+<b class="nc">&nbsp;    public Result(T value) {</b>
+<b class="nc">&nbsp;        success = true;</b>
+<b class="nc">&nbsp;        this.value = value;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Setzt das Result auf fehlgeschlagen mit der entsprechenden Nachricht
+&nbsp;     *
+&nbsp;     * @param error Fehlernachricht
+&nbsp;     */
+<b class="nc">&nbsp;    public Result(String error) {</b>
+<b class="nc">&nbsp;        success = false;</b>
+<b class="nc">&nbsp;        value = null;</b>
+<b class="nc">&nbsp;        this.error = error;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt an, ob das Result erfolgreich war
+&nbsp;     *
+&nbsp;     * @return Erfolgsstatus
+&nbsp;     */
+&nbsp;    public boolean isSuccess() {
+<b class="nc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt den Erfolgswert zurück
+&nbsp;     *
+&nbsp;     * @return den Erfolgswert
+&nbsp;     */
+&nbsp;    public T getValue() {
+<b class="nc">&nbsp;        return value;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gibt die Fehlernachricht zurück
+&nbsp;     *
+&nbsp;     * @return Die Fehlernachricht
+&nbsp;     */
+&nbsp;    public String getError() {
+<b class="nc">&nbsp;        return error;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>

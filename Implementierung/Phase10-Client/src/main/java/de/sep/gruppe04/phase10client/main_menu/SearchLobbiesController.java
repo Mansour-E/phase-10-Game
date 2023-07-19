@@ -23,19 +23,17 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@ExcludeFromCoverage
 public class SearchLobbiesController {
     private static final Logger logger = Logger.getLogger("SearchLobbiesController");
-
+    static ILobbies lobbiesStub = null;
+    private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
     @FXML
     public Label errorLabel;
     @FXML
     public TextField searchField;
     @FXML
     public ListView<LobbyButtonListCell> lobbiesListView;
-    private final ObservableList<LobbyButtonListCell> listViewData = FXCollections.observableArrayList();
-
-    static ILobbies lobbiesStub = null;
-
     boolean searching = false;
 
     @FXML
@@ -66,7 +64,7 @@ public class SearchLobbiesController {
     protected void onSearchPressed() {
         String searchPhrase = searchField.getText();
 
-        searching = !searchPhrase.equals("");
+        searching = !searchPhrase.isEmpty();
 
         fillLobbies(searchPhrase);
     }
@@ -85,9 +83,9 @@ public class SearchLobbiesController {
 
     /**
      * Eine neue Lobby wurde geöffnet und muss angezeigt werden
+     *
      * @param lobby Die Lobby, die geöffnet wurde
      */
-    @ExcludeFromCoverage
     public void lobbyOpened(Lobby lobby) {
         Platform.runLater(() -> {
             if (!searching) {
@@ -105,9 +103,9 @@ public class SearchLobbiesController {
     /**
      * Einer Lobby ist ein Nutzer beigetreten oder ein Nutzer hat eine Lobby verlassen.
      * Es hat sich also die Anzahl der Nutzer in der Lobby verändert
+     *
      * @param lobby Die Lobby, bei der sich die Nutzeranzahl geändert hat
      */
-    @ExcludeFromCoverage
     public void nrUserInLobbyChanged(Lobby lobby) {
         Platform.runLater(() -> {
             logger.log(Level.INFO, "In der Lobby von \"{0}\" hat sich die Anzahl der Spieler verändert", lobby.host);
@@ -125,9 +123,9 @@ public class SearchLobbiesController {
 
     /**
      * In einer Lobby wurde das Spiel gestartet, oder der Host hat die Lobby verlassen
+     *
      * @param host Die Lobby, die geschlossen wurde
      */
-    @ExcludeFromCoverage
     public void lobbyClosed(String host) {
         logger.log(Level.INFO, "Lobby von \"{0}\" wurde geschlossen", host);
 
@@ -146,9 +144,9 @@ public class SearchLobbiesController {
     /**
      * Filtert die offenen Lobbies nach einem eingegebenen Suchbegriff.
      * Falls der Suchbegriff leer ist, werden die Lobbies nicht gefiltert
+     *
      * @param filter Der Suchbegriff
      */
-    @ExcludeFromCoverage
     private void fillLobbies(String filter) {
         try {
             Result<Lobby[]> lobbiesResult = lobbiesStub.getLobbies();

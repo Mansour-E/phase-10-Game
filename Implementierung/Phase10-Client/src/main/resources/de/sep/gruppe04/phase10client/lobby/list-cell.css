@@ -2,10 +2,12 @@
     display: inline-block;
     -fx-min-width: 250px;
 }
+
 .list-cell:empty .label {
     -fx-background-color: transparent;
     -fx-border-width: 0px;
 }
+
 .list-cell .button {
     display: inline-block;
     -fx-min-width: 100px;
@@ -13,6 +15,7 @@
     -fx-border-style: solid;
     -fx-border-color: #666666;
 }
+
 .list-cell:empty .button {
     -fx-background-color: transparent;
     -fx-border-width: 0px;

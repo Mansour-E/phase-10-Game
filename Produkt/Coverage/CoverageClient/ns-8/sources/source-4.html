@@ -1,0 +1,239 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > SearchLobbiesController</title>
+  <style type="text/css">
+    @import "coverage.css";
+    @import "idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">de.sep.gruppe04.phase10client.main_menu</a>
+</div>
+
+<h1>Coverage Summary for Class: SearchLobbiesController (de.sep.gruppe04.phase10client.main_menu)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">SearchLobbiesController</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package de.sep.gruppe04.phase10client.main_menu;
+&nbsp;
+&nbsp;import de.sep.gruppe04.phase10client.App;
+&nbsp;import de.sep.gruppe04.phase10client.listeners.LobbiesListener;
+&nbsp;import de.sep.gruppe04.phase10client.objects.LobbyButtonListCell;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.QueueController;
+&nbsp;import de.sep.gruppe04.phase10client.rmi.RMIConnection;
+&nbsp;import de.sep.gruppe04.phase10shared.annotations.ExcludeFromCoverage;
+&nbsp;import de.sep.gruppe04.phase10shared.interfaces.ILobbies;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Lobby;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.Result;
+&nbsp;import de.sep.gruppe04.phase10shared.objects.queue.QueueMessageType;
+&nbsp;import javafx.application.Platform;
+&nbsp;import javafx.collections.FXCollections;
+&nbsp;import javafx.collections.ObservableList;
+&nbsp;import javafx.fxml.FXML;
+&nbsp;import javafx.scene.control.Label;
+&nbsp;import javafx.scene.control.ListView;
+&nbsp;import javafx.scene.control.TextField;
+&nbsp;
+&nbsp;import java.rmi.RemoteException;
+&nbsp;import java.util.Objects;
+&nbsp;import java.util.logging.Level;
+&nbsp;import java.util.logging.Logger;
+&nbsp;
+&nbsp;@ExcludeFromCoverage
+&nbsp;public class SearchLobbiesController {
+&nbsp;    private static final Logger logger = Logger.getLogger(&quot;SearchLobbiesController&quot;);
+&nbsp;    static ILobbies lobbiesStub = null;
+&nbsp;    private final ObservableList&lt;LobbyButtonListCell&gt; listViewData = FXCollections.observableArrayList();
+&nbsp;    @FXML
+&nbsp;    public Label errorLabel;
+&nbsp;    @FXML
+&nbsp;    public TextField searchField;
+&nbsp;    @FXML
+&nbsp;    public ListView&lt;LobbyButtonListCell&gt; lobbiesListView;
+&nbsp;    boolean searching = false;
+&nbsp;
+&nbsp;    @FXML
+&nbsp;    public void initialize() {
+&nbsp;        // Lobbies Stub laden
+&nbsp;        lobbiesStub = RMIConnection.connectToLobbies();
+&nbsp;
+&nbsp;        if (lobbiesStub != null) {
+&nbsp;            logger.log(Level.INFO, &quot;Client(Lobbies): Stub geladen&quot;);
+&nbsp;        } else {
+&nbsp;            logger.log(Level.WARNING, &quot;Client(Lobbies): Stub konnte nicht geladen werden&quot;);
+&nbsp;        }
+&nbsp;
+&nbsp;        QueueController.updateQueueType(QueueMessageType.LOBBIES);
+&nbsp;        LobbiesListener.setController(this);
+&nbsp;
+&nbsp;        fillLobbies(&quot;&quot;);
+&nbsp;
+&nbsp;        lobbiesListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource(&quot;main_menu/list-cell.css&quot;)).toString());
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Suchen&quot; Knopf wurde gedrückt.
+&nbsp;     * Es werden nur noch Lobbies angezeigt, welche das Gesuchte enthalten.
+&nbsp;     * Es werden keine neuen Lobbies mehr automatisch angezeigt, außer das Gesuchte ist leer
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onSearchPressed() {
+&nbsp;        String searchPhrase = searchField.getText();
+&nbsp;
+&nbsp;        searching = !searchPhrase.isEmpty();
+&nbsp;
+&nbsp;        fillLobbies(searchPhrase);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Der &quot;Zurück&quot; Knopf wurde gedrückt.
+&nbsp;     * Der Nutzer landet im Hauptmenü.
+&nbsp;     */
+&nbsp;    @FXML
+&nbsp;    protected void onBackPressed() {
+&nbsp;        QueueController.updateQueueType(null);
+&nbsp;        LobbiesListener.setController(null);
+&nbsp;
+&nbsp;        App.switchScene(&quot;main_menu/main_menu.fxml&quot;);
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Eine neue Lobby wurde geöffnet und muss angezeigt werden
+&nbsp;     *
+&nbsp;     * @param lobby Die Lobby, die geöffnet wurde
+&nbsp;     */
+&nbsp;    public void lobbyOpened(Lobby lobby) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            if (!searching) {
+&nbsp;                logger.log(Level.INFO, &quot;Neue Lobby von \&quot;{0}\&quot; wurde geöffnet und wird angezeigt&quot;, lobby.host);
+&nbsp;
+&nbsp;                LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+&nbsp;                cell.updateItem(lobby.gameRoomName + &quot; - &quot; + lobby.getPlayer().size() + &quot; / 6&quot;, false);
+&nbsp;                listViewData.add(cell);
+&nbsp;
+&nbsp;                lobbiesListView.setItems(listViewData);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Einer Lobby ist ein Nutzer beigetreten oder ein Nutzer hat eine Lobby verlassen.
+&nbsp;     * Es hat sich also die Anzahl der Nutzer in der Lobby verändert
+&nbsp;     *
+&nbsp;     * @param lobby Die Lobby, bei der sich die Nutzeranzahl geändert hat
+&nbsp;     */
+&nbsp;    public void nrUserInLobbyChanged(Lobby lobby) {
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            logger.log(Level.INFO, &quot;In der Lobby von \&quot;{0}\&quot; hat sich die Anzahl der Spieler verändert&quot;, lobby.host);
+&nbsp;
+&nbsp;            for (LobbyButtonListCell cell : listViewData) {
+&nbsp;                if (cell.lobby.host.equals(lobby.host)) {
+&nbsp;                    cell.updateItem(&quot;Spielraum von &quot; + lobby.gameRoomName + &quot; - &quot; + lobby.getPlayer().size() + &quot; / 6&quot;, false);
+&nbsp;                    break;
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;            lobbiesListView.setItems(listViewData);
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * In einer Lobby wurde das Spiel gestartet, oder der Host hat die Lobby verlassen
+&nbsp;     *
+&nbsp;     * @param host Die Lobby, die geschlossen wurde
+&nbsp;     */
+&nbsp;    public void lobbyClosed(String host) {
+&nbsp;        logger.log(Level.INFO, &quot;Lobby von \&quot;{0}\&quot; wurde geschlossen&quot;, host);
+&nbsp;
+&nbsp;        Platform.runLater(() -&gt; {
+&nbsp;            for (LobbyButtonListCell cell : listViewData) {
+&nbsp;                if (cell.lobby.host.equals(host)) {
+&nbsp;                    listViewData.remove(cell);
+&nbsp;                    break;
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;            lobbiesListView.setItems(listViewData);
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Filtert die offenen Lobbies nach einem eingegebenen Suchbegriff.
+&nbsp;     * Falls der Suchbegriff leer ist, werden die Lobbies nicht gefiltert
+&nbsp;     *
+&nbsp;     * @param filter Der Suchbegriff
+&nbsp;     */
+&nbsp;    private void fillLobbies(String filter) {
+&nbsp;        try {
+&nbsp;            Result&lt;Lobby[]&gt; lobbiesResult = lobbiesStub.getLobbies();
+&nbsp;
+&nbsp;            if (lobbiesResult.isSuccess()) {
+&nbsp;                Lobby[] lobbies = lobbiesResult.getValue();
+&nbsp;
+&nbsp;                for (Lobby lobby : lobbies) {
+&nbsp;                    if (filter.equals(&quot;&quot;) || lobby.host.toLowerCase().contains(filter.toLowerCase())) {
+&nbsp;                        LobbyButtonListCell cell = new LobbyButtonListCell(lobby, lobbiesStub);
+&nbsp;                        cell.updateItem(lobby.gameRoomName + &quot; - &quot; + lobby.getPlayer().size() + &quot; / 6&quot;, false);
+&nbsp;                        listViewData.add(cell);
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+&nbsp;                lobbiesListView.setItems(listViewData);
+&nbsp;            }
+&nbsp;        } catch (RemoteException exception) {
+&nbsp;            logger.log(Level.INFO, &quot;Fehler bei Kommunikation mit Server:&quot;);
+&nbsp;            exception.printStackTrace();
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+
+    <div style="float:right;">generated on 2023-07-19 05:44</div>
+</div>
+</body>
+</html>
