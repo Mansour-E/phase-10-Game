@@ -850,7 +850,7 @@ public class GameRoomController {
             String phase2 = translateCurrentPhase(opponent.currentPhase()).get(1);
             Image phase1First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
             Image phase1Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
-            Image phase2first = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+            Image phase2First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
             Image phase2Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
 
             if (!currentPhase.get(0).isEmpty()) {
@@ -858,8 +858,8 @@ public class GameRoomController {
                 phase1Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(0).get(currentPhase.get(0).size() - 1))));
             }
             if (!currentPhase.get(1).isEmpty()) {
-                phase2first = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(0))));
-                new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(currentPhase.get(1).size() - 1))));
+                phase2First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(0))));
+                phase2Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(currentPhase.get(1).size() - 1))));
             }
             int playerNumber = -1;
             for (int i = 0; i < playerList.size(); i++) {
@@ -869,7 +869,7 @@ public class GameRoomController {
                 }
             }
 
-            changePhaseCards(playerNumber, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
+            changePhaseCards(playerNumber, phase1First, phase1Second, phase2First, phase2Second, phase1, phase2);
 
         }
     }
