@@ -512,7 +512,7 @@ public class GameRoomController {
 
             List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-            String name = nameListPlayer.get(player).username();
+            String name = nameListPlayer.get(player - 1).username();
 
             String card = currentState.ownHand().get(cardClicked);
 
