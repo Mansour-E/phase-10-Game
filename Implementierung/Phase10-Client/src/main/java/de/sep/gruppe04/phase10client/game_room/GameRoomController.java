@@ -825,15 +825,25 @@ public class GameRoomController {
                 // Update eigene Phase
                 ownPhase1.setText(phase1);
                 ownPhase2.setText(phase2);
-                if (!currentState.ownPhase().get(0).isEmpty()) { // Fall Karten in Phase1 nicht Empty ist
-                    ownPhase1LeftImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(0)))));
-                    ownPhase1RightImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(currentState.ownPhase().get(0).size() - 1)))));
 
+                Image phase1Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase1Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase2Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase2Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+
+                if (!currentState.ownPhase().get(0).isEmpty()) { // Fall Karten in Phase1 nicht Empty ist
+                    phase1Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(0))));
+                    phase1Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(currentState.ownPhase().get(0).size() - 1))));
                 }
                 if (!currentState.ownPhase().get(1).isEmpty()) {
-                    ownPhase2LeftImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(0)))));
-                    ownPhase2RightImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(currentState.ownPhase().get(1).size() - 1)))));
+                    phase2Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(0))));
+                    phase2Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(currentState.ownPhase().get(1).size() - 1))));
                 }
+
+                ownPhase1LeftImageView.setImage(phase1Left);
+                ownPhase1RightImageView.setImage(phase1Right);
+                ownPhase2LeftImageView.setImage(phase2Left);
+                ownPhase2RightImageView.setImage(phase2Right);
             } else {
                 ownPhase1LeftImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
                 ownPhase1RightImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
