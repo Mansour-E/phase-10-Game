@@ -196,7 +196,7 @@ public class Bot extends Player {
     private void doTurnSequence(List<Card> hand, int sequenceLength) {
         List<Card> longestSequence;
 
-        List<List<Card>> phase = new ArrayList<>();
+        List<List<Card>> phase = new ArrayList<>(List.of(new ArrayList<>(), new ArrayList<>()));
 
         // Karte ziehen:
         // Bestimme längste Sequenz.
@@ -219,7 +219,7 @@ public class Bot extends Player {
         // Falls aufgenommene Karte die Folge vervollständigt, spiele sie aus
         longestSequence = extractSequence(hand, sequenceLength);
         if (longestSequence.size() == sequenceLength) {
-            phase.add(longestSequence);
+            phase.set(0, longestSequence);
             Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
 
             if (playPhaseResult.isSuccess()) {
@@ -253,7 +253,7 @@ public class Bot extends Player {
         // Ermittle die meisten Karten einer Farbe auf der Hand
         List<Card> mostCardsOfSameColor;
 
-        List<List<Card>> phase = new ArrayList<>();
+        List<List<Card>> phase = new ArrayList<>(List.of(new ArrayList<>(), new ArrayList<>()));
 
         mostCardsOfSameColor = extractColor(hand, colorCount);
 
@@ -272,7 +272,7 @@ public class Bot extends Player {
 
         // Falls passende Karte gezogen, Phase ausspielen
         if (mostCardsOfSameColor.size() == colorCount) {
-            phase.add(mostCardsOfSameColor);
+            phase.set(0, mostCardsOfSameColor);
             Result<PhaseWithUser> playPhaseResult = gameRoom.playPhase(username, phase);
 
             if (playPhaseResult.isSuccess()) {

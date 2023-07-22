@@ -625,7 +625,6 @@ public class GameRoomController {
                 }
 
                 App.setPlayerGameStatsList(playerStats);
-                App.setCurrentLobby(null);
                 QueueController.updateQueueType(null);
                 GameRoomListener.setController(null);
 
