@@ -135,7 +135,7 @@ public class Bot extends Player {
         sequence = extractSequence(hand, sequenceLength);
 
         // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand oder in Folge passt, ziehe diese
-        boolean fromDiscard = multiple.size() < multipleCount && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()
+        boolean fromDiscard = gameRoom.getTopCardFromDiscardPile().type().equals(CardType.JOKER) || gameRoom.getTopCardFromDiscardPile().type().equals(CardType.SKIP) || multiple.size() < multipleCount && multiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number()
                 || (sequence.size() < sequenceLength && (sequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number()) || sequence.get(sequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number())));
 
         Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
@@ -204,7 +204,7 @@ public class Bot extends Player {
         // Sonst ziehe vom Aufnahmestapel.
         longestSequence = extractSequence(hand, sequenceLength);
 
-        boolean fromDiscard = longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())
+        boolean fromDiscard = gameRoom.getTopCardFromDiscardPile().type().equals(CardType.JOKER) || gameRoom.getTopCardFromDiscardPile().type().equals(CardType.SKIP) || longestSequence.get(0).number().isSuccTo(gameRoom.getTopCardFromDiscardPile().number())
                 || longestSequence.get(longestSequence.size() - 1).number().isPrevTo(gameRoom.getTopCardFromDiscardPile().number());
 
         Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
@@ -258,7 +258,7 @@ public class Bot extends Player {
         mostCardsOfSameColor = extractColor(hand, colorCount);
 
         // Falls Karte auf Ablagestapel die gleiche Farbe wie die meisten Handkarten, ziehe diese
-        boolean fromDiscard = mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color();
+        boolean fromDiscard = gameRoom.getTopCardFromDiscardPile().type().equals(CardType.JOKER) || gameRoom.getTopCardFromDiscardPile().type().equals(CardType.SKIP) || mostCardsOfSameColor.get(0).color() == gameRoom.getTopCardFromDiscardPile().color();
 
         Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
 
@@ -318,7 +318,7 @@ public class Bot extends Player {
         smallMultiple = extractMultiple(hand, multiple2);
 
         // Falls Karte auf Ablagestapel die gleiche Zahl wie die Viellinge auf der Hand, ziehe diese
-        boolean fromDiscard = (bigMultiple.size() < multiple1 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
+        boolean fromDiscard = gameRoom.getTopCardFromDiscardPile().type().equals(CardType.JOKER) || gameRoom.getTopCardFromDiscardPile().type().equals(CardType.SKIP) || (bigMultiple.size() < multiple1 && bigMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number())
                 || (smallMultiple.size() < multiple2 && smallMultiple.get(0).number() == gameRoom.getTopCardFromDiscardPile().number());
 
         Result<Player> drawResult = gameRoom.drawCard(username, fromDiscard);
