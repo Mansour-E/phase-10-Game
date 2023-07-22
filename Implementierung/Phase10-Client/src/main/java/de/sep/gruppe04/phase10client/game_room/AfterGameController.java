@@ -18,7 +18,7 @@ public class AfterGameController {
     @FXML
     public Label nameLabel;
     @FXML
-    public ListView<PlayerStatsListCell> playerListView = new ListView<>();
+    public ListView<PlayerStatsListCell> playerListView;
 
     @FXML
     protected void initialize() {
