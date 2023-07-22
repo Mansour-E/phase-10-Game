@@ -15,13 +15,13 @@ public class PlayerGameStatsComparator implements Comparator<PlayerStatsListCell
     @Override
     public int compare(PlayerStatsListCell o1, PlayerStatsListCell o2) {
         if (o1.player.phase() > o2.player.phase()) {
-            return 1;
+            return -1;
         } else if (o1.player.phase() < o2.player.phase()) {
-            return -1;
-        } else if (o1.player.points() < o2.player.points()) {
             return 1;
-        } else if (o1.player.points() > o2.player.points()) {
+        } else if (o1.player.points() < o2.player.points()) {
             return -1;
+        } else if (o1.player.points() > o2.player.points()) {
+            return 1;
         } else {
             return 0;
         }
