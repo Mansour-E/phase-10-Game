@@ -11,8 +11,8 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -118,9 +118,7 @@ public class App extends Application {
 
         stage.setTitle("Phase 10");
 
-        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-        File image = new File(imageFolder, "icon.png");
-        stage.getIcons().add(new Image(String.valueOf(image.toURI())));
+        stage.getIcons().add(new Image(App.class.getResourceAsStream("/images/icon.png")));
 
         stage.show();
     }

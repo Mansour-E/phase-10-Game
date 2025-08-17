@@ -131,8 +131,11 @@ public class JDBCPlayerDAO implements PlayerDAO {
         PreparedStatement statement = null;
 
         try {
-            statement = connection.prepareStatement("UPDATE players SET username = ?, password = ?, gamesPlayed = ?, gamesWon = ?, timePlayed = ?");
-            fillStatement(statement, dbPlayer);
+            statement = connection.prepareStatement("UPDATE players SET gamesPlayed = ?, gamesWon = ?, timePlayed = ? WHERE username = ?");
+            statement.setInt(1, dbPlayer.getGamesPlayed());
+            statement.setInt(2, dbPlayer.getGamesWon());
+            statement.setInt(3, dbPlayer.getTimePlayed());
+            statement.setString(4, dbPlayer.getUsername());
 
             statement.executeUpdate();
 

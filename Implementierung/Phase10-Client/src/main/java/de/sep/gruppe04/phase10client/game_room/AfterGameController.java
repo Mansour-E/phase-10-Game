@@ -42,6 +42,8 @@ public class AfterGameController {
         playerListView.setItems(listViewData);
 
         playerListView.getParent().getStylesheets().add(Objects.requireNonNull(App.class.getResource("lobby/list-cell.css")).toString());
+
+        App.setCurrentLobby(null);
     }
 
     @FXML

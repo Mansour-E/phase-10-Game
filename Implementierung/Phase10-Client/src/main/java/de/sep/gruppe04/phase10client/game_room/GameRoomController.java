@@ -22,7 +22,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 
-import java.io.File;
 import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -330,7 +329,7 @@ public class GameRoomController {
         monochrome.setSaturation(-1.0);
         normal.setBrightness(0);
 
-        chatArea.textProperty().addListener((observable, oldValue, newValue) -> chatArea.setScrollTop(Double.MAX_VALUE));
+        chatArea.textProperty().addListener((observable, oldValue, newValue) -> chatArea.positionCaret(chatArea.getText().length()));
 
         //PhaseButtons
         reset.setOnAction(e -> {
@@ -512,7 +511,7 @@ public class GameRoomController {
 
             List<LobbyPlayer> nameListPlayer = App.getCurrentLobby().getPlayer();
 
-            String name = nameListPlayer.get(player).username();
+            String name = nameListPlayer.get(player - 1).username();
 
             String card = currentState.ownHand().get(cardClicked);
 
@@ -626,7 +625,6 @@ public class GameRoomController {
                 }
 
                 App.setPlayerGameStatsList(playerStats);
-                App.setCurrentLobby(null);
                 QueueController.updateQueueType(null);
                 GameRoomListener.setController(null);
 
@@ -740,10 +738,8 @@ public class GameRoomController {
     private void updateHandCards() {
         if (currentState != null && Objects.equals(currentState.user(), App.getCurrentUser())) {
             List<String> handCards = currentState.ownHand();
-            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
             for (int i = 0; i < handCards.size(); i++) {
-                File image = new File(imageFolder, handCards.get(i));
-                imageViewCardList.get(i).setImage(new Image(String.valueOf(image.toURI())));
+                imageViewCardList.get(i).setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + handCards.get(i)))));
                 imageViewCardList.get(i).setVisible(true);
             }
             for (int i = handCards.size(); i < 11; i++) {
@@ -759,11 +755,8 @@ public class GameRoomController {
         if (currentState != null) {
             String discardPile = currentState.discardPile();
 
-            File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile());
-
             if (discardPile != null) {
-                File image = new File(imageFolder, discardPile);
-                discardPileToImage.setImage(new Image(String.valueOf(image.toURI())));
+                discardPileToImage.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + discardPile))));
             }
         }
     }
@@ -821,7 +814,6 @@ public class GameRoomController {
             }
         }
 
-        File imageFolder = new File(Objects.requireNonNull(Thread.currentThread().getContextClassLoader().getResource("images")).getFile()); //ImageFolder
         if (currentState != null) {
             if (currentState.user().equals(ownName)) { // Fall, dass ownName gerade dran ist
                 Phase currentPhase = currentState.ownCurrentPhase();
@@ -831,31 +823,31 @@ public class GameRoomController {
                 // Update eigene Phase
                 ownPhase1.setText(phase1);
                 ownPhase2.setText(phase2);
+
+                Image phase1Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase1Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase2Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+                Image phase2Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+
                 if (!currentState.ownPhase().get(0).isEmpty()) { // Fall Karten in Phase1 nicht Empty ist
-                    File phase1First = new File(imageFolder, currentState.ownPhase().get(0).get(0));
-                    File phase1Second = new File(imageFolder, currentState.ownPhase().get(0).get(currentState.ownPhase().get(0).size() - 1));
-
-
-                    ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                    ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-
+                    phase1Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(0))));
+                    phase1Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(0).get(currentState.ownPhase().get(0).size() - 1))));
                 }
-                if (!currentState.ownPhase().get(0).isEmpty()) {
-                    File phase2first = new File(imageFolder, currentState.ownPhase().get(1).get(0));
-                    File phase2Second = new File(imageFolder, currentState.ownPhase().get(1).get(currentState.ownPhase().get(0).size() - 1));
-
-                    ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                    ownPhase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                if (!currentState.ownPhase().get(1).isEmpty()) {
+                    phase2Left = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(0))));
+                    phase2Right = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentState.ownPhase().get(1).get(currentState.ownPhase().get(1).size() - 1))));
                 }
+
+                ownPhase1LeftImageView.setImage(phase1Left);
+                ownPhase1RightImageView.setImage(phase1Right);
+                ownPhase2LeftImageView.setImage(phase2Left);
+                ownPhase2RightImageView.setImage(phase2Right);
             } else {
-                File phase1First = new File(imageFolder, "back.png");
-                File phase1Second = new File(imageFolder, "back.png");
+                ownPhase1LeftImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
+                ownPhase1RightImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
 
-                ownPhase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                ownPhase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-
-                ownPhase2LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                ownPhase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
+                ownPhase2LeftImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
+                ownPhase2RightImageView.setImage(new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png"))));
             }
         }
 
@@ -864,18 +856,18 @@ public class GameRoomController {
 
             String phase1 = translateCurrentPhase(opponent.currentPhase()).get(0);
             String phase2 = translateCurrentPhase(opponent.currentPhase()).get(1);
-            File phase1First = new File(imageFolder, "back.png");
-            File phase1Second = new File(imageFolder, "back.png");
-            File phase2first = new File(imageFolder, "back.png");
-            File phase2Second = new File(imageFolder, "back.png");
+            Image phase1First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+            Image phase1Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+            Image phase2First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
+            Image phase2Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/back.png")));
 
             if (!currentPhase.get(0).isEmpty()) {
-                phase1First = new File(imageFolder, currentPhase.get(0).get(0));
-                phase1Second = new File(imageFolder, currentPhase.get(0).get(currentPhase.get(0).size() - 1));
+                phase1First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(0).get(0))));
+                phase1Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(0).get(currentPhase.get(0).size() - 1))));
             }
             if (!currentPhase.get(1).isEmpty()) {
-                phase2first = new File(imageFolder, currentPhase.get(1).get(0));
-                phase2Second = new File(imageFolder, currentPhase.get(1).get(currentPhase.get(1).size() - 1));
+                phase2First = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(0))));
+                phase2Second = new Image(Objects.requireNonNull(this.getClass().getResourceAsStream("/images/" + currentPhase.get(1).get(currentPhase.get(1).size() - 1))));
             }
             int playerNumber = -1;
             for (int i = 0; i < playerList.size(); i++) {
@@ -885,7 +877,7 @@ public class GameRoomController {
                 }
             }
 
-            changePhaseCards(playerNumber, phase1First, phase1Second, phase2first, phase2Second, phase1, phase2);
+            changePhaseCards(playerNumber, phase1First, phase1Second, phase2First, phase2Second, phase1, phase2);
 
         }
     }
@@ -915,52 +907,52 @@ public class GameRoomController {
      * @param numberPlayer Der Spieler der aktualisiert werden soll
      * @param phase1First Die Karte die unten am ersten Teil der Phase liegt
      * @param phase1Second Die Karte die oben am ersten Teil der Phase liegt
-     * @param phase2first Die Karte die unten am zweiten Teil der Phase liegt
-     * @param phase2Second Die Karte die oben am zweiten Teil der Phase liegt
+     * @param phase2First Die Karte die unten am zweiten Teil der Phase liegt
+     * @param phase2Second Die Karte die oben am zweiten Teil der Phase liegtS
      * @param phase1 Kartenkombinationsbezeichnung des ersten Teils der Phase
      * @param phase2 Kartenkombinationsbezeichnung des zweiten Teils der Phase
      */
-    private void changePhaseCards(int numberPlayer, File phase1First, File phase1Second, File phase2first, File phase2Second, String phase1, String phase2) {
+    private void changePhaseCards(int numberPlayer, Image phase1First, Image phase1Second, Image phase2First, Image phase2Second, String phase1, String phase2) {
         switch (numberPlayer) { // füge Karten an geeigneter Stelle ein
             case 0 -> {
                 labelPlayer1Phase1.setText(phase1);
                 labelPlayer1Phase2.setText(phase2);
-                player1Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                player1Phase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-                player1Phase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                player1Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                player1Phase1LeftImageView.setImage(phase1First);
+                player1Phase1RightImageView.setImage(phase1Second);
+                player1Phase2LeftImageView.setImage(phase2First);
+                player1Phase2RightImageView.setImage(phase2Second);
             }
             case 1 -> {
                 labelPlayer2Phase1.setText(phase1);
                 labelPlayer2Phase2.setText(phase2);
-                player2Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                player2Phase1RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-                player2Phase2LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                player2Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                player2Phase1LeftImageView.setImage(phase1First);
+                player2Phase1RightImageView.setImage(phase1Second);
+                player2Phase2LeftImageView.setImage(phase2First);
+                player2Phase2RightImageView.setImage(phase2Second);
             }
             case 2 -> {
                 labelPlayer3Phase1.setText(phase1);
                 labelPlayer3Phase2.setText(phase2);
-                player3Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                player3Phase2LeftImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-                player3Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                player3Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                player3Phase1LeftImageView.setImage(phase1First);
+                player3Phase1RightImageView.setImage(phase1Second);
+                player3Phase2LeftImageView.setImage(phase2First);
+                player3Phase2RightImageView.setImage(phase2Second);
             }
             case 3 -> {
                 labelPlayer4Phase1.setText(phase1);
                 labelPlayer4Phase2.setText(phase2);
-                player4Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                player4Phase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-                player4Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                player4Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                player4Phase1LeftImageView.setImage(phase1First);
+                player4Phase1RightImageView.setImage(phase1Second);
+                player4Phase2LeftImageView.setImage(phase2First);
+                player4Phase2RightImageView.setImage(phase2Second);
             }
             case 4 -> {
                 labelPlayer5Phase1.setText(phase1);
                 labelPlayer5Phase2.setText(phase2);
-                player5Phase1LeftImageView.setImage(new Image(String.valueOf(phase1First.toURI())));
-                player5Phase2RightImageView.setImage(new Image(String.valueOf(phase1Second.toURI())));
-                player5Phase1LeftImageView.setImage(new Image(String.valueOf(phase2first.toURI())));
-                player5Phase2RightImageView.setImage(new Image(String.valueOf(phase2Second.toURI())));
+                player5Phase1LeftImageView.setImage(phase1First);
+                player5Phase1RightImageView.setImage(phase1Second);
+                player5Phase2LeftImageView.setImage(phase2First);
+                player5Phase2RightImageView.setImage(phase2Second);
             }
             default -> logger.log(Level.WARNING, "Invalide Spieler-Nummer");
         }
